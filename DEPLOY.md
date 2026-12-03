@@ -129,6 +129,22 @@ Coe now fixes most of these by itself. When a file does not arrive it clears the
 ## 8. Update the database (do this once if you already ran setup.sql before)
 Supabase > SQL Editor > paste all of `supabase/setup.sql` again and run. It only adds what is missing: the `gifts` table and `owner_find_user` function (the Owner tab's token view and gifts), the `profiles` table (notes, study decks, your own styles) and the `shares` table with its `get_share` function (shared chat links). Without the shares part, everything else works; only "Share as a link" fails.
 
+## 13. Publishing Coe Mini
+
+Chrome and Edge only install extensions from their own stores (Chrome on Windows and Mac will not run one hosted on your site). Firefox can run a signed file you host yourself.
+
+**Chrome Web Store**
+1. Go to the Chrome Web Store developer dashboard, sign in with the Google account that will own it, accept the developer agreement and pay the one-time fee.
+2. Choose New item and upload `Coe-Mini-Chrome-Web-Store-upload.zip` (not the Chrome and Edge zip: that one carries a fixed ID for sideloading).
+3. Store listing: write the description, pick the Education category, add at least one 1280×800 screenshot and a 440×280 small tile.
+4. Privacy tab: give the single purpose (a study helper in the side panel), say why each permission is needed, put `https://coe.pmcstudios.uk/privacy/` as the privacy policy, tick the data types it handles (website content, user activity) and confirm the Limited Use statement.
+5. Distribution: Public, or Unlisted if you only want people with the link to find it. Submit for review (days to a few weeks).
+6. When it is approved, copy the item ID from its store URL and add it to the Worker variable `EXTENSION_IDS` (comma separated, keep the existing ID), then deploy the Worker again.
+
+**Edge Add-ons:** the same zip, uploaded in Partner Center. Add its ID to `EXTENSION_IDS` as well.
+
+**Firefox:** upload `Coe-Mini-Firefox.zip` to addons.mozilla.org as On your own (unlisted). Mozilla signs it and gives you a `.xpi` you can host and link from Coe.
+
 ## Handy switches (Worker variables, all optional)
 - `PRO_EMAILS`: emails that get Pro without paying, comma separated. For you and testers. Put your own email here: Pro is what unlocks "My own key" in Settings > Your AI.
 - `FREE_DAILY_TOKENS` (1000000), `PRO_DAILY_TOKENS` (4000000): tokens a day for a signed-in person. A short chat answer is about 2,000 to 8,000 tokens (the system prompt and the chat so far count too, and part of that is discounted when the AI has seen it before), so Free is roughly 150 chats and Pro 600 or more. Change them whenever you like. Worker variables you set in Cloudflare win over these defaults, so if you set the old numbers there before, change or delete them.
