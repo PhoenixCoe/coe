@@ -86,7 +86,9 @@ export function startAccountSignIn(where: '' | 'create' | 'reset' | 'signin' = '
   try { sessionStorage.setItem(ASTATE, JSON.stringify({ st, at: Date.now() })); } catch { throw new Error('This browser is blocking the storage Coe needs to sign you in safely. Turn off private mode or allow site data, then try again.'); }
   // hint: the email to fill in for you, when you pick one of the accounts already used on this device. It is only a convenience: the password is still typed on the PMC ID page.
   const h = hint.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(hint) ? `&hint=${encodeURIComponent(hint)}` : '';
-  location.assign(`${ACCOUNTS}/${where === 'create' ? 'create/name' : where === 'reset' ? 'reset' : 'signin'}/?app=coe&state=${st}${h}`);
+  /* Signing in opens the PMC ID account chooser first; only a chosen account (a hint) goes straight to its sign in card. */
+  const path = where === 'create' ? 'create/name/' : where === 'reset' ? 'reset/' : h ? 'signin/' : '';
+  location.assign(`${ACCOUNTS}/${path}?app=coe&state=${st}${h}`);
 }
 const same = (x: string, y: string) => { if (x.length !== y.length) return false; let d = 0; for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i); return d === 0; };
 /** Coming back from the PMC ID page, the sign-in is in the address. It is taken only if the one-time value matches, the address is cleaned at once, and the refresh token that travelled is swapped for a new one straight away. */
