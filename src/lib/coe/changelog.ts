@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'b-2026.3.12.r';
+export const COE_VERSION = 'b-2026.3.12.s';
 export const COE_DATE = '3 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,15 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'mini', text: 'Sparx Maths: Coe Mini now goes through the question tabs (5A, 5B, 5C and on), uses the site\'s own names for them, and skips the ones the page already shows as done. That works on Sparx Science too.' },
+      { where: 'mini', text: 'Questions that scroll inside their own box are read from top to bottom, and a question with gaps is answered gap by gap, each from its own box of options, so no part is left out.' },
+      { where: 'mini', text: 'Going to the next or the last question of a set no longer reads the whole set again, and reading each question starts a little sooner.' },
+      { where: 'both', text: 'Coe is for people aged 13 and over. The privacy page now names every service that gets data, and Coe Mini says on its first screen that page text goes to the AI.' },
+    ], before: ['Sparx Maths showed one question, not the whole set, because Coe Mini did not recognise tabs named 5A, 5B and 5C.', 'A question that scrolled inside its own box was only read as far as the first screen, and a question with gaps got one answer for all of them.', 'Moving to another question of the same set made Coe Mini read the whole set again, and questions the page already showed as done were read and answered again.'],
+  },
+  {
+    v: 'b-2026.3.12.r', date: '3 December 2026',
     items: [
       { where: 'both', text: 'Signing in to Coe, Coe Mini or any PMC site always opens the PMC ID account chooser first, so you can pick an account, sign in or create a new one. Coe now shows the name you set in PMC ID, not your email.' },
       { where: 'both', text: 'The token counter is honest: it shows what a reply really took, and the limits are higher: 500,000 a day without an account, 1,000,000 on Free and 4,000,000 on Pro. Replies also start a little sooner.' },
