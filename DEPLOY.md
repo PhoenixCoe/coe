@@ -134,12 +134,20 @@ Supabase > SQL Editor > paste all of `supabase/setup.sql` again and run. It only
 Chrome and Edge only install extensions from their own stores (Chrome on Windows and Mac will not run one hosted on your site). Firefox can run a signed file you host yourself.
 
 **Chrome Web Store**
-1. Go to the Chrome Web Store developer dashboard, sign in with the Google account that will own it, accept the developer agreement and pay the one-time fee.
+1. Turn on 2-Step Verification for the Google account that will own it (the store requires it to publish). Open the Chrome Web Store developer dashboard, accept the developer agreement and pay the one-time fee.
 2. Choose New item and upload `Coe-Mini-Chrome-Web-Store-upload.zip` (not the Chrome and Edge zip: that one carries a fixed ID for sideloading).
 3. Store listing: write the description, pick the Education category, add at least one 1280×800 screenshot and a 440×280 small tile.
 4. Privacy tab: give the single purpose (a study helper in the side panel), say why each permission is needed, put `https://coe.pmcstudios.uk/privacy/` as the privacy policy, tick the data types it handles (website content, user activity) and confirm the Limited Use statement.
 5. Distribution: Public, or Unlisted if you only want people with the link to find it. Submit for review (days to a few weeks).
 6. When it is approved, copy the item ID from its store URL and add it to the Worker variable `EXTENSION_IDS` (comma separated, keep the existing ID), then deploy the Worker again.
+
+**What to type in the store forms**
+- Single purpose: Helps a student study. It reads the page they are on and explains it, finds the questions on it and shows answers with the working, in a side panel.
+- sidePanel: shows Coe in the side panel. storage: keeps settings, chats and the sign-in on the device. activeTab and scripting: run Coe's own packaged reader on the page the person asks about. tabs: knows the address and title of the current tab, so it can tell when the person moves to a new page or a new set of questions appears.
+- Site access: only `https://coe.pmcstudios.uk/*` at install. All other sites are optional and asked for later, one site at a time (or all sites if the person chooses). Notifications are optional and off until the person turns them on.
+- Remote code: No. All code is inside the package. The sandbox page only draws diagrams and previews a page in a box with no browser or internet access.
+- Data types to tick: Website content, Personally identifiable information, Authentication information. Tick all three certifications (not sold, not used for anything unrelated, not used for credit or lending).
+- Description: say plainly what it does and what it sends: "When you ask about a page, Coe Mini sends the page's title, address and words (or a picture of the screen) to Coe's server, and on to OpenAI, to write the reply. On school and quiz sites you have allowed, it does this by itself while the panel is open, unless you turn Answer questions as they appear off in Settings. Not sold, not used for ads. Coe is for people aged 13 and over." Do not name other companies' products in the listing.
 
 **Edge Add-ons:** the same zip, uploaded in Partner Center. Add its ID to `EXTENSION_IDS` as well.
 
