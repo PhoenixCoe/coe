@@ -2997,10 +2997,6 @@ html:is([data-lead='ink'], [data-lead='green']) .cx :is(.cx-tool.error .cx-tool-
 /* Home: the page buttons of Coe Mini, as a row of small chips, and a way to see every block */
 .cx .hbs-h { font-size: 1rem; letter-spacing: 0.04em; margin: clamp(14px, 3vh, 26px) 0 0; opacity: 0.8; text-align: center; }
 .cx .hbs-h + .hbs { margin-top: 8px; }
-.cx .hbp { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; }
-.cx .hbp-b { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 4px; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 3px 3px 0 var(--g2); font-family: var(--d); text-transform: uppercase; font-size: 1rem; line-height: 1.1; transition: transform 0.1s var(--x), box-shadow 0.1s var(--x), background 0.1s, color 0.1s; }
-.cx .hbp-b:hover:not(:disabled) { box-shadow: 5px 5px 0 var(--g2); background: var(--ink); color: var(--cream); }
-.cx .hbp-b:disabled { opacity: 0.45; }
 .cx .hb-more { margin: 10px auto 0; padding: 4px 10px; font-size: 0.95rem; opacity: 0.75; text-decoration: underline; text-underline-offset: 3px; }
 .cx .hb-more:hover { opacity: 1; }
 
@@ -3352,8 +3348,6 @@ html[data-lead='ink'] .sp-card, html[data-lead='green'] .sp-card { background: v
 
 /* question cards (the same as in Coe Mini) */
 .qz { display: grid; gap: 0; margin: 10px 0; border: 3px solid var(--ink); background: var(--paper); box-shadow: 5px 5px 0 var(--g2); }
-.qz-h { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 3px solid var(--ink); background: var(--g1); color: #fff; }
-.qz-h b { font-size: 1.15rem; text-transform: uppercase; font-weight: 400; } .qz-k { padding: 2px 8px 0; border: 2px solid rgba(255, 255, 255, 0.55); background: transparent; color: #fff; font-size: 0.95rem; text-transform: uppercase; }
 .qz-c { display: grid; gap: 8px; padding: 10px 12px; border-bottom: 2px solid rgba(23, 23, 23, 0.18); } .qz-c:last-child { border-bottom: 0; }
 .qz-c.isdone { border-left: 5px solid var(--g1); }
 .qz-t { display: flex; gap: 10px; align-items: flex-start; }
@@ -3397,7 +3391,7 @@ html[data-lead='ink'] .sp-card, html[data-lead='green'] .sp-card { background: v
 .cx .btn:active:not(:disabled) { transition-duration: 0.04s; box-shadow: 2px 2px 0 var(--g2); }
 .cx .btn.primary:active:not(:disabled) { }
 .cx .cx-err .btn:active:not(:disabled) { box-shadow: 1px 1px 0 var(--er-f); }
-.cx .cx-stb:active:not(:disabled), .cx .cx-me:active:not(:disabled), .cx .hbp-b:active:not(:disabled), .cx .hb-more:active:not(:disabled), .cx .cx-more:active:not(:disabled), .cx .qz-fold:active:not(:disabled), .cx .cx-act:active:not(:disabled) { transition-duration: 0.04s; }
+.cx .cx-stb:active:not(:disabled), .cx .cx-me:active:not(:disabled), .cx .hb-more:active:not(:disabled), .cx .cx-more:active:not(:disabled), .cx .qz-fold:active:not(:disabled), .cx .cx-act:active:not(:disabled) { transition-duration: 0.04s; }
 .cx .cx-open:active { background: var(--gold); color: var(--ink); }
 .cx .isl-title:active:not(:disabled) { background: var(--gold); color: var(--ink); }
 .cx .isl-b:active:not(:disabled), .cx .cx-isl .isl-b:active:not(:disabled) { background: var(--gold); color: var(--ink); transition-duration: 0.04s; }
@@ -3635,3 +3629,57 @@ html[data-motion='off'] .qz-c.in-r, html[data-motion='off'] .qz-c.in-l { animati
 
 /* phone: with the chat list open, the top island goes under the dimmed page instead of sitting on top of the list */
 @media (max-width: 899px) { .cx:not(.shut) .cx-isl { z-index: 20; } }
+
+/* The answer plate on a question card: the answer on its own in big type, with one slim row under it (How I got it, Copy). The same as Coe Mini. */
+.qz-ans { position: relative; display: grid; min-width: 0; margin-left: 40px; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--g2); }
+.qz-ans .unsure { position: absolute; top: 8px; right: 8px; font-style: normal; font-size: 0.72rem; line-height: 1.2; padding: 1px 6px; border: 2px solid var(--gold); background: #F7F0DC; color: var(--ink); font-family: var(--t); }
+.qz-ab { padding: 0; min-width: 0; }
+.qz-ab .ans { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; line-height: 1.2; }
+.qz-ab .ans.ans-xl { font-size: 2.4rem; line-height: 1.08; } .qz-ab .ans.ans-lg { font-size: 1.6rem; line-height: 1.15; } .qz-ab .ans.ans-md { font-size: 1.12rem; line-height: 1.4; font-weight: 600; }
+.cx .qz-ab .ans .cx-md.tx { font-size: inherit; line-height: inherit; font-weight: inherit; color: inherit; width: auto; } .cx .qz-ab .ans .cx-md.tx p { margin: 0; }
+.qz-ab .ans-l { display: grid; gap: 8px; font-size: 1.25rem; font-weight: 700; }
+.qz-ab .ans-r { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; }
+.qz-ab .ans-r b { display: grid; place-items: center; min-width: 28px; height: 28px; padding: 2px 4px 0; background: var(--g1); color: #fff; font-weight: 400; font-size: 1.05rem; line-height: 1; text-transform: uppercase; }
+.qz-ab .ans-r b:empty { display: none; } .qz-ab .ans-r b:empty + span { grid-column: 1 / -1; } .qz-ab .ans-r span { min-width: 0; }
+.qz-top { display: flex; align-items: flex-start; gap: 10px; padding: 18px 12px 18px 18px; }
+.qz-main { flex: 1; min-width: 0; }
+.qz-ans .qz-main .unsure { position: static; display: inline-block; margin: 0 0 8px; }
+.qz-copy { flex: none; position: relative; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; transition: background 0.12s var(--x), color 0.12s var(--x); }
+.qz-copy span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.qz-copy:hover, .qz-copy:focus-visible { background: var(--ink); color: var(--cream); outline: none; }
+.qz-copy:active { background: var(--gold); color: var(--ink); }
+.qz-copy.ok { background: var(--g1); border-color: var(--g1); color: #fff; } .qz-copy.ok:hover { background: var(--ink); border-color: var(--ink); }
+.qz-copy.bad { width: auto; padding: 3px 9px 1px; font-size: 0.9rem; } .qz-copy.bad span { position: static; width: auto; height: auto; clip: auto; }
+.qz-hw { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 4px 14px 2px 18px; border: 0; border-top: 2px solid rgba(23, 23, 23, 0.14); background: transparent; color: var(--ink); font-size: 0.95rem; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; text-align: left; cursor: pointer; transition: background 0.12s var(--x), color 0.12s var(--x); }
+.qz-hw svg { flex: none; transition: transform 0.15s var(--x); } .qz-hw[aria-expanded='true'] svg { transform: rotate(180deg); }
+.qz-hw:hover, .qz-hw:focus-visible { background: var(--ink); color: var(--cream); outline: none; }
+.qz-hw:active { background: var(--gold); color: var(--ink); }
+.qz-why { display: grid; gap: 4px; padding: 10px 14px; border-top: 2px solid rgba(23, 23, 23, 0.14); background: var(--paper); font-size: 0.92rem; line-height: 1.5; }
+/* once the answer is showing, the question is only a reminder of what was asked */
+.qz-c.answered .qz-q { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.88rem; line-height: 1.4; opacity: 0.75; }
+html[data-motion='off'] :is(.qz-copy, .qz-hw, .qz-hw svg) { transition: none; }
+@media (max-width: 520px) { .qz-ans { margin-left: 0; } .qz-ab .ans.ans-xl { font-size: 2.1rem; } }
+.qz-copy, .qz-hw, .qz-ab .ans-r b { font-family: var(--d); font-synthesis: none; }
+.qz-ab .ans, .qz-why { font-family: var(--t); text-transform: none; }
+
+/* The big Coe star (home screen, first-time setup) turns once on its own every few seconds: still for a while, then one smooth turn. Grabbing it stops that, and calm motion turns it off. */
+@keyframes cm-turn { 0%, 70% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.cm-starbox.cm-spin { animation: cm-turn 9s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+.cm-starbox.cm-spin.grabbing { animation-play-state: paused; }
+html[data-motion='off'] .cm-starbox.cm-spin, html[data-motion='calm'] .cm-starbox.cm-spin { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cm-starbox.cm-spin { animation: none; } }
+
+/* Owner: token gifts */
+.gift { display: grid; gap: 12px; width: 100%; }
+.gift-find { display: flex; gap: 8px; flex-wrap: wrap; } .gift-find .cx-in { flex: 1; min-width: 200px; }
+.gift-bn { display: flex; align-items: center; gap: 12px; margin: 8px 12px 0; padding: 8px 8px 8px 10px; background: var(--tint); border: 3px solid var(--ink); position: relative; z-index: 2; }
+.gift-bn-i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: var(--g1); color: #fff; border: 3px solid var(--ink); }
+.gift-bn p { flex: 1; min-width: 0; margin: 0; font-size: 0.98rem; line-height: 1.35; } .gift-bn b { font-weight: 700; }
+.gift-bn-x { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid transparent; background: transparent; color: var(--ink); cursor: pointer; transition: background 0.12s var(--x), color 0.12s var(--x); }
+.gift-bn-x:hover { background: var(--ink); color: var(--cream); } .gift-bn-x:focus-visible { outline: 4px solid var(--g1); outline-offset: 2px; }
+html[data-motion='off'] .gift-bn-x { transition: none; }
+/* Notices sit under the floating chat island, not behind it; the messages then need less room above them */
+.cx .cx-isl + .cx-usage, .cx .cx-isl + .gift-bn { margin-top: 74px; }
+.cx .cx-isl + .cx-find { margin-top: 68px; }
+.cx .cx-usage ~ .cx-scroll, .cx .cx-find ~ .cx-scroll, .cx .gift-bn ~ .cx-scroll { padding-top: 14px; }
+.gift-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; } .gift-form > .btn { min-height: 44px; padding-inline: 16px; } .gift-date { width: auto; min-width: 160px; flex: none; }

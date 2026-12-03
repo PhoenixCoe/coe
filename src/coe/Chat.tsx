@@ -17,6 +17,7 @@ import { isOwner } from '@/lib/coe/owner';
 import { modeOf, connection, loadSettings, saveSettings, withAbout, isMet, markMet, type CoeSettings } from '@/lib/coe/settings';
 import { toImg } from './images';
 import { Dock, Rich, RichContext, SourceRow, dockTarget, followupsOf, wordsOf, type RichCtx } from './Blocks';
+import { GiftBanner } from './Gifts';
 import { KINDS, isReadable, readAny } from './readers';
 import { MEDIA_KINDS, isAudio, isVideo, readAudio, videoFrames } from './media';
 import { STEPS, execute, findTool, openToolName, memoryPrompt, SHOW_PROMPT, toolsPrompt, type Call, type ChatOps, type Done } from '@/lib/coe/tools';
@@ -30,7 +31,6 @@ const Check = lazy(() => import('./Check').then((m) => ({ default: m.Check })));
 import { SignIn as Account } from './SignIn';
 import { LinkChat } from './LinkChat';
 import { Incoming } from './Handoff';
-import { useMiniHere } from '@/lib/coe/device';
 import { toneOf } from './Usage';
 import { SelectBar } from './SelectBar';
 import { MathPad } from './MathPad';
@@ -55,7 +55,7 @@ import { accountDone, noteAccountMet, profileSeen, pushProfile, cloudOn, put as 
 import { knowledgeFor } from './knowledge';
 import { COE_VERSION } from '@/lib/coe/changelog';
 import { attachBy, loadPmc, type PmcMenu } from '@/lib/coe/pmcmenu';
-import { BASE_COE, CHECK_SYSTEM, PAGE_STARTS, REDO_NOTE, STARTERS, greeting, picsNote, todayLine, preferencesPrompt, worthChecking, holdForCheck } from './prompts';
+import { BASE_COE, CHECK_SYSTEM, REDO_NOTE, STARTERS, greeting, picsNote, todayLine, preferencesPrompt, worthChecking, holdForCheck } from './prompts';
 import { Halftone } from '@/ui/Halftone';
 import { Modal, SettingsPanel, Upgrade, type Tab } from './Panels';
 import { Select } from '@/ui/Controls';
@@ -236,7 +236,6 @@ export function Chat({ initialList, initialConv }: ChatProps) {
   const [picker, setPicker] = useState(false);
   const [panel, setPanel] = useState<null | 'settings'>(() => { try { return new URLSearchParams(location.search).get('settings') !== null ? 'settings' : null; } catch { return null; } });   // ?settings opens Settings, so other tools can point here
   const [tab, setTab] = useState<Tab>('chat');
-  const miniHere = useMiniHere();
   const owner = isOwner();
   useEffect(() => {
     let t: ReturnType<typeof setTimeout> | undefined;
@@ -281,7 +280,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
   const [galOpen, setGalOpen] = useState(false);
   const [plusOpen, setPlusOpen] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
-  const [pageFor, setPageFor] = useState<(typeof PAGE_STARTS)[number] | null>(null), [pageText, setPageText] = useState(''), [allBlocks, setAllBlocks] = useState(false);
+  const [allBlocks, setAllBlocks] = useState(false);
   const [lead, setLeadState] = useState<Lead>('cream');
   const [soundOn, setSoundOn] = useState(false);
   const [due, setDue] = useState(0);
@@ -693,7 +692,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
         let text = found ? r.text.slice(0, found.end) : r.text;
         // A held answer stays out of sight until it has been checked (the Thinking line shows meanwhile).
         const checkFirst = hold && !found && !userStopped && !r.cut && text.trim() && worthChecking(s.check, text, askNow, { work: opts.work, steps: step });
-        patch({ ...(checkFirst ? {} : { text }), stopped: (userStopped && r.stopped) || undefined, cut: r.cut || undefined, inTokens: r.inTokens, outTokens: r.outTokens });
+        patch({ ...(checkFirst ? {} : { text }), stopped: (userStopped && r.stopped) || undefined, cut: r.cut || undefined, inTokens: r.inTokens, outTokens: r.outTokens, charged: r.credits?.tokens });
         const todayBefore = usage().today;
         countReply(s, r.credits, () => (r.inTokens ?? Math.ceil(JSON.stringify(sent).length / 4) + 700) + (r.outTokens ?? Math.ceil(r.text.length / 4)), !r.credits && ((r.stopped && !r.text) || (!!opts.free && step === 0)));
         spent.push({ tokens: r.credits?.tokens ?? 0, receipt: r.credits?.receipt, call: callId, local: Math.max(0, usage().today - todayBefore) });
@@ -1352,7 +1351,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
           <div className="cx-me-row">
             <button type="button" className="cx-me" title={me ? 'Your account' : 'Sign in'} aria-haspopup="dialog" onClick={(e) => { const b = e.currentTarget, key = e.detail === 0, old = () => { if (me) { setTab('account'); setPanel('settings'); } else setAcct(true); }; if (!cloudOn) { old(); return; } void loadPmc().then(() => window.PmcAccount?.toggle(b, accMenu, key)).catch(old); }}>
               <span className="cx-av d" aria-hidden>{avPic ? <img src={avPic} alt="" /> : me ? me.slice(0, 1).toUpperCase() : <UiIcon name="user" size={18} />}</span>
-              <span className="cx-me-t"><b className="d">{me ? me.split('@')[0] : 'Sign in'}</b><small className="tx">{keyOn ? 'No daily limit' : `${fmtTok(Math.max(0, perDay - usedNow))} left today`}</small></span>
+              <span className="cx-me-t"><b className="d">{me ? (settings.name?.trim() || me.split('@')[0]) : 'Sign in'}</b><small className="tx">{keyOn ? 'No daily limit' : me && status().unlimited ? 'No limit today' : `${fmtTok(Math.max(0, perDay - usedNow))} left today`}</small></span>
             </button>
             <button type="button" className="cx-fb cx-by" ref={attachBy} aria-label="More by PMC" />
           </div>
@@ -1418,6 +1417,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
             <button type="button" className="cx-closeb" onClick={() => setFind(null)}><UiIcon name="close" size={16} /><span>Close</span></button>
           </div>
         )}
+        <GiftBanner />
         <div className="cx-scroll" ref={scroller} onScroll={onScroll} onClick={onMessages}>
           {empty && !linking && <Halftone className="ht-tr" />}
           {linking && link ? <LinkChat key={link.code} code={link.code} email={me ?? ''} onSwitch={() => setAcct(true)} /> : empty ? (
@@ -1431,15 +1431,6 @@ export function Chat({ initialList, initialConv }: ChatProps) {
                   <button type="button" className="btn gold" onClick={() => { setTab('connect'); setPanel('settings'); }}>Set up Coe</button>
                 </div>
               )}
-              <h3 className="hbs-h d">From a page</h3>
-              <div className="hbp" role="group" aria-label="From a page">
-                {PAGE_STARTS.map((s) => (
-                  <button key={s.title} type="button" className="hbp-b" title={s.hint} disabled={!!(busy || reading)}
-                    onClick={() => { if (s.screen) { setText(s.prompt); if (canScreen()) setCapture('screen'); else fileIn.current?.click(); return; } if (text.trim() || atts.length) { quickSend(s.prompt); return; } setPageText(''); setPageFor(s); }}>
-                    <UiIcon name={s.icon} size={17} />{s.title}
-                  </button>
-                ))}
-              </div>
               <h3 className="hbs-h d">Start from a block</h3>
               <div className={`hbs${allBlocks ? ' all' : ''}`} role="group" aria-label="Start from a block">
                 {STARTERS.slice(0, allBlocks ? STARTERS.length : 4).map((s, i) => (
@@ -1457,7 +1448,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
               {groups.map((idxs, gi) => {
                 // One question gets one answer: every step Coe took for it (its text, its screen, its files) is shown together under one name.
                 const i = idxs[idxs.length - 1], m = conv.messages[i], first = conv.messages[idxs[0]], parts = idxs.map((k) => conv.messages[k]);
-                const agg: Msg = parts.length > 1 ? { ...m, text: parts.map((x) => x.text).filter(Boolean).join('\n\n'), outTokens: parts.reduce((n, x) => n + (x.outTokens ?? 0), 0) } : m;
+                const agg: Msg = parts.length > 1 ? { ...m, text: parts.map((x) => x.text).filter(Boolean).join('\n\n'), outTokens: parts.reduce((n, x) => n + (x.outTokens ?? 0), 0), charged: parts.some((x) => x.charged !== undefined) ? parts.reduce((n, x) => n + (x.charged ?? 0), 0) : undefined } : m;
                 if (m.compact) return <li key={m.id} data-mid={m.id} className="cx-msg compactmsg"><details className="cx-fold"><summary className="d"><UiIcon name="down" size={14} />Earlier messages, summarised</summary><div className="cx-fold-in"><p className="tx" style={{ whiteSpace: 'pre-wrap' }}>{m.text.replace(/^\[[^\]]*\]\n?/, '')}</p></div></details></li>;
                 const lastOne = i === conv.messages.length - 1 || conv.messages.slice(i + 1).every((x) => x.hidden);
                 const live = streaming && lastOne && m.role === 'assistant';
@@ -1510,7 +1501,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
                           </details>
                         )}
                         {m.role === 'user' && m.id === lastUser && !busy && <button type="button" className="cx-act" title="Edit" aria-label="Edit" onClick={() => edit(m.id)}><UiIcon name="edit" size={14} />Edit</button>}
-                        {m.role === 'assistant' && agg.outTokens ? <span className="cx-tok tx">{agg.outTokens} tokens</span> : null}
+                        {m.role === 'assistant' && (agg.charged ?? agg.outTokens) ? <span className="cx-tok tx" title={agg.charged !== undefined ? 'What this answer took off today, with the chat it had to read again' : 'The words in this answer'}>{(agg.charged ?? agg.outTokens ?? 0).toLocaleString('en-GB')} tokens</span> : null}
                         <time className="cx-when tx" dateTime={new Date(first.ts).toISOString()} title={new Date(first.ts).toLocaleString()}>{whenOf(first.ts)}</time>
                       </div>
                     )}
@@ -1631,15 +1622,6 @@ export function Chat({ initialList, initialConv }: ChatProps) {
         {galOpen && <Gallery conv={conv} onGo={goTo} onClose={() => setGalOpen(false)} />}
         {shareOpen && <ShareDialog conv={conv} say={say} onClose={() => setShareOpen(false)} />}
         {stylesOpen && <StyleEditor current={persona} onUse={pickPersona} onClose={() => setStylesOpen(false)} />}
-        {pageFor && (
-          <Modal title={pageFor.title} onClose={() => setPageFor(null)}>
-            <form className="cx-form" onSubmit={(e) => { e.preventDefault(); if (!pageText.trim() || busy || reading) return; const p = pageFor; setPageFor(null); sfx.send(); sendBody(`${p.prompt}\n\n${pageText.trim()}`, { pics: [], atts: [] }); }}>
-              <p className="tx">Coe can’t see your other tabs. Paste the page text here, or add a file with +.{miniHere ? ' Coe Mini reads the open page for you.' : ''}</p>
-              <textarea className="cx-in tall" rows={8} autoFocus value={pageText} maxLength={60000} placeholder="Paste the page here" aria-label="The page" onChange={(e) => setPageText(e.target.value)} />
-              <div className="cx-actions"><button type="submit" className="btn gold" disabled={!pageText.trim()}>{pageFor.title}</button></div>
-            </form>
-          </Modal>
-        )}
         {keysOpen && (
           <Modal title="Keyboard shortcuts" onClose={() => setKeysOpen(false)}>
             <dl className="keys">

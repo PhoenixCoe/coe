@@ -4,8 +4,8 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'b-2026.21.11.q';
-export const COE_DATE = '21 November 2026';
+export const COE_VERSION = 'b-2026.3.12.r';
+export const COE_DATE = '3 December 2026';
 export const COE_BETA = true;
 
 /** 1 is a, 26 is z, 27 is za, 52 is zz, 53 is zza: each extra z in front is another 26. */
@@ -29,6 +29,18 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'Signing in to Coe, Coe Mini or any PMC site always opens the PMC ID account chooser first, so you can pick an account, sign in or create a new one. Coe now shows the name you set in PMC ID, not your email.' },
+      { where: 'both', text: 'The token counter is honest: it shows what a reply really took, and the limits are higher: 500,000 a day without an account, 1,000,000 on Free and 4,000,000 on Pro. Replies also start a little sooner.' },
+      { where: 'both', text: 'Each answer has a small Copy button beside it, and "How I got this" is a row under the answer that opens the working. Coe Mini reads the words printed on the page, so it no longer says "converging" when the page says "concave".' },
+      { where: 'mini', text: 'Coe Mini can answer by itself: when a new set of questions appears on a school site it works them out at once, and when the page shows one done it moves to the next. Switch it off in Settings, "Answer questions as they appear". It never types or presses anything.' },
+      { where: 'mini', text: 'Sparx Maths and Sparx Science are read the same way, and Coe Mini follows along as the page changes. Coe Mini\'s Settings keep their row of tabs, with Done at the top and the same icons as Coe.' },
+      { where: 'both', text: 'The owner can see how many tokens someone has left and gift them more (+50,000, +1,000,000 or no limit) for a week or until a date. They see a banner at the top saying what they were gifted and until when.' },
+      { where: 'web', text: 'The page buttons (Find the questions, Explain this page, Summarise, Practice questions, Look at the screen) are only in Coe Mini now, because a website cannot read other pages. The Coe logo also turns on its own now and then, in Coe and in Coe Mini.' },
+    ], before: ['Signing in could skip the account chooser, and Coe showed your email instead of your name.', 'A reply could take far more tokens off than it showed, and the daily limits ran out too fast.', 'Coe Mini sometimes used a different word from the one on the page, and Sparx Science and Maths shared one question at a time.'],
+  },
+  {
+    v: 'b-2026.21.11.q', date: '21 November 2026',
     items: [
       { where: 'mini', text: 'When the page shows a question as done and right, Coe Mini turns that question\'s number into a green tick. It only looks at the page and never types or presses anything.' },
       { where: 'both', text: 'A ticked question stays ticked when you open the chat again, in Coe and in Coe Mini. The question you are on has a black outline, and the green bar under it is gone.' },

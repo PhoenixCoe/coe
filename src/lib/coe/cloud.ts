@@ -229,6 +229,7 @@ async function syncProfile() {
 /** Brings this device and the account to the same list. Returns how many chats changed on this device. */
 export async function sync(): Promise<number> {
   if (!cloudOn || !session()) return 0;
+  const notes = syncProfile().catch(() => { /* notes are best effort; chats are what matter */ });   // the name and picture are read at once, not after every chat
   const remote: Row[] = await (await rest('chats?select=id,title,updated,pinned&order=updated.desc&limit=1000')).json();
   const local = await loadIndex(), known = ids(), now = new Set<string>();
   let changed = 0;
@@ -254,7 +255,7 @@ export async function sync(): Promise<number> {
     } else if (l.updated > r.updated) { const c = await loadConv(l.id); if (c) { await put(c); } }
   }
   setIds(now);
-  try { await syncProfile(); } catch { /* notes are best effort; chats are what matter */ }
+  await notes;
   return changed;
 }
 

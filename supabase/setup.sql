@@ -206,3 +206,22 @@ begin
 end $$;
 revoke all on function pmc_delete_me() from public, anon;
 grant execute on function pmc_delete_me() to authenticated;
+
+-- 7. Gifts (owner only): extra tokens a day, or no limit, for one person until a date. The Worker reads and writes this with the service key.
+--    Nobody signed in can read or change it from the site. The lookup function finds a person by email for the Owner tab.
+create table if not exists gifts (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  amount int,                                  -- extra tokens a day; empty means no limit
+  until timestamptz not null,                  -- the gift stops by itself at this time
+  given_by text,
+  created_at timestamptz not null default now()
+);
+alter table gifts enable row level security;
+revoke all on gifts from anon, authenticated;
+create or replace function owner_find_user(p_email text) returns jsonb
+  language sql security definer set search_path = public, auth as $$
+  select coalesce((select jsonb_build_object('id', id::text, 'email', email) from auth.users where lower(email) = lower(p_email) limit 1), '{}'::jsonb)
+$$;
+revoke all on function owner_find_user(text) from public, anon, authenticated;
+grant execute on function owner_find_user(text) to service_role;
+

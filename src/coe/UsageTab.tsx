@@ -24,7 +24,7 @@ export function UsageTab({ usedLocal, limitLocal }: { usedLocal: number; limitLo
   return (
     <div className="acc">
       <section className="acc-card"><h3 className="d">Today</h3>
-        <UsageBar used={used} limit={limit} note={me ? undefined : `Counted on this device. Sign in and you get ${fmtTok(FREE_SIGNED)} a day instead of ${fmtTok(limit)}.`} />
+        <UsageBar used={used} limit={limit} unlimited={!!(me && st.billing && st.unlimited)} note={me ? undefined : `Counted on this device. Sign in and you get ${fmtTok(FREE_SIGNED)} a day instead of ${fmtTok(limit)}.`} />
         {me && st.billing && st.fbBonus ? <p className="tx cx-bonus">{st.fbDone ? `Thanks for your feedback. You got +${fmtTok(st.fbBonus)} extra tokens today.` : `Send feedback (Settings > Feedback) and get +${fmtTok(st.fbBonus)} extra tokens, once a day.`}</p> : null}</section>
       {me && rows.length > 0 && (
         <section className="acc-card"><h3 className="d">Other limits</h3>

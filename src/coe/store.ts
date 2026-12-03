@@ -20,7 +20,7 @@ export type ToolOut =
 export interface ToolRun { id: string; tool: string; args: Record<string, unknown>; status: 'running' | 'pending' | 'ok' | 'error'; note?: string; out?: ToolOut; result?: string; shown?: string; /** When it started and finished (milliseconds). */ t0?: number; t1?: number }
 export interface Msg {
   id: string; role: 'user' | 'assistant'; text: string; images?: Img[]; model?: ModelKey; ts: number;
-  error?: string; errKind?: string; stopped?: boolean; cut?: boolean; inTokens?: number; outTokens?: number;
+  error?: string; errKind?: string; stopped?: boolean; cut?: boolean; inTokens?: number; outTokens?: number; charged?: number;
   /** Files read in with this message. */
   attach?: Attach[];
   /** A tool the reply asked for, and what came of it. */

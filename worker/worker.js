@@ -12,7 +12,7 @@
 //      STRIPE_SECRET_KEY                 (secret)
 //      STRIPE_WEBHOOK_SECRET             (secret)
 //      STRIPE_PRICE_PRO_MONTH, STRIPE_PRICE_PRO_YEAR  (text)  price ids from Stripe
-//      FREE_DAILY (40), PRO_DAILY (500), ANON_IP_DAILY (500)  (text, optional)
+//      FREE_DAILY_TOKENS (1000000), PRO_DAILY_TOKENS (4000000), ANON_DAILY_TOKENS (500000)  (text, optional)  tokens a day
 //      MODEL_SEARCH, MODEL_IMAGE  (text, optional)  the model used for web search and for pictures
 //      APPS_FREE (5)  PMC App runs a day on Free. Pro is unlimited.
 //      PRO_EMAILS                        (text, optional)  emails that get Pro without paying, comma separated. For you, for testing.
@@ -138,8 +138,8 @@ export default {
     // Old-style keys (long, with dots) go in both headers. New "sb_secret_" keys are not tokens, so they go in apikey only.
     const sbKey = (env.SUPABASE_SERVICE_KEY || "").trim();
     const sb = (p, init = {}) => fetch(sbUrl + p, { ...init, headers: { apikey: sbKey, ...(sbKey.startsWith("sb_") ? {} : { authorization: "Bearer " + sbKey }), "content-type": "application/json", ...(init.headers || {}) } });
-    // Tokens a day. Free covers a normal study session (about 20 chats); Pro covers a heavy day (about 300). Signing in doubles what a visitor gets.
-    const limits = { free: num(env.FREE_DAILY_TOKENS, 120000), pro: num(env.PRO_DAILY_TOKENS, 2000000), anon: num(env.ANON_DAILY_TOKENS, 50000) };
+    // Tokens a day. Not signed in: 500,000. Free: 1,000,000. Pro: 4,000,000. Every message also re-reads Coe's standing instructions and the chat so far, so a chat answer costs a few thousand.
+    const limits = { free: num(env.FREE_DAILY_TOKENS, 1000000), pro: num(env.PRO_DAILY_TOKENS, 4000000), anon: num(env.ANON_DAILY_TOKENS, 500000) };
     const receiptSecret = sbKey + "|" + String(env.API_KEY || "");
     const callKey = async (sub, id) => (await hmac(receiptSecret, "call|" + sub + "|" + id)).slice(0, 20);
     const callId = /^[a-z0-9]{8,32}$/.test(request.headers.get("x-coe-call") || "") ? request.headers.get("x-coe-call") : "";
@@ -260,6 +260,22 @@ export default {
 
     // Extra tokens earned today (by answering "How am I doing?"). They are added to the day's limit.
     const bonusToday = async () => (billing ? await usedToday("bonus:" + (await subjectOf())) : 0);
+
+    // ---- Gifts. The owner can give one person extra tokens a day (or no limit at all) until a date. One gift per person, kept in the `gifts` table
+    // (SQL in supabase/setup.sql). A gift only ever adds to the day's limit, and it ends by itself on its date.
+    const NO_LIMIT = 2000000000;
+    const giftOf = async (uid) => {
+      if (!billing || !uid) return null;
+      try {
+        const r = await sb("/rest/v1/gifts?select=amount,until&user_id=eq." + encodeURIComponent(uid) + "&until=gt." + encodeURIComponent(new Date().toISOString()));
+        const g = r.ok ? (await r.json())[0] : null;
+        return g ? { unlimited: g.amount == null, amount: g.amount == null ? null : Number(g.amount), until: g.until } : null;
+      } catch (e) { return null; }
+    };
+    let giftMemo;
+    const myGift = async () => (giftMemo === undefined ? (giftMemo = await giftOf(who?.id)) : giftMemo);
+    const giftExtra = async () => { const g = await myGift(); return g ? (g.unlimited ? NO_LIMIT : g.amount) : 0; };
+    const dayLimit = async (plan) => { const [bonus, gift] = await Promise.all([bonusToday(), giftExtra()]); return (who ? limits[plan] : limits.anon) + bonus + gift; };   // asked together, so a reply does not wait for them one after the other
     const fbBonus = Math.max(0, Math.min(100000, Math.round(Number(env.FEEDBACK_BONUS)) || FEEDBACK_BONUS));
 
     // ---- "How am I doing?" and the feedback form. A rating is counted (and quietly earns a few extra tokens, once a day).
@@ -310,7 +326,7 @@ export default {
         const r2 = await sb("/rest/v1/usage?select=day,used&subject=eq." + encodeURIComponent("refunded:" + who.id) + "&day=gte." + since2 + "&order=day.asc");
         if (r2.ok) refunds = await r2.json();
       }
-      return reply(200, { ...ownerBit, billing: true, canBuy: !!env.STRIPE_SECRET_KEY, signedIn: !!who, email: who?.email, plan, given: !!pl.given, used: who ? await usedToday(who.id) : 0, limit: (who ? limits[plan] : limits.anon) + (await bonusToday()), renews: pl.sub && plan === "pro" ? pl.sub.period_end : undefined, quotas: q, week, refunds, bonus: await bonusToday(), fbBonus, fbDone: (await usedToday("fb:" + sub)) > 0 });
+      return reply(200, { ...ownerBit, billing: true, canBuy: !!env.STRIPE_SECRET_KEY, signedIn: !!who, email: who?.email, plan, given: !!pl.given, used: who ? await usedToday(who.id) : 0, limit: await dayLimit(plan), gift: (await myGift()) || undefined, unlimited: !!((await myGift()) || {}).unlimited, renews: pl.sub && plan === "pro" ? pl.sub.period_end : undefined, quotas: q, week, refunds, bonus: await bonusToday(), fbBonus, fbDone: (await usedToday("fb:" + sub)) > 0 });
     }
 
     // ---- Report a chat: a shared one (it comes with its link) or one open in Coe or Coe Mini (it can come with its last few messages, only when the person left that ticked). 5 a day each. It is emailed to contact@pmcstudios.uk when RESEND_API_KEY is set.
@@ -365,6 +381,35 @@ export default {
         if (cmd === "debug") out.request = { origin: origin || "none", fromExtension: fromExt, country: request.headers.get("cf-ipcountry") || "unknown", ray: request.headers.get("cf-ray") || "none", agent: String(request.headers.get("user-agent") || "").slice(0, 160) };
         return reply(200, { ok: true, status: out });
       }
+      if (cmd === "lookup" || cmd === "gift" || cmd === "ungift") {
+        if (!billing) return fail(503, "Accounts are not switched on, so there is nobody to look up.");
+        const e = String(b.email || "").trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+$/.test(e)) return fail(400, "Type the person's email.");
+        let u = null;
+        try {
+          const r = await sb("/rest/v1/rpc/owner_find_user", { method: "POST", body: JSON.stringify({ p_email: e }) });
+          if (!r.ok) throw new Error("find");
+          const j = await r.json(); u = j && j.id ? { id: String(j.id), email: String(j.email || e) } : null;
+        } catch (err) { return fail(503, "The lookup is not set up yet. Run the gifts SQL in supabase/setup.sql (see DEPLOY.md)."); }
+        if (!u) return fail(404, "No account has that email.");
+        if (cmd === "gift") {
+          const amt = String(b.amount) === "unlimited" ? null : Math.round(Number(b.amount));
+          if (amt !== null && !(amt > 0 && amt <= 100000000)) return fail(400, "Pick how many tokens to give.");
+          let until;
+          if (/^\d{4}-\d{2}-\d{2}$/.test(String(b.until || ""))) until = new Date(String(b.until) + "T23:59:59.999Z");   // a date: the gift lasts all that day
+          else if (b.until) until = new Date(String(b.until));
+          else until = new Date(Date.now() + Math.max(1, Math.min(365, Math.round(Number(b.days)) || 7)) * 86400000);
+          if (isNaN(until.getTime()) || until.getTime() <= Date.now()) return fail(400, "That end date has already passed.");
+          if (until.getTime() > Date.now() + 366 * 86400000) return fail(400, "Pick an end date within a year.");
+          const r = await sb("/rest/v1/gifts?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: u.id, amount: amt, until: until.toISOString(), given_by: who.email }) });
+          if (!r.ok) return fail(503, "The gift could not be saved. Run the gifts SQL in supabase/setup.sql first (see DEPLOY.md).");
+        } else if (cmd === "ungift") {
+          await sb("/rest/v1/gifts?user_id=eq." + encodeURIComponent(u.id), { method: "DELETE" }).catch(() => {});
+        }
+        const pl = await planFor(u), g = await giftOf(u.id), used = await usedToday(u.id), bonus = await usedToday("bonus:" + u.id);
+        const limit = limits[pl.plan] + bonus + (g ? (g.unlimited ? NO_LIMIT : g.amount) : 0);
+        return reply(200, { ok: true, user: { email: u.email, plan: pl.plan, given: !!pl.given, used, limit, left: Math.max(0, limit - used), base: limits[pl.plan], bonus, unlimited: !!(g && g.unlimited), gift: g } });
+      }
       return fail(400, "That command is not known.");
     }
 
@@ -407,7 +452,7 @@ export default {
         plan = (await planOf()).plan; subject = await subjectOf();
         try {
           if (!(await quota("search", plan))) return fail(403, plan === "pro" ? "You have used today's web searches. They come back at midnight (UTC)." : `Free includes ${quotas.search.free} web searches a day. Pro has ${quotas.search.pro}.`, "plan");
-          if ((await spend(subject, COST_SEARCH, who ? limits[plan] : limits.anon)) < 0) { await giveBack("search"); return fail(402, "Not enough tokens left today for a web search.", "credits"); }
+          if ((await spend(subject, COST_SEARCH, (who ? limits[plan] : limits.anon) + (await giftExtra()))) < 0) { await giveBack("search"); return fail(402, "Not enough tokens left today for a web search.", "credits"); }
           paid = true;
         } catch (e) { return fail(503, "Credits could not be checked just now. Try again in a moment."); }
       }
@@ -444,7 +489,7 @@ export default {
         plan = (await planOf()).plan; subject = await subjectOf();
         try {
           if (!(await quota("image", plan))) return fail(403, plan === "pro" ? "You have used today's pictures. They come back at midnight (UTC)." : `Free includes ${quotas.image.free} pictures a day. Pro has ${quotas.image.pro}.`, "plan");
-          if ((await spend(subject, COST_IMAGE, who ? limits[plan] : limits.anon)) < 0) { await giveBack("image"); return fail(402, "Not enough tokens left today for a picture.", "credits"); }
+          if ((await spend(subject, COST_IMAGE, (who ? limits[plan] : limits.anon) + (await giftExtra()))) < 0) { await giveBack("image"); return fail(402, "Not enough tokens left today for a picture.", "credits"); }
           paid = true;
         } catch (e) { return fail(503, "Credits could not be checked just now. Try again in a moment."); }
       }
@@ -611,7 +656,7 @@ export default {
         await new Promise((ok) => setTimeout(ok, 700));      // the charge for a call that was stopped is written a moment after it
       }
       const pl = await planOf(), plan = pl.plan;
-      const cap = Math.round(((who ? limits[plan] : limits.anon) + (await bonusToday())) * REFUND_SHARE);
+      const cap = Math.round((await dayLimit(plan)) * REFUND_SHARE);
       let paid = 0, taken = 0;
       try {
         const room = Math.max(0, cap - (await usedToday("refunded:" + subject)));
@@ -622,7 +667,7 @@ export default {
         paid = Math.min(taken, room);
         if (paid > 0) { await spend("refunded:" + subject, paid, 1e12); await spend(subject, -paid, 1e12); }
       } catch (e) { return fail(503, "Your tokens could not be given back just now. Try again in a moment."); }
-      return reply(200, { refunded: paid, capped: taken > paid, used: await usedToday(subject), limit: (who ? limits[plan] : limits.anon) + (await bonusToday()), plan });
+      return reply(200, { refunded: paid, capped: taken > paid, used: await usedToday(subject), limit: await dayLimit(plan), plan });
     }
 
     if (request.method === "POST" && path === "/account/delete") {
@@ -662,7 +707,9 @@ export default {
       plan = planEarly;
       if (body.model === "deep" && plan !== "pro" && !work) return fail(403, "Coe Deep is part of Pro.", "plan");
       subject = await subjectOf();
-      limit = (who ? limits[plan] : limits.anon) + (await bonusToday());
+      const limitAsk = dayLimit(plan), usedAsk = usedToday(subject);   // the limit and what is used so far are asked together, not one after the other
+      limitAsk.catch(() => {}); usedAsk.catch(() => {});
+      limit = await limitAsk;
       try {
         // Deep Work is Pro. Free gets one taste a day, and its follow-up steps ride along with that.
         if (work && plan !== "pro" && !step) {
@@ -675,7 +722,7 @@ export default {
           if ((await spend("check:" + subject, 1, num(env[plan === "pro" ? "CHECK_PRO" : "CHECK_FREE"], CHECK[plan]))) < 0) return fail(429, "The free double-checks for today are used.", "check_cap");
           freebie = true;
         }
-        used = await usedToday(subject);
+        used = await usedAsk;
         if (used >= limit) { if (tasted) await giveBack("work"); return fail(402, who ? `Your ${num2(limit)} tokens for today are used up. They come back at midnight (UTC).${plan === "free" ? ` Pro has ${num2(limits.pro)} a day.` : ""}` : "Too much use from this network today. Sign in, or try again tomorrow.", "credits"); }
       } catch (e) { return fail(503, "Your tokens could not be checked just now. Try again in a moment."); }
     }
@@ -741,7 +788,10 @@ export default {
           if (!charged && tail.includes("[DONE]")) {
             const all = [...tail.matchAll(/"total_tokens"\s*:\s*(\d+)/g)];
             const pin = [...tail.matchAll(/"prompt_tokens"\s*:\s*(\d+)/g)], pout = [...tail.matchAll(/"completion_tokens"\s*:\s*(\d+)/g)];
-            const real = all.length ? Number(all[all.length - 1][1]) : pin.length && pout.length ? Number(pin[pin.length - 1][1]) + Number(pout[pout.length - 1][1]) : guess + Math.ceil(bytes / 8);
+            const raw = all.length ? Number(all[all.length - 1][1]) : pin.length && pout.length ? Number(pin[pin.length - 1][1]) + Number(pout[pout.length - 1][1]) : guess + Math.ceil(bytes / 8);
+            // Coe's standing instructions are sent again with every message. The model keeps them ready ("cached"), so the part it did not have to read again counts a quarter, not in full.
+            const hit = [...tail.matchAll(/"cached_tokens"\s*:\s*(\d+)/g)], cached = hit.length ? Number(hit[hit.length - 1][1]) : 0;
+            const real = Math.max(1, raw - Math.floor(Math.min(cached, raw) * 0.75));
             await w.write(enc.encode("data: " + JSON.stringify({ coe_usage: await charge(real) }) + "\n\n"));
           }
           await w.write(value);

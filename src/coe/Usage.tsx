@@ -9,7 +9,13 @@ export const WORDS: Record<Tone, string> = { ok: 'Plenty left', mid: 'Half used'
 /** The next UTC midnight, in this person's own clock, because that is when the count starts again. */
 export const resetAt = () => { const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }); };
 
-export function UsageBar({ used, limit, note }: { used: number; limit: number; note?: string }) {
+export function UsageBar({ used, limit, note, unlimited }: { used: number; limit: number; note?: string; unlimited?: boolean }) {
+  if (unlimited) return (
+    <div className="use ok">
+      <div className="use-top"><b className="use-n d">No limit</b><span className="use-l tx">today. {fmtTok(used)} used so far</span></div>
+      <p className="use-f tx">{note ?? 'Your tokens are not capped for now.'}</p>
+    </div>
+  );
   const left = Math.max(0, limit - used), pct = Math.min(100, limit > 0 ? (used / limit) * 100 : 0), tone = toneOf(used, limit);
   return (
     <div className={`use ${tone}`}>

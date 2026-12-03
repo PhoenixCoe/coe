@@ -84,6 +84,7 @@ const R: Row[] = [
   // ---- senses
   ['senses', 'list', 'Finds the questions on a page', 'Reads a worksheet or a one-question-at-a-time site like Sparx, works each answer out as it goes, shows one at a time with Back and Next, and ticks the ones the page marks right.', 'free'],
   ['chat', 'edit', 'Presses things properly', 'Coe Mini does a full press, checks the page reacted and says when it did not, can press Enter in a box, and will not press through a pop-up.', 'free'],
+  ['senses', 'wand', 'Answers as the questions appear', 'In Coe Mini, a new set of questions on a school site is worked out at once and it moves to the next one when the page shows one done. You can switch it off in Coe Mini\'s Settings. It never types or presses anything.', 'free'],
   ['senses', 'eye', 'Looks at pictures on a page', 'In Coe Mini, ask about a picture, diagram or chart. Name it, count it (\u201cthe second image\u201d) or point (\u201cwhat is this\u201d) and Coe picks the right one. It says so if it cannot read one.', 'free'],
   ['senses', 'globe', 'Browser listening fallback', 'If Coe\'s listening runs out for today, your browser\'s own listening takes over, free.', 'free'],
   ['senses', 'mic', 'Voice typing', 'Speak a message instead of typing it. Press the microphone on the chat bar.', 'free'],
@@ -135,7 +136,7 @@ const R: Row[] = [
   ['account', 'bolt', 'Your own AI key', 'Plug in OpenAI, Anthropic, Google, Groq, Mistral and more, or a model on your own computer.', 'pro'],
   ['account', 'backup', 'Backup and restore', 'Save everything as a file and open it again anywhere.', 'free'],
   ['account', 'shield', 'Delete everything', 'Remove every chat and forget every saved key in two taps.', 'free'],
-  ['account', 'medal', 'More with Pro', 'About 20 times the tokens a day, the Deep model and the big tools.', 'pro'],
+  ['account', 'medal', 'More with Pro', 'Four times the tokens a day (4,000,000), the Deep model and the big tools.', 'pro'],
 ];
 
 export const FEATURES: Feature[] = R.map(([group, icon, title, text, plan, wow]) => ({ group, icon, title, text, plan, wow: !!wow }));

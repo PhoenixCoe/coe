@@ -6,6 +6,7 @@ import { refreshStatus, status } from '@/lib/coe/account';
 import { loadSettings, type CoeSettings } from '@/lib/coe/settings';
 import { onPretend, PRETEND, pretending, setPretend } from '@/lib/coe/ownertest';
 import { COE_VERSION } from '@/lib/coe/changelog';
+import { GiftTools } from './Gifts';
 
 type Say = { kind: 'ok' | 'bad'; text: string } | null;
 
@@ -31,6 +32,7 @@ export function OwnerTab({ settings, onClearFiles }: { settings: CoeSettings; on
     <div className="set-list own">
       <p className="tx cx-small">Only you can see this. The server checks your account, so nobody else can open it.</p>
       <Row label="Refill my tokens" icon="chart" hint="Puts today's tokens and daily allowances back, for your account."><button type="button" className="btn small" disabled={!!busy} onClick={() => void refill()}>{busy === 'refill' ? 'Working' : 'Refill'}</button></Row>
+      <Row label="Token gifts" icon="bolt" hint="See how many tokens someone has left today, and give them extra for a while, or no limit." wide><GiftTools settings={settings} /></Row>
       <Row label="Pretend a problem" icon="alert" hint={pick ? 'Your next message will fail this way, once.' : 'Pick one, then send a message to see how it looks.'}>
         <Select label="Pretend a problem" value={pick} options={PRETEND} onChange={set} block={false} small />
       </Row>

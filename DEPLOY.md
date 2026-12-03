@@ -127,12 +127,12 @@ Coe now fixes most of these by itself. When a file does not arrive it clears the
 `npm install`, then `npm test` checks the feature list is over 75 and has no duplicates. `npx tsc --noEmit` checks the types.
 
 ## 8. Update the database (do this once if you already ran setup.sql before)
-Supabase > SQL Editor > paste all of `supabase/setup.sql` again and run. It only adds what is missing: the `profiles` table (notes, study decks, your own styles) and the `shares` table with its `get_share` function (shared chat links). Without the shares part, everything else works; only "Share as a link" fails.
+Supabase > SQL Editor > paste all of `supabase/setup.sql` again and run. It only adds what is missing: the `gifts` table and `owner_find_user` function (the Owner tab's token view and gifts), the `profiles` table (notes, study decks, your own styles) and the `shares` table with its `get_share` function (shared chat links). Without the shares part, everything else works; only "Share as a link" fails.
 
 ## Handy switches (Worker variables, all optional)
 - `PRO_EMAILS`: emails that get Pro without paying, comma separated. For you and testers. Put your own email here: Pro is what unlocks "My own key" in Settings > Your AI.
-- `FREE_DAILY_TOKENS` (120000), `PRO_DAILY_TOKENS` (2000000): tokens a day for a signed-in person. A short chat answer is about 1,000 to 6,000 tokens, so Free is roughly 20 chats and Pro 1,000 or more. Change them whenever you like.
-- `ANON_DAILY_TOKENS` (50000): tokens a day for someone who is not signed in, per network. (`ANON_IP_DAILY` from older zips is no longer used. You can delete it.)
+- `FREE_DAILY_TOKENS` (1000000), `PRO_DAILY_TOKENS` (4000000): tokens a day for a signed-in person. A short chat answer is about 2,000 to 8,000 tokens (the system prompt and the chat so far count too, and part of that is discounted when the AI has seen it before), so Free is roughly 150 chats and Pro 600 or more. Change them whenever you like. Worker variables you set in Cloudflare win over these defaults, so if you set the old numbers there before, change or delete them.
+- `ANON_DAILY_TOKENS` (500000): tokens a day for someone who is not signed in, per network. (`ANON_IP_DAILY` from older zips is no longer used. You can delete it.)
 - `REDO_FREE` (3), `REDO_PRO` (10): "Wrong? Redo" presses a day that cost no tokens. After that a redo counts like any message.
 - `CHECK_FREE` (10), `CHECK_PRO` (60): free "double-check my answer" passes a day.
 - `APPS_FREE` (5): PMC App runs a day on Free.
@@ -143,8 +143,14 @@ Supabase > SQL Editor > paste all of `supabase/setup.sql` again and run. It only
 - `EXTENSION_IDS`: the store IDs of Coe Mini, comma separated (Chrome and Edge each give their own). Needed once a store has approved it. Leave `REQUIRE_SIGNIN` off while the stores review it.
 - `ACCESS_CODE` (Secret): people need this word to use the server.
 
+## Token gifts (Owner tab)
+1. Run `supabase/setup.sql` once more (Section 8). It adds the `gifts` table and the `owner_find_user` function.
+2. Redeploy `worker.js` (paste it over the Worker code, Deploy).
+3. Open Coe, sign in as an owner, type `/owner` in the chat box. Under **Token gifts**, type the person's email and press **Look up** to see their tokens left today.
+4. Pick **+50,000 a day**, **+1,000,000 a day** or **No limit**, then **For a week** or **Until** a date, and press **Give**. They see a banner on Coe and Coe Mini ("You have been gifted ... until ... Enjoy!"), which they can close. **Remove gift** ends it early. A gift ends by itself on its date.
+
 ## How it works
-- Everything is counted in **tokens** (the pieces of words the AI reads and writes), so the number you see is what was used. Free signed-in: 120,000 a day. Pro: 2,000,000 a day. Not signed in: 50,000 a day per network. They reset at midnight UTC. A bar in the sidebar shows what is left, and a banner appears at the top of the chat when more than 90% is used.
+- Everything is counted in **tokens** (the pieces of words the AI reads and writes), so the number you see is what was used. Free signed-in: 1,000,000 a day. Pro: 4,000,000 a day. Not signed in: 500,000 a day per network. They reset at midnight UTC. A bar in the sidebar shows what is left, and a banner appears at the top of the chat when more than 90% is used.
 - Coe Swift and Core count normally. Coe Deep counts double. A web search costs about 18,000 tokens and a picture about 30,000.
 - Giving feedback ("How am I doing?") quietly adds 20,000 tokens for that day. Nothing in the app says so.
 - Small daily allowances, counted apart from tokens: Free gets 1 Deep Work run, 3 web searches, 2 pictures, 12 business look-ups, 3 Sound lab listens and 5 PMC App runs. Pro gets 200, 100, 40, 400, 60 and no limit.
