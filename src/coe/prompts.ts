@@ -101,12 +101,11 @@ export function preferencesPrompt(s: CoeSettings): string {
   if (!s.effects) out.push('Do NOT use text effects, boxes or centred text. Plain Markdown only.');
   if (s.asks === 'rarely') out.push('Ask the person questions only when you cannot go on without the answer.');
   else if (s.asks === 'often') out.push('Check in often: ask a quick question at the start of a bigger job and offer a choice at the end.');
-  const AGE: Record<string, string> = { under13: 'under 13', '13-16': '13 to 16', '17-18': '17 to 18', '19-24': '19 to 24', '25+': '25 or over' };
+  const AGE: Record<string, string> = { '13-16': '13 to 16', '17-18': '17 to 18', '19-24': '19 to 24', '25+': '25 or over' };
   const ROLE: Record<string, string> = { student: 'a student', teacher: 'a teacher', parent: 'a parent or carer', working: 'working', other: '' };
   const who = [s.name.trim() && `Their name is ${s.name.trim()} (use it rarely).`, AGE[s.ageBand] && `Age group: ${AGE[s.ageBand]}.`, ROLE[s.role] && `They are ${ROLE[s.role]}.`, s.yearOrJob?.trim() && `Year, course or job: ${s.yearOrJob.trim().slice(0, 60)}.`, s.subjects?.trim() && `They study or work on: ${s.subjects.trim().slice(0, 100)}.`].filter(Boolean).join(' ');
-  const young = s.ageBand === 'under13' ? ' They are young: use very simple words and short sentences, and keep everything suitable for children.' : '';
   const about = s.about?.trim();
-  return [who && `Who you are talking to: ${who}${young} Pitch your words, examples and depth to them.`, about && `What the person told you about themselves (use it quietly, where it helps):\n${about.slice(0, 700)}`, out.length ? 'The person set these preferences in Settings:\n- ' + out.join('\n- ') : ''].filter(Boolean).join('\n\n');
+  return [who && `Who you are talking to: ${who} Pitch your words, examples and depth to them.`, about && `What the person told you about themselves (use it quietly, where it helps):\n${about.slice(0, 700)}`, out.length ? 'The person set these preferences in Settings:\n- ' + out.join('\n- ') : ''].filter(Boolean).join('\n\n');
 }
 
 /** A list of the pictures in the chat, so ![](pic:N) can point at them. */

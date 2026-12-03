@@ -3587,7 +3587,7 @@ html[data-motion='off'] :is(.cx-pop, .sel-list, [role='menu'], [role='listbox'],
 }
 @media (max-width: 340px) { .su-grid { grid-template-columns: 1fr; } }
 
-/* PMC press: every button lifts on hover and presses down on click, exactly like the account button */
+/* Every button lifts on hover and presses down on click, exactly like the account button */
 :is(button,[role=button],input[type=button],input[type=submit],summary,.btn,.pa-btn,.pb-btn,.tb-back,.btn-ic):not(:disabled,[aria-disabled=true],[role=menuitem],[role=option],.pa-row,[style*=transform]){transition-property:transform,box-shadow,background-color,color,border-color,opacity;transition-duration:.14s;transition-timing-function:cubic-bezier(.16,1,.3,1)}
 :is(button,[role=button],input[type=button],input[type=submit],summary,.btn,.pa-btn,.pb-btn,.tb-back,.btn-ic):not(:disabled,[aria-disabled=true],[role=menuitem],[role=option],.pa-row,[style*=transform]):hover{transform:translate(-2px,-2px)!important}
 :is(button,[role=button],input[type=button],input[type=submit],summary,.btn,.pa-btn,.pb-btn,.tb-back,.btn-ic):not(:disabled,[aria-disabled=true],[role=menuitem],[role=option],.pa-row,[style*=transform]):active{transform:translate(1px,1px)!important;transition-duration:.04s}
