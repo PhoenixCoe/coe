@@ -21,6 +21,7 @@
 //      MAIL_URGENT  (text, optional)  reports and "something is wrong" are marked urgent. Set to all to mark every email, or off to mark none.
 // 3. Deploy, then paste the Worker's address into Coe > Settings.
 
+const FLOOR = { anon: 500000, free: 1000000, pro: 4000000 };   // tokens a day: not signed in, Free, Pro. The least a limit can be.
 const MOST = 16000;              // the longest reply it will ever ask for
 const EXTRA = 1500;              // room for the model's own thinking, which counts against the limit
 const EXTRA_WORK = 12000;        // Deep Work thinks for longer
@@ -32,8 +33,8 @@ const WEIGHT = { swift: 1, core: 1, deep: 2 };        // the biggest model count
 const COST_SEARCH = 18000, COST_IMAGE = 30000;        // a web search and a picture, in tokens
 const REPLY = { free: 2048, pro: 16000, work: 24000 };   // longest reply by plan
 // Things a day that need Pro, with a small taste on Free. Counted separately from tokens.
-const QUOTA = { work: { free: 1, pro: 200 }, search: { free: 3, pro: 100 }, image: { free: 2, pro: 40 }, app: { free: 5, pro: 100000 }, voice: { free: 24, pro: 3000 }, places: { free: 12, pro: 400 }, hear: { free: 3, pro: 60 } };
-const REDO = { free: 3, pro: 10 };                     // free "wrong? redo" a day (REDO_FREE / REDO_PRO change it). After that a redo counts like any message.
+const QUOTA = { work: { free: 1, pro: 200 }, search: { free: 12, pro: 400 }, image: { free: 8, pro: 120 }, app: { free: 5, pro: 100000 }, voice: { free: 24, pro: 3000 }, places: { free: 12, pro: 400 }, hear: { free: 3, pro: 60 } };
+const REDO = { free: 15, pro: 60 };                     // free "wrong? redo" a day (REDO_FREE / REDO_PRO change it). After that a redo counts like any message.
 const FEEDBACK_BONUS = 50000;                           // extra tokens for the day, once a day, for answering "How am I doing?" or sending a message (FEEDBACK_BONUS changes it, never above 100000). It is shown in Settings > Usage.
 const CHECK = { free: 10, pro: 60 };                   // free "double-check my answer" passes a day (CHECK_FREE / CHECK_PRO change it)
 
@@ -139,7 +140,8 @@ export default {
     const sbKey = (env.SUPABASE_SERVICE_KEY || "").trim();
     const sb = (p, init = {}) => fetch(sbUrl + p, { ...init, headers: { apikey: sbKey, ...(sbKey.startsWith("sb_") ? {} : { authorization: "Bearer " + sbKey }), "content-type": "application/json", ...(init.headers || {}) } });
     // Tokens a day. Not signed in: 500,000. Free: 1,000,000. Pro: 4,000,000. Every message also re-reads Coe's standing instructions and the chat so far, so a chat answer costs a few thousand.
-    const limits = { free: num(env.FREE_DAILY_TOKENS, 1000000), pro: num(env.PRO_DAILY_TOKENS, 4000000), anon: num(env.ANON_DAILY_TOKENS, 500000) };
+    // An old, smaller value left in the Variables (from before the limits went up) can never undercut these: the variables can only raise a limit.
+    const limits = { free: Math.max(num(env.FREE_DAILY_TOKENS, 0), FLOOR.free), pro: Math.max(num(env.PRO_DAILY_TOKENS, 0), FLOOR.pro), anon: Math.max(num(env.ANON_DAILY_TOKENS, 0), FLOOR.anon) };
     const receiptSecret = sbKey + "|" + String(env.API_KEY || "");
     const callKey = async (sub, id) => (await hmac(receiptSecret, "call|" + sub + "|" + id)).slice(0, 20);
     const callId = /^[a-z0-9]{8,32}$/.test(request.headers.get("x-coe-call") || "") ? request.headers.get("x-coe-call") : "";
@@ -394,7 +396,7 @@ export default {
         if (!u) return fail(404, "No account has that email.");
         if (cmd === "gift") {
           const amt = String(b.amount) === "unlimited" ? null : Math.round(Number(b.amount));
-          if (amt !== null && !(amt > 0 && amt <= 100000000)) return fail(400, "Pick how many tokens to give.");
+          if (amt !== null && !(amt > 0 && amt <= 1000000000)) return fail(400, "Type how many tokens to give a day: a whole number from 1 to 1,000,000,000. For no limit, pick No limit.");
           let until;
           if (/^\d{4}-\d{2}-\d{2}$/.test(String(b.until || ""))) until = new Date(String(b.until) + "T23:59:59.999Z");   // a date: the gift lasts all that day
           else if (b.until) until = new Date(String(b.until));
@@ -693,6 +695,9 @@ export default {
       if (test === "slow") await new Promise((r) => setTimeout(r, 8000));
       else if (T[test]) return fail(T[test][0], T[test][1], T[test][2]);
     }
+    // The plan, what is used so far, and the day's extras (bonus and gift) are asked together, not one after another.
+    const earlyUsed = billing ? usedToday(await subjectOf()) : null, earlyExtra = billing ? Promise.all([bonusToday(), giftExtra()]) : null;
+    if (earlyUsed) { earlyUsed.catch(() => {}); earlyExtra.catch(() => {}); }
     const planEarly = billing ? (await planOf()).plan : "free";
     if (Number(request.headers.get("content-length") || 0) > BIGGEST[planEarly]) return fail(413, planEarly === "pro" ? "That is too much to send at once." : "That is too big for Free. Pro can send much bigger files.", planEarly === "pro" ? undefined : "plan");
     let body;
@@ -707,9 +712,8 @@ export default {
       plan = planEarly;
       if (body.model === "deep" && plan !== "pro" && !work) return fail(403, "Coe Deep is part of Pro.", "plan");
       subject = await subjectOf();
-      const limitAsk = dayLimit(plan), usedAsk = usedToday(subject);   // the limit and what is used so far are asked together, not one after the other
-      limitAsk.catch(() => {}); usedAsk.catch(() => {});
-      limit = await limitAsk;
+      const usedAsk = earlyUsed;
+      limit = (who ? limits[plan] : limits.anon) + (await earlyExtra).reduce((a, b) => a + b, 0);
       try {
         // Deep Work is Pro. Free gets one taste a day, and its follow-up steps ride along with that.
         if (work && plan !== "pro" && !step) {
@@ -717,7 +721,7 @@ export default {
           tasted = true;
         }
         // A "wrong? redo", and Coe looking over its own answer, are not counted (up to a daily allowance), so being careful is never a reason to skip it.
-        if (request.headers.get("x-coe-redo") === "1" && (await spend("redo:" + subject, 1, num(env[plan === "pro" ? "REDO_PRO" : "REDO_FREE"], REDO[plan]))) >= 0) freebie = true;
+        if (request.headers.get("x-coe-redo") === "1" && (await spend("redo:" + subject, 1, Math.max(num(env[plan === "pro" ? "REDO_PRO" : "REDO_FREE"], 0), REDO[plan]))) >= 0) freebie = true;
         if (request.headers.get("x-coe-check") === "1") {
           if ((await spend("check:" + subject, 1, num(env[plan === "pro" ? "CHECK_PRO" : "CHECK_FREE"], CHECK[plan]))) < 0) return fail(429, "The free double-checks for today are used.", "check_cap");
           freebie = true;
@@ -774,8 +778,8 @@ export default {
             const day = new Date().toISOString().slice(0, 10);
             // The page names each call. What it cost is kept under a key only this server can make, so even when the page was told to stop listening (it stops the model the moment it asks for a tool) the call can still be paid back.
             const nonce = callId ? await callKey(subject, callId) : hex(crypto.getRandomValues(new Uint8Array(8)));
-            if (callId) { try { await spend("call:" + nonce, weighted, 1e12); } catch { /* no record, so no refund by id */ } }
-            receipt = [weighted, nonce, day, await hmac(receiptSecret, [subject, weighted, nonce, day].join("|"))].join(".");
+            const [, sig] = await Promise.all([callId ? spend("call:" + nonce, weighted, 1e12).catch(() => { /* no record, so no refund by id */ }) : null, hmac(receiptSecret, [subject, weighted, nonce, day].join("|"))]);
+            receipt = [weighted, nonce, day, sig].join(".");
           } catch { /* no receipt, so no refund */ }
         }
         return { tokens: weighted, used: total, limit, plan, ...(receipt ? { receipt } : {}) };

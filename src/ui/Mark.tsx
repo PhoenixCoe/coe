@@ -95,11 +95,13 @@ export function CoeWordmark({ height = 28, live = false, mode, className, spin =
 export function CoeStar({ size = 24, live = false, mode, className, spin = false }: { size?: number; live?: boolean; mode?: Phase; className?: string; spin?: boolean }) {
   const m = mode ?? (live ? 'think' : 'rest');
   const ref = useSpin(spin && m === 'rest', 0, true);
-  return (
-    <svg ref={ref} className={`cm-starbox${spin ? ' cm-spin' : ''}${className ? ' ' + className : ''}`} width={size} height={size} viewBox="406 8 780 780" role="img" aria-label="Coe" fill="currentColor">
+  const svg = (
+    <svg ref={ref} className={`cm-starbox${spin ? ' cm-spin' : ''}${!spin && className ? ' ' + className : ''}`} width={size} height={size} viewBox="406 8 780 780" role="img" aria-label="Coe" fill="currentColor">
       <path className={`cm-star m-${m}`} fillRule="evenodd" clipRule="evenodd" d={STAR} />
     </svg>
   );
+  // A turning star keeps its shadow still: the shadow belongs to a box that does not turn, and only the star inside it does.
+  return spin ? <span className={`cm-spinwrap${className ? ' ' + className : ''}`} style={{ width: size, height: size }}>{svg}</span> : svg;
 }
 
 /** The star on a teal square: for small places like the tab icon and the loading screen. */

@@ -690,6 +690,9 @@ export function Chat({ initialList, initialConv }: ChatProps) {
         const userStopped = ctl.signal.aborted;
         const found = findTool(r.text);
         let text = found ? r.text.slice(0, found.end) : r.text;
+        // "Let me look that up..." and then the tool: a short lead-in is dropped, so a reply never starts, stops, and starts again.
+        const shift = found && found.start > 0 && found.start < 220 && !/```/.test(text.slice(0, found.start)) ? found.start : 0;
+        if (shift) text = text.slice(shift);
         // A held answer stays out of sight until it has been checked (the Thinking line shows meanwhile).
         const checkFirst = hold && !found && !userStopped && !r.cut && text.trim() && worthChecking(s.check, text, askNow, { work: opts.work, steps: step });
         patch({ ...(checkFirst ? {} : { text }), stopped: (userStopped && r.stopped) || undefined, cut: r.cut || undefined, inTokens: r.inTokens, outTokens: r.outTokens, charged: r.credits?.tokens });
@@ -723,7 +726,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
           } else if (checkFirst) patch({ text });   // it was not checked after all (a tool had failed): show it
           return false;
         }
-        if (step >= cap) { patch({ text: text.slice(0, found.start).trim() || 'I ran out of steps for this request.' }); return false; }
+        if (step >= cap) { patch({ text: text.slice(0, found.start - shift).trim() || 'I ran out of steps for this request.' }); return false; }
 
         // ---- the tool
         const call = found.call;

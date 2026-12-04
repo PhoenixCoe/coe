@@ -124,25 +124,21 @@ export const CHECK_SYSTEM = [
 
 /**
  * Decided BEFORE the answer is written: will it be checked first? If so the answer is made out of sight, checked, and written once, as the final one.
- * It is never written, checked and then written again. Maths, code, jobs and answers that follow tool use are checked first; a quick chat reply is written straight away.
+ * It is never written, checked and then written again. Smart checks only a Deep Work job; every other reply is written straight away. Always checks everything (slower).
  */
 export function holdForCheck(mode: CoeSettings['check'], ask: string, opts: { work?: boolean; steps?: number } = {}): boolean {
   if (mode === 'off') return false;
   if (mode === 'always') return true;
-  if (opts.work || (opts.steps ?? 0) > 0) return true;
-  return /\d\s*[-+*/=^×÷]\s*\d|\$[^$]+\$/.test(ask) || /\b(solve|calculate|work out|how many|how much|what is \d|prove|simplify|factorise|expand|differentiate|integrate|convert|percentage|average|mean|median|probability|equation|fix|bug|error|debug|code|function|script)\b/i.test(ask);
+  return !!opts.work;   // Smart: only a Deep Work job is held back and looked over. Everything else is written straight away, once.
 }
 
-/** Is this answer worth a second look? Maths, code, longer work and anything made with tools are; a quick chat reply is not. */
+/** Is this answer worth a second look? Only on Always, or a Deep Work job. A chat reply is never delayed for one on Smart. */
 export function worthChecking(mode: CoeSettings['check'], draft: string, ask: string, opts: { work?: boolean; steps?: number } = {}): boolean {
   if (mode === 'off') return false;
   if (draft.length < 30 || draft.length > 7000) return false;
   if (/`{3}(ask|followups)/.test(draft) && draft.length < 400) return false;
   if (mode === 'always') return true;
-  if (opts.work || (opts.steps ?? 0) > 0) return true;
-  if (/\d\s*[-+*/=^×÷]\s*\d|\$[^$]+\$|\\\(|\\\[|`{3}\s*(js|javascript|ts|typescript|py|python|java|c|cpp|c\+\+|cs|csharp|go|rust|ruby|php|sql|html|css|bash|sh)\b/i.test(draft)) return true;
-  if (/\b(solve|calculate|work out|how many|how much|what is \d|prove|simplify|factorise|expand|differentiate|integrate|convert|percentage|average|mean|median|probability|equation|fix|bug|error|debug|code|function|script)\b/i.test(ask)) return true;
-  return draft.length > 900;
+  return !!opts.work;
 }
 
 export const REDO_NOTE = 'The person says your last answer was wrong. Do not repeat it. Work the question again from the start, check every step, and say plainly what you changed.';

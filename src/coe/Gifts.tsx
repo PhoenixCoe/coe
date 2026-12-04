@@ -14,14 +14,16 @@ export const giftDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB
 /** Owner tools: see how many tokens one person has left today, and give them extra for a while (or no limit). They get a banner saying so. */
 export function GiftTools({ settings }: { settings: CoeSettings }) {
   const [email, setEmail] = useState(''), [user, setUser] = useState<GiftUser | null>(null), [busy, setBusy] = useState('');
-  const [amount, setAmount] = useState('1000000'), [how, setHow] = useState<'week' | 'date'>('week'), [date, setDate] = useState('');
+  const [amount, setAmount] = useState('1000000'), [custom, setCustom] = useState(''), [how, setHow] = useState<'week' | 'date'>('week'), [date, setDate] = useState('');
   const [msg, setMsg] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null);
   const run = async (what: string, f: () => Promise<void>) => { setBusy(what); setMsg(null); try { await f(); } catch (e) { setMsg({ kind: 'bad', text: (e as Error).message || 'That did not work.' }); } setBusy(''); };
   const ask = async (cmd: 'lookup' | 'gift' | 'ungift', extra: Record<string, unknown> = {}) => { const r = await ownerCmd<{ user: GiftUser }>(settings, cmd, { email: email.trim(), ...extra }); setUser(r.user); if (cmd !== 'lookup') void refreshStatus(settings); return r.user; };   // a gift to yourself shows in your own tokens at once
   const look = () => run('lookup', async () => { await ask('lookup'); });
   const give = () => run('gift', async () => {
     if (how === 'date' && !date) throw new Error('Pick the date the gift ends.');
-    const u = await ask('gift', { amount: amount === 'unlimited' ? 'unlimited' : Number(amount), ...(how === 'date' ? { until: date } : { days: 7 }) });
+    let amt: number | 'unlimited' = amount === 'unlimited' ? 'unlimited' : Number(amount);
+    if (amount === 'custom') { amt = Number(custom.replace(/[\s,_]/g, '')); if (!Number.isInteger(amt) || amt < 1 || amt > 1_000_000_000) throw new Error('Type a whole number of tokens a day, from 1 to 1,000,000,000.'); }
+    const u = await ask('gift', { amount: amt, ...(how === 'date' ? { until: date } : { days: 7 }) });
     setMsg({ kind: 'ok', text: u.gift ? `Given. ${u.email} sees a banner the next time they open Coe or Coe Mini.` : 'Given.' });
   });
   const remove = () => run('ungift', async () => { await ask('ungift'); setMsg({ kind: 'ok', text: 'The gift is removed.' }); });
@@ -42,7 +44,8 @@ export function GiftTools({ settings }: { settings: CoeSettings }) {
             <div><dt className="d">Gift</dt><dd className="tx">{user.gift ? `${user.gift.unlimited ? 'No limit' : `+${n(user.gift.amount ?? 0)} a day`}, until ${giftDate(user.gift.until)}` : 'None'}</dd></div>
           </dl>
           <div className="gift-form">
-            <Select label="Give" value={amount} options={[{ value: '50000', label: '+50,000 a day' }, { value: '1000000', label: '+1,000,000 a day' }, { value: 'unlimited', label: 'No limit' }]} onChange={setAmount} block={false} small />
+            <Select label="Give" value={amount} options={[{ value: '50000', label: '+50,000 a day' }, { value: '250000', label: '+250,000 a day' }, { value: '1000000', label: '+1,000,000 a day' }, { value: '5000000', label: '+5,000,000 a day' }, { value: 'unlimited', label: 'No limit' }, { value: 'custom', label: 'Type an amount' }]} onChange={setAmount} block={false} small />
+            {amount === 'custom' && <input className="cx-in gift-num" type="text" inputMode="numeric" autoComplete="off" placeholder="Tokens a day" aria-label="Tokens to give each day" value={custom} onChange={(e) => setCustom(e.target.value)} />}
             <Select label="For" value={how} options={[{ value: 'week', label: 'For a week' }, { value: 'date', label: 'Until a date' }]} onChange={(v) => setHow(v as 'week' | 'date')} block={false} small />
             {how === 'date' && <input className="cx-in gift-date" type="date" min={tomorrow} aria-label="The gift ends on" value={date} onChange={(e) => setDate(e.target.value)} />}
             <button type="button" className="btn gold small" disabled={!!busy} onClick={() => void give()}>{busy === 'gift' ? 'Giving' : 'Give'}</button>
