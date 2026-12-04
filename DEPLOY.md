@@ -153,11 +153,17 @@ Chrome and Edge only install extensions from their own stores (Chrome on Windows
 
 **Firefox:** upload `Coe-Mini-Firefox.zip` to addons.mozilla.org as On your own (unlisted). Mozilla signs it and gives you a `.xpi` you can host and link from Coe.
 
+## Updating to RC-2026.4.12.T (owner steps, each with its reason)
+1. Supabase > SQL Editor > paste all of `supabase/setup.sql` and run it. Reason: it makes sure the `gifts` table and the `owner_find_user` function exist, which the Token gifts and Look up buttons need. It only adds what is missing, so it is safe to run again.
+2. Cloudflare > Workers > `coe-server` > **Edit code** > delete everything, paste all of `worker/worker.js` from the `main` branch, press **Deploy**. Reason: the higher searches and pictures, the free redos, the gift amounts and the gift commands (Look up, Give, Remove) only exist in the new Worker. The old one answers "That command is not known".
+3. Do NOT delete your old daily-limit Variables (`FREE_DAILY_TOKENS`, `PRO_DAILY_TOKENS`, `ANON_DAILY_TOKENS`). Reason: the new Worker ignores any number below 500,000 / 1,000,000 / 4,000,000, so an old small value cannot lower the limits, and a larger one you set on purpose still counts.
+4. Chrome Web Store > your Coe Mini item > Package > upload `Coe-Mini-Chrome-Web-Store-upload.zip` and submit it for review. Reason: Chrome only gives people the new Coe Mini once the store has approved the new zip. The Edge and Firefox zips go to their own stores the same way.
+
 ## Handy switches (Worker variables, all optional)
 - `PRO_EMAILS`: emails that get Pro without paying, comma separated. For you and testers. Put your own email here: Pro is what unlocks "My own key" in Settings > Your AI.
-- `FREE_DAILY_TOKENS` (1000000), `PRO_DAILY_TOKENS` (4000000): tokens a day for a signed-in person. A short chat answer is about 2,000 to 8,000 tokens (the system prompt and the chat so far count too, and part of that is discounted when the AI has seen it before), so Free is roughly 150 chats and Pro 600 or more. Change them whenever you like. Worker variables you set in Cloudflare win over these defaults, so if you set the old numbers there before, change or delete them.
-- `ANON_DAILY_TOKENS` (500000): tokens a day for someone who is not signed in, per network. (`ANON_IP_DAILY` from older zips is no longer used. You can delete it.)
-- `REDO_FREE` (3), `REDO_PRO` (10): "Wrong? Redo" presses a day that cost no tokens. After that a redo counts like any message.
+- `FREE_DAILY_TOKENS` (1000000), `PRO_DAILY_TOKENS` (4000000): tokens a day for a signed-in person. A short chat answer is about 2,000 to 8,000 tokens (the system prompt and the chat so far count too, and part of that is discounted when the AI has seen it before), so Free is roughly 150 chats and Pro 600 or more. Change them whenever you like. The Worker never goes below 1,000,000 (Free), 4,000,000 (Pro) and 500,000 (not signed in), so an older, smaller number left in Cloudflare is ignored and does no harm: leave it. You only need these variables to set a limit higher than that.
+- `ANON_DAILY_TOKENS` (500000): tokens a day for someone who is not signed in, per network. (`ANON_IP_DAILY` from older zips does nothing now. Leaving it there is harmless; delete it only if you want the list tidy.)
+- `REDO_FREE` (15), `REDO_PRO` (60): "Wrong? Redo" presses a day that cost no tokens. After that a redo counts like any message. A smaller number set in Cloudflare is ignored, the same as the token limits.
 - `CHECK_FREE` (10), `CHECK_PRO` (60): free "double-check my answer" passes a day.
 - `APPS_FREE` (5): PMC App runs a day on Free.
 - `REQUIRE_SIGNIN`: set to `1` so only signed-in people can chat.
@@ -168,16 +174,16 @@ Chrome and Edge only install extensions from their own stores (Chrome on Windows
 - `ACCESS_CODE` (Secret): people need this word to use the server.
 
 ## Token gifts (Owner tab)
-1. Run `supabase/setup.sql` once more (Section 8). It adds the `gifts` table and the `owner_find_user` function.
-2. Redeploy `worker.js` (paste it over the Worker code, Deploy).
+1. Run `supabase/setup.sql` once more (Section 8). It adds the `gifts` table and the `owner_find_user` function, which is where gifts are kept and how an email is looked up. It only adds what is missing, so running it again is safe.
+2. Redeploy `worker.js` (paste it over the Worker code, Deploy). The gift buttons and the Look up button talk to the Worker, and an older Worker answers "That command is not known", so the new code has to be there.
 3. Open Coe, sign in as an owner, type `/owner` in the chat box. Under **Token gifts**, type the person's email and press **Look up** to see their tokens left today.
-4. Pick **+50,000 a day**, **+1,000,000 a day** or **No limit**, then **For a week** or **Until** a date, and press **Give**. They see a banner on Coe and Coe Mini ("You have been gifted ... until ... Enjoy!"), which they can close. **Remove gift** ends it early. A gift ends by itself on its date.
+4. Pick **+50,000 a day**, **+250,000**, **+1,000,000**, **+5,000,000**, **No limit**, or **Type an amount** (any whole number from 1 to 1,000,000,000), then **For a week** or **Until** a date, and press **Give**. They see a banner on Coe and Coe Mini ("You have been gifted ... until ... Enjoy!"), which they can close. **Remove gift** ends it early. A gift ends by itself on its date.
 
 ## How it works
 - Everything is counted in **tokens** (the pieces of words the AI reads and writes), so the number you see is what was used. Free signed-in: 1,000,000 a day. Pro: 4,000,000 a day. Not signed in: 500,000 a day per network. They reset at midnight UTC. A bar in the sidebar shows what is left, and a banner appears at the top of the chat when more than 90% is used.
 - Coe Swift and Core count normally. Coe Deep counts double. A web search costs about 18,000 tokens and a picture about 30,000.
 - Giving feedback ("How am I doing?") quietly adds 20,000 tokens for that day. Nothing in the app says so.
-- Small daily allowances, counted apart from tokens: Free gets 1 Deep Work run, 3 web searches, 2 pictures, 12 business look-ups, 3 Sound lab listens and 5 PMC App runs. Pro gets 200, 100, 40, 400, 60 and no limit.
+- Small daily allowances, counted apart from tokens: Free gets 1 Deep Work run, 12 web searches, 8 pictures, 12 business look-ups, 3 Sound lab listens and 5 PMC App runs. Pro gets 200, 400, 120, 400, 60 and no limit.
 - Pro only: long replies, big files (up to 24 MB), zip/PowerPoint/Excel files in, the project folder, your own key.
 - Web search uses OpenAI's web search tool through the Worker. Pictures use `gpt-image-2.5-flare`. OpenAI may ask you to verify your organisation before image models work (platform.openai.com > Settings > Organization > General).
 - Voice typing: the mic button on the chat bar types what you say. It uses the Worker (speech to text) with your OpenAI key, so there is nothing to set up. Coe does not talk back.

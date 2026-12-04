@@ -4,8 +4,8 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'b-2026.3.12.s';
-export const COE_DATE = '3 December 2026';
+export const COE_VERSION = 'RC-2026.4.12.T';
+export const COE_DATE = '4 December 2026';
 export const COE_BETA = true;
 
 /** 1 is a, 26 is z, 27 is za, 52 is zz, 53 is zza: each extra z in front is another 26. */
@@ -15,9 +15,9 @@ export const versionLetterNo = (s: string): number => { const m = /^(z*)([a-z])$
 /** The name people see: b-2026.11.11.d (day first, then month, no leading zeros). */
 export const versionName = (year: number, month: number, day: number, n: number, beta = true): string => `${beta ? 'b-' : ''}${year}.${day}.${month}.${versionLetter(n)}`;
 /** Takes a name apart again. Anything that is not one of ours gives null. */
-export function parseVersion(v: string): { beta: boolean; year: number; day: number; month: number; letter: string; n: number } | null {
-  const m = /^(b-)?(\d{4})\.(\d{1,2})\.(\d{1,2})\.([a-z]+)$/.exec(String(v || '').trim()); if (!m) return null;
-  const n = versionLetterNo(m[5]); return n ? { beta: !!m[1], year: Number(m[2]), day: Number(m[3]), month: Number(m[4]), letter: m[5], n } : null;
+export function parseVersion(v: string): { beta: boolean; rc: boolean; year: number; day: number; month: number; letter: string; n: number } | null {
+  const m = /^(b-|RC-)?(\d{4})\.(\d{1,2})\.(\d{1,2})\.([a-zA-Z]+)$/.exec(String(v || '').trim()); if (!m) return null;
+  const n = versionLetterNo(m[5].toLowerCase()); return n ? { beta: m[1] === 'b-', rc: m[1] === 'RC-', year: Number(m[2]), day: Number(m[3]), month: Number(m[4]), letter: m[5], n } : null;
 }
 /** The number the browser keeps for Coe Mini: year, month, day, letter number. It only ever goes up. */
 export const manifestVersion = (v: string): string | null => { const p = parseVersion(v); return p ? `${p.year}.${p.month}.${p.day}.${p.n}` : null; };
@@ -29,6 +29,21 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'Coe no longer starts an answer and then writes it again from scratch. It checks quietly, and only the big Deep Work jobs are held back to be checked. Everything else is written once.' },
+      { where: 'both', text: 'Maths is always drawn in the maths font now, even a short one like x squared, and even when the AI forgets to wrap it properly.' },
+      { where: 'both', text: 'Coe renames a chat by itself when it has moved on to something new. It does it at most twice, and it never changes a name you typed yourself. Coe Mini does the same.' },
+      { where: 'both', text: 'Every answer that says something now gets one light touch, such as a highlighted key word or a box for the one thing to remember. The big moving effects are saved for results and warnings. Coe Mini does this too.' },
+      { where: 'both', text: 'More web searches and pictures a day (Free 12 searches and 8 pictures, Pro 400 and 120) and more free redos (15 on Free, 60 on Pro). The daily token limits cannot be set lower than 500,000, 1,000,000 and 4,000,000.' },
+      { where: 'both', text: 'The owner can type any amount when gifting tokens, up to 1,000,000,000, or pick No limit. The spinning Coe star keeps its shadow still while it turns.' },
+      { where: 'mini', text: 'A question with several parts, like filling in the gaps and then saying what was proved, gets an answer for every part, and Coe Mini asks once more if one is left out.' },
+      { where: 'mini', text: 'When the page marks an answer wrong, Coe Mini works out whose answer it was. If you entered the same as Coe, it works the question out again for free (up to twice). If you entered something different, it says so and does not redo.' },
+      { where: 'mini', text: 'When the page gives a new question in the same place, Coe Mini reads it again and answers the new one. A bookwork check is left to you, and Coe Mini says so.' },
+      { where: 'mini', text: 'The chips above the message box all stay on the screen, older replies no longer play their writing animation again, and the Coe cursor comes back if the page removes it or a pop-up covers it.' },
+    ], before: ['Coe sometimes started writing an answer, stopped and rewrote it from scratch.', 'Some maths showed as plain text, and some of it was missing the maths font.', 'Chats kept the name from their first words, and nothing ever gave them a better one.', 'Coe Mini\'s chips ran off the screen, and a wrong answer on the page was never looked at.'],
+  },
+  {
+    v: 'b-2026.3.12.s', date: '3 December 2026',
     items: [
       { where: 'mini', text: 'Sparx Maths: Coe Mini now goes through the question tabs (5A, 5B, 5C and on), uses the site\'s own names for them, and skips the ones the page already shows as done. That works on Sparx Science too.' },
       { where: 'mini', text: 'Questions that scroll inside their own box are read from top to bottom, and a question with gaps is answered gap by gap, each from its own box of options, so no part is left out.' },
@@ -305,7 +320,7 @@ export function versionPrompt(app: 'web' | 'mini'): string {
   const r = NEWEST;
   return [
     '# Your version and what is new',
-    `You are ${name}, version ${COE_VERSION}. The number reads year, day, month, then a letter: ${parseVersion(r.v)?.year}, ${parseVersion(r.v)?.day}, ${parseVersion(r.v)?.month}, which is ${r.date}. The letter counts the versions put out this year (a is the first, then b, c, and after z comes za, zb), so ${r.v.split('.').pop()} is number ${parseVersion(r.v)?.n} of the year. The b at the front means Beta. ${COE_BETA ? 'Coe is still in Beta, so it keeps changing and can have rough edges. ' : ''}Coe and Coe Mini share one version number.`,
+    `You are ${name}, version ${COE_VERSION}. The number reads year, day, month, then a letter: ${parseVersion(r.v)?.year}, ${parseVersion(r.v)?.day}, ${parseVersion(r.v)?.month}, which is ${r.date}. The letter counts the versions put out this year (a is the first, then b, c, and after z comes za, zb), so ${r.v.split('.').pop()} is number ${parseVersion(r.v)?.n} of the year. A b at the front means Beta, and RC means Release Candidate, a version that is nearly ready. ${COE_BETA ? 'Coe is still in Beta, so it keeps changing and can have rough edges. ' : ''}Coe and Coe Mini share one version number.`,
     `If the person asks what is new, what changed, what you can do now, or what you were like before, answer from this list in your own words, short and friendly, and never claim a change that is not on it. Do not bring it up otherwise.`,
     `New in ${r.v}:`,
     ...r.items.filter(mine).map((c) => `- ${c.text}`),

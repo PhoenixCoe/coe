@@ -75,7 +75,7 @@ const R: Row[] = [
   ['make', 'list', 'Deep Work', 'Deep Work plans a big job, does it in steps, and checks each one.', 'both', true],
   ['chat', 'down', 'Show all on long messages', 'A very long message is cut short with a Show all button.', 'free'],
   ['chat', 'sparkle', 'Coe names your chats', 'After the first reply Coe gives the chat a short name. Rename it any time.', 'free'],
-  ['chat', 'pin', 'Rename, pin or delete by asking', 'Ask Coe to rename, pin or delete a chat and it does. If a chat moves on to a new topic, Coe also renames it on its own, at most twice and never over a name you typed. It only pins or deletes when you ask.', 'free', true],
+  ['chat', 'pin', 'Rename, pin or delete by asking', 'Ask Coe to rename, pin or delete a chat and it does. Coe also renames a chat itself when it moves on to a new topic, twice at most, and never over a name you typed.', 'free', true],
   ['chat', 'timer', 'Summarise a long chat', 'When a chat gets very long Coe turns the old part into a short summary, so it stays quick.', 'free'],
   ['chat', 'search', 'Find in a chat', 'Search the messages of one chat, or jump between your bookmarks.', 'free'],
   ['chat', 'branch', 'Branch a chat', 'Start a new chat from any answer and leave the first one as it was.', 'free'],
@@ -84,7 +84,7 @@ const R: Row[] = [
   // ---- senses
   ['senses', 'list', 'Finds the questions on a page', 'Reads a worksheet or a one-question-at-a-time site like Sparx, works each answer out as it goes, shows one at a time with Back and Next, and ticks the ones the page marks right.', 'free'],
   ['chat', 'edit', 'Presses things properly', 'Coe Mini does a full press, checks the page reacted and says when it did not, can press Enter in a box, and will not press through a pop-up.', 'free'],
-  ['senses', 'wand', 'Answers as the questions appear', 'In Coe Mini, a new set of questions on a school site is worked out at once and it moves to the next one when the page shows one done. You can switch it off in Coe Mini\'s Settings. It never types or presses anything.', 'free'],
+  ['senses', 'wand', 'Answers as the questions appear', 'In Coe Mini, a new set of questions on a school site is worked out at once, and it moves on when the page shows one done. You can switch it off in Settings. It never types or presses.', 'free'],
   ['senses', 'eye', 'Looks at pictures on a page', 'In Coe Mini, ask about a picture, diagram or chart. Name it, count it (\u201cthe second image\u201d) or point (\u201cwhat is this\u201d) and Coe picks the right one. It says so if it cannot read one.', 'free'],
   ['senses', 'globe', 'Browser listening fallback', 'If Coe\'s listening runs out for today, your browser\'s own listening takes over, free.', 'free'],
   ['senses', 'mic', 'Voice typing', 'Speak a message instead of typing it. Press the microphone on the chat bar.', 'free'],
