@@ -75,7 +75,7 @@ const R: Row[] = [
   ['make', 'list', 'Deep Work', 'Deep Work plans a big job, does it in steps, and checks each one.', 'both', true],
   ['chat', 'down', 'Show all on long messages', 'A very long message is cut short with a Show all button.', 'free'],
   ['chat', 'sparkle', 'Coe names your chats', 'After the first reply Coe gives the chat a short name. Rename it any time.', 'free'],
-  ['chat', 'pin', 'Rename, pin or delete by asking', 'Ask Coe to rename, pin or delete a chat and it does. Otherwise it only asks if you would like that.', 'free', true],
+  ['chat', 'pin', 'Rename, pin or delete by asking', 'Ask Coe to rename, pin or delete a chat and it does. If a chat moves on to a new topic, Coe also renames it on its own, at most twice and never over a name you typed. It only pins or deletes when you ask.', 'free', true],
   ['chat', 'timer', 'Summarise a long chat', 'When a chat gets very long Coe turns the old part into a short summary, so it stays quick.', 'free'],
   ['chat', 'search', 'Find in a chat', 'Search the messages of one chat, or jump between your bookmarks.', 'free'],
   ['chat', 'branch', 'Branch a chat', 'Start a new chat from any answer and leave the first one as it was.', 'free'],

@@ -20,7 +20,7 @@ import { Dock, Rich, RichContext, SourceRow, dockTarget, followupsOf, wordsOf, t
 import { GiftBanner } from './Gifts';
 import { KINDS, isReadable, readAny } from './readers';
 import { MEDIA_KINDS, isAudio, isVideo, readAudio, videoFrames } from './media';
-import { STEPS, execute, findTool, openToolName, memoryPrompt, SHOW_PROMPT, toolsPrompt, type Call, type ChatOps, type Done } from '@/lib/coe/tools';
+import { STEPS, execute, findTool, openToolName, memoryPrompt, SHOW_PROMPT, toolsPrompt, chatFacts, type Call, type ChatOps, type Done } from '@/lib/coe/tools';
 import { memory, onMemory } from '@/lib/coe/links';
 import { miniActionsAsWords, onExtChats, onExtHandoff, onExtLook, onExtMet, onExtProfile, onExtRefunds, type ExtChat } from '@/lib/coe/extension';
 import { Setup } from './Setup';
@@ -651,7 +651,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     const cap = opts.work ? STEPS.work : STEPS[pn];
 
     // What a tool is given to work with. The same for a tool that runs now and one that was waiting for a Yes.
-    const ectx = (runId: string, setRun: (p: Partial<ToolRun>) => void): Parameters<typeof execute>[1] => ({ settings: s, signal: ctl.signal, plan: pn, convId: base.id, runId, temp: !!base.temp, files: () => work.files ?? {}, setFiles: (f: Files) => commit({ ...work, files: f }), images: () => imagesOf(work), docs: () => here().docs ?? [], setDocs: (d: EDoc[]) => commit({ ...work, docs: d, perm: here().perm }, true), attachments: () => work.messages.flatMap((m) => m.attach ?? []), perm: () => here().perm ?? {}, patch: setRun, say, chats: ops });
+    const ectx = (runId: string, setRun: (p: Partial<ToolRun>) => void): Parameters<typeof execute>[1] => ({ settings: s, signal: ctl.signal, plan: pn, convId: base.id, runId, temp: !!base.temp, files: () => work.files ?? {}, setFiles: (f: Files) => commit({ ...work, files: f }), images: () => imagesOf(work), docs: () => here().docs ?? [], setDocs: (d: EDoc[]) => commit({ ...work, docs: d, perm: here().perm }, true), attachments: () => work.messages.flatMap((m) => m.attach ?? []), perm: () => here().perm ?? {}, patch: setRun, say, chats: ops, chatMeta: () => chatFacts(work.messages, !!work.namedByYou) });
 
     // One question to the model, and the tool it asks for, if any. Returns true when it should go round again with the tool's answer.
     const turn = async (step: number): Promise<boolean> => {
@@ -665,7 +665,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
       const now = new Date();
       const system = [
         BASE_COE, SHOW_PROMPT, personaOf(loadPersona()).prompt && `Working style the person chose (${personaOf(loadPersona()).name}): ${personaOf(loadPersona()).prompt}`,
-        toolsPrompt({ plan: pn, work: !!opts.work, web, files: work.files ?? {}, stepsLeft: cap - step, hasApps: !!APPS_ORIGIN, docs: here().docs ?? [], activeId: edOpenRef.current && active() ? edIdRef.current : null, perm: here().perm ?? {} }),
+        toolsPrompt({ plan: pn, work: !!opts.work, web, files: work.files ?? {}, stepsLeft: cap - step, hasApps: !!APPS_ORIGIN, docs: here().docs ?? [], activeId: edOpenRef.current && active() ? edIdRef.current : null, perm: here().perm ?? {}, chat: { title: work.title, facts: chatFacts(work.messages, !!work.namedByYou) } }),
         base.temp ? '' : memoryPrompt(),
         knowledgeFor([...work.messages].reverse().find((m) => m.role === 'user' && !m.hidden)?.text ?? '', { hasApps: !!APPS_ORIGIN }),
         opts.wrong && `${REDO_NOTE}\n\nThe earlier answer was:\n${opts.wrong}`,
@@ -683,9 +683,11 @@ export function Chat({ initialList, initialConv }: ChatProps) {
       const askNow = [...work.messages].reverse().find((m) => m.role === 'user' && !m.hidden)?.text ?? '';
       const hold = holdForCheck(s.check, askNow, { work: opts.work, steps: step });
       const flush = () => { frame = 0; patch({ text: latest }); };
+      // A short opening could be "Let me look that up" just before a tool. It is not drawn until it is clear it is the answer, so nothing is written and then taken back.
+      const leadHold = (t: string) => { const k = t.indexOf('```'); if (k < 0) return t.trim().length < 220; if (k >= 220) return false; const rest = t.slice(k + 3); return rest.startsWith('coe-tool') || 'coe-tool'.startsWith(rest); };
       try {
         const r = await stream(s, { model, system, messages: sent, maxTokens: opts.work ? MAX_WORK : MAX_REPLY[pn], signal: tctl.signal, redo: !!opts.free && step === 0, work: opts.work, step: step > 0, call: callId },
-          (t) => { latest = t; if (hold) { if (!hit && findTool(t)) { hit = true; tctl.abort(); } return; } if (!wrote) { wrote = true; phaseA('write'); } { const on = openToolName(t); if (on && on !== openTool) { openTool = on; phaseA(phaseOfTool(on)); } } if (!hit && findTool(t)) { hit = true; tctl.abort(); } else if (!hit && !frame) frame = requestAnimationFrame(flush); });
+          (t) => { latest = t; if (hold) { if (!hit && findTool(t)) { hit = true; tctl.abort(); } return; } if (!wrote) { wrote = true; phaseA('write'); } { const on = openToolName(t); if (on && on !== openTool) { openTool = on; phaseA(phaseOfTool(on)); } } if (!hit && findTool(t)) { hit = true; tctl.abort(); } else if (!hit && !frame && !leadHold(latest)) frame = requestAnimationFrame(flush); });
         if (frame) cancelAnimationFrame(frame);
         const userStopped = ctl.signal.aborted;
         const found = findTool(r.text);
@@ -1053,7 +1055,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     setRenaming(null); setTitling(false);
     const t = (v ?? '').trim(); if (!t) return;
     const c = id === convRef.current.id ? convRef.current : await loadConv(id); if (!c) return;
-    const next = { ...c, title: t.slice(0, 80), named: true };
+    const next = { ...c, title: t.slice(0, 80), named: true, namedByYou: true };
     if (id === convRef.current.id) setConv(next);
     await persist(next);
   }, [persist, setConv]);

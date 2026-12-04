@@ -58,9 +58,22 @@ export const defOf = (n: string) => TOOLS.find((t) => t.name === n);
 export const STEPS = { free: 4, pro: 10, work: 24 };
 
 
+/** What Coe needs to know before it renames the chat it is in. */
+export interface ChatFacts { byPerson: boolean; renames: number; since: number; lastUser: string }
+/** How often Coe has renamed this chat, how many messages ago, and whether the person chose the name. */
+export function chatFacts(messages: { role: string; text: string; hidden?: boolean; runs?: { tool: string; args: Record<string, unknown>; status: string }[] }[], byPerson: boolean): ChatFacts {
+  let renames = 0, since = 99;
+  messages.forEach((m, i) => (m.runs ?? []).forEach((r) => { if (r.tool === 'chat' && r.args?.action === 'rename' && r.status === 'ok') { renames++; since = messages.length - 1 - i; } }));
+  const lastUser = [...messages].reverse().find((m) => m.role === 'user' && !m.hidden)?.text ?? '';
+  return { byPerson, renames, since, lastUser };
+}
+/** Did the person's last message ask for a new name? Then Coe just does it. */
+const askedForName = (t: string) => /\b(re-?name|call (?:this|the|my|it) chat|name (?:this|the|my) chat|change (?:the |this |its |my )?(?:chat )?(?:name|title)|new (?:name|title)|title (?:it|this))\b/i.test(t);
+
 export interface Ctx {
   settings: CoeSettings; signal: AbortSignal; plan: PlanKey; convId: string; runId: string;
   files: () => ws.Files; setFiles: (f: ws.Files) => void;
+  chatMeta?: () => ChatFacts;             // the facts about this chat's name, so Coe does not rename it for no reason
   images: () => Img[];                    // pictures in the chat, newest last: what the person attached, and what was made
   docs: () => EDoc[];                     // what is open in the editor
   setDocs: (d: EDoc[]) => void;
@@ -72,7 +85,7 @@ export interface Ctx {
   /** A temporary chat: nothing is added to the person's notes. */
   temp?: boolean;
 }
-/** What Coe may do to the chats in the side list, but only when the person asks. */
+/** What Coe may do to the chats in the side list: whatever the person asks, and renaming this chat on its own when the name no longer fits (never more than twice, never over a name they typed). */
 export interface ChatOps {
   list: () => Promise<{ id: string; title: string; pinned: boolean; current: boolean }[]>;
   rename: (id: string, title: string) => Promise<void>;
@@ -367,14 +380,23 @@ async function toolChat(c: Call, x: Ctx): Promise<Done> {
   }
   if (!hit) return fail('That chat is not saved yet.');
   const note = hit.current ? 'this chat' : `"${hit.title}"`;
-  if (a === 'rename') { const t = str(c.title, 80).replace(/\s+/g, ' ').trim(); if (!t) return fail('Say the new name in "title".'); await ops.rename(hit.id, t); return { status: 'ok', result: `Renamed ${note} to "${t}".`, out: { kind: 'text', text: `Renamed to "${t}"` } }; }
+  if (a === 'rename') {
+    const t = str(c.title, 80).replace(/\s+/g, ' ').trim(); if (!t) return fail('Say the new name in "title".');
+    const f = x.chatMeta ? x.chatMeta() : null;
+    if (hit.current && f && !askedForName(f.lastUser)) {   // Coe on its own: only when it really helps, and never over and over
+      if (f.byPerson) return fail('The person chose this chat\'s name, so leave it unless they ask.');
+      if (f.renames >= 2) return fail('You have already renamed this chat twice. Leave it unless the person asks.');
+      if (f.since < 4) return fail('You renamed this chat a moment ago. Leave it for now.');
+      if (t.toLowerCase() === hit.title.toLowerCase()) return fail('The chat already has that name.');
+    }
+    await ops.rename(hit.id, t); return { status: 'ok', result: `Renamed ${note} to "${t}".`, out: { kind: 'text', text: `Renamed to "${t}"` } }; }
   if (a === 'pin' || a === 'unpin') { await ops.pin(hit.id, a === 'pin'); return { status: 'ok', result: `${a === 'pin' ? 'Pinned' : 'Unpinned'} ${note}.`, out: { kind: 'text', text: a === 'pin' ? 'Pinned' : 'Unpinned' } }; }
   if (a === 'delete') { await ops.remove(hit.id); return { status: 'ok', result: `Deleted ${note}. It cannot be brought back.${hit.current ? ' This chat is going away, so just say a short goodbye.' : ''}`, out: { kind: 'text', text: 'Deleted' } }; }
   return fail('chat actions are: list, rename, pin, unpin, delete, compact.');
 }
 
 // ---------------------------------------------------------------- what Coe is told
-export interface PromptOpts { plan: PlanKey; work: boolean; web: boolean; files: ws.Files; stepsLeft: number; hasApps: boolean; docs?: EDoc[]; activeId?: string | null; perm?: Perm }
+export interface PromptOpts { plan: PlanKey; work: boolean; web: boolean; files: ws.Files; stepsLeft: number; hasApps: boolean; docs?: EDoc[]; activeId?: string | null; perm?: Perm; chat?: { title: string; facts: ChatFacts } }
 
 export function toolsPrompt(o: PromptOpts): string {
   const P = o.plan === 'pro';
@@ -398,7 +420,8 @@ export function toolsPrompt(o: PromptOpts): string {
     add(catalogPrompt());
     add('  Pixel Art Maker also takes a drawing: {"tool":"pmc_app","slug":"pixel-art-maker","call":{"load":{"palette":{"a":"#a33a2b","b":"#171717"},"frames":[["..aa..","..aa..", "...one string of letters per row, \\".\\" is empty..."]],"fps":6}}}. More than one frame makes an animation. Then click "GIF" for the animated file, or "PNG" or "Sheet".');
   }
-  add('- chat {"action": "rename"|"pin"|"unpin"|"delete"|"compact"|"list", "title": "new name", "chat": "part of another chat\'s name; leave out for this chat"}: changes the chats in the side list. If the person asks you to rename, pin, unpin or delete a chat, do it straight away. If they have not asked but it would clearly help (a chat whose name no longer fits, one they keep coming back to, one that was only a test), you may suggest it in one short sentence and ask, for example "Want me to rename this chat to X?". Then do nothing until they say yes. Never change, pin or delete a chat without one of those two things, and never delete unless they said delete or remove (or said yes to your question). If it is not clear which chat they mean, ask. Confirm what you did in one short sentence. compact squeezes the older messages of this chat into a summary; you may use it yourself when the chat has become very long, and you must say you did.');
+  add('- chat {"action": "rename"|"pin"|"unpin"|"delete"|"compact"|"list", "title": "new name", "chat": "part of another chat\'s name; leave out for this chat"}: changes the chats in the side list. If the person asks you to rename, pin, unpin or delete a chat, do it straight away. You may also do some of it on your own when it clearly helps, but never for no reason and never over and over. Rename this chat yourself when its name no longer fits what the chat is about now (the first topic is done and it has moved on to something different): 2 to 5 words, once, and say so in one short sentence after your answer, for example "I have renamed this chat to X." Do not rename it after every message, for a small change of subject, or when the name still fits. Never rename a chat the person named themselves unless they ask. Pin this chat yourself only when the person says they will come back to it or want to keep it handy. Never unpin, and never delete unless they said delete or remove (or said yes to your question). If it is not clear which chat they mean, ask. compact squeezes the older messages of this chat into a summary; you may use it yourself when the chat has become very long, and you must say you did.');
+  if (o.chat) add('- This chat is called "' + o.chat.title.replace(/["\n]/g, ' ').slice(0, 80) + '". ' + (o.chat.facts.byPerson ? 'The person named it, so leave the name alone unless they ask.' : o.chat.facts.renames >= 2 ? 'You have renamed it twice already, so leave the name alone unless they ask.' : o.chat.facts.renames === 1 ? 'You renamed it once already: change it again only if the chat has clearly moved on to something else.' : 'It was named automatically from the start of the chat.'));
   add('- editor {"action": "create"|"open"|"read"|"edit"|"append"|"rewrite"|"rename"|"delete"|"list", ...}: documents the person can open in the editor beside the chat, and that you and they can both change. kinds: "doc" (a Word-style document: essay, letter, report, story, notes, worksheet), "code" (any language; give "lang"), "web" (one complete HTML page with a live preview), "data" (a table as CSV or JSON). create {kind, title, content}: for a doc write the content as Markdown (headings, lists, **bold**, tables) or HTML. edit {id, find, replace, all?}: find must be exact and in one place (in a doc it must sit inside one piece of formatting). append {id, content}. rewrite {id, content}: the whole new text. read {id}. Use the editor whenever the person asks for something they will keep working on (an essay, a program, a page, a table), or says "in the editor". Short answers and small snippets stay in the chat. After you make or change something, say in one short sentence what you did and do NOT paste it into the chat again. To change something you already made, edit it, do not make a new copy. The person sees a card under your message and decides whether to open the editor; you never need to ask. The person cannot open the editor on their own: it opens only when you make or open a document. Everything you made stays in the Outputs list on the right of the chat, where they can open it again. So when they ask to change or look at something in the editor, open it (editor open) rather than saying you cannot.');
   add('- read {"name": "..."}: reads a file the person attached (all of it, even when it was long), a document in the editor, or a project file. Use it before you answer about a file you only half saw. Call it with no name to list what can be read.');
   add('- screenshot {"id": "...", "width": "phone"|"tablet"|1024}: takes a picture of a web page in the editor (or {"path": "index.html"} in the project folder, or {"html": "..."}) and shows it to you so you can check it. After you build or change a page, take a screenshot, look at it, and fix anything that is wrong (cut-off text, bad spacing, missing parts) before you say it is done. Pictures that load from other sites do not appear in screenshots.');
@@ -437,7 +460,7 @@ export function toolsPrompt(o: PromptOpts): string {
 /** What Coe can show in a reply with no tool at all. */
 export const SHOW_PROMPT = [
   '# Showing things',
-  '- Maths: write ALL maths in LaTeX, never as plain text (not x^2 or 1/2). Inline is $...$, on its own line is $$...$$. Use \\frac, \\sqrt, \\int, \\sum, \\lim, matrices (\\begin{pmatrix}), and \\begin{aligned} for multi-line working. Units go in \\mathrm{}. Chemistry uses \\ce{}: $\\ce{2H2 + O2 -> 2H2O}$, $\\ce{SO4^2-}$. The person can click any equation to copy its LaTeX.',
+  '- Maths: write ALL maths in LaTeX, never as plain text (not x^2 or 1/2). Even a short one goes between dollar signs, like $x^2$ or $3 \\times 4$. Inline is $...$, on its own line is $$...$$. Never leave a backslash command such as \\frac or \\times outside dollar signs, and never put an equation in square brackets. Use \\frac, \\sqrt, \\int, \\sum, \\lim, matrices (\\begin{pmatrix}), and \\begin{aligned} for multi-line working. Units go in \\mathrm{}. Chemistry uses \\ce{}: $\\ce{2H2 + O2 -> 2H2O}$, $\\ce{SO4^2-}$. The person can click any equation to copy its LaTeX.',
   '- Graphs: a ```graph block draws a function plot the person can drag and zoom. One line per curve, in plain maths (sin, cos, tan, sqrt, abs, log, exp, pi): "y = sin(x)", "y = x^2/4 - 1", "r = 1 + cos(theta)" (polar), "x = 2" (vertical line). Optional lines: "title: ...", "x: -10..10", "y: -5..5", "points: (1, 2) A, (3, 4) B". Up to 8 curves. Use it whenever a picture of a function helps.',
   '- Quizzes: a ```quiz block holds JSON: {"title":"...","questions":[{"q":"... (LaTeX allowed)","options":["...","...","...","..."],"answer":1,"why":"one-line reason"}]}. answer is the number of the right option, counting from 0. It becomes a quiz the person can take, with a score.',
   '- Flash cards: a ```flashcards block holds JSON: {"title":"...","cards":[{"front":"...","back":"..."}]}.',

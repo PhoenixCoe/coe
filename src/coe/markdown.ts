@@ -1,4 +1,5 @@
 /** Replies are written in Markdown. This turns them into safe HTML, with a copy button on every block of code. */
+import { BRACKET_LINE, bareTex, hasBareTex, spacedDollars } from './tex';
 import { fxClass, isBox, isColour, isEffect } from './fx';
 type Marked = typeof import('marked');
 type Purify = typeof import('dompurify');
@@ -48,7 +49,7 @@ export async function loadMarkdown() {
 
 // ---------------------------------------------------------------- maths: $x^2$ inline, $$ ... $$ on its own. Drawn by KaTeX, which loads only when a reply has some.
 let katex: typeof import('katex').default | null = null;
-export const hasMath = (t: string) => /\$[^\s$](?:[^$\n]*[^\s$\\])?\$|\$\$[\s\S]+?\$\$|\\\(|\\\[|\\begin\{/.test(t);
+export const hasMath = (t: string) => /\$[^\s$](?:[^$\n]*[^\s$\\])?\$|\$\$[\s\S]+?\$\$|\\\(|\\\[|\\begin\{|\$[ \t]+[^$\n]*\\|\$[^$\n]*[\\^_{][^$\n]*\$/.test(t) || hasBareTex(t);   // also the half-written and the bare kinds, so the maths drawing is ready before the formula is finished
 export async function loadMath() { if (katex) return; await import('katex/dist/katex.min.css'); katex = (await import('katex')).default; try { await import('katex/contrib/mhchem'); } catch { /* chemistry is an extra */ } }
 /** One equation drawn as HTML, for the maths keyboard. */
 export function texHtml(tex: string, display: boolean): string { if (!katex) return ''; try { return katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'html', trust: false, strict: 'ignore' }); } catch { return esc(tex); } }
@@ -58,13 +59,15 @@ function withMath(text: string): { text: string; put: (html: string) => string }
   const draw = (tex: string, display: boolean) => { try { bits.push(k.renderToString(tex.trim(), { displayMode: display, throwOnError: false, output: 'htmlAndMathml', trust: false, maxExpand: 1000, strict: 'ignore' })); } catch { bits.push(esc(tex)); } return `@@M${bits.length - 1}@@`; };
   // Leave code alone.
   const parts = text.split(/(```[\s\S]*?```|`[^`\n]+`)/g);
-  const out = parts.map((p, i) => i % 2 ? p : p
+  const one = (tex: string) => draw(tex, false);
+  const out = parts.map((p, i) => i % 2 ? p : bareTex(spacedDollars(p
     .replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => draw(t, true))
     .replace(/\\\[([\s\S]+?)\\\]/g, (_, t) => draw(t, true))
+    .replace(BRACKET_LINE, (_, lead: string, t: string) => lead + draw(t, true))
     .replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => draw(t, false))
-    .replace(/(^|[^\\$\w])\$([^\s$](?:[^$\n]*?[^\s$\\])?)\$(?![\w$])/g, (_, pre, t) => (/^\d/.test(t) && !/[\\^_{}=+\-*/]/.test(t) ? _ : pre + draw(t, false)))
+    .replace(/(^|[^\\$\w])\$([^\s$](?:[^$\n]*?[^\s$\\])?)\$(?![\d$])/g, (_, pre, t) => (/^\d/.test(t) && !/[\\^_{}=+\-*/]/.test(t) ? _ : pre + draw(t, false)))
     // a bare \begin{aligned} ... \end{aligned} (or matrix, cases, align) that the writer forgot to put in $$ is still maths
-    .replace(/\\begin\{(align\*?|aligned|gather\*?|gathered|equation\*?|[pbBvV]?matrix|smallmatrix|cases|array)\}[\s\S]*?\\end\{\1\}/g, (all) => draw(all, true)));
+    .replace(/\\begin\{(align\*?|aligned|gather\*?|gathered|equation\*?|[pbBvV]?matrix|smallmatrix|cases|array)\}[\s\S]*?\\end\{\1\}/g, (all) => draw(all, true)), one), one));
   return { text: out.join(''), put: (h) => h.replace(/@@M(\d+)@@/g, (_, n) => bits[+n] ?? '') };
 }
 
