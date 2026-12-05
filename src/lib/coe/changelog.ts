@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.5.12.X';
+export const COE_VERSION = 'RC-2026.5.12.Y';
 export const COE_DATE = '5 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,16 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'mini', text: 'A new set of questions is now picked up by itself, even when the row of tabs looks the same every time (1 2 3 4) or the last set was left unfinished. Coe Mini also looks at the question number in the heading, such as 5A then 6A, not only at the tabs and ticks.' },
+      { where: 'mini', text: 'Questions are worked out all at once. One hiccup from the server now only delays that one question for half a second. It no longer slows every question after it down to one at a time.' },
+      { where: 'mini', text: 'Quicker on big pages. On a tall page Coe Mini now takes one screenshot of the question, not up to three with the page scrolling about, when the answer box is on the first screen. It also checks a slow page less often, so the page itself keeps up.' },
+      { where: 'mini', text: 'Coe Mini works out the question you are on first, then reads the other tabs. It waits while you are typing or pressing things, so it never switches tabs under your hands or wipes half an answer.' },
+      { where: 'mini', text: 'A sign-in page, like Google\u2019s, is now recognised on every site. Pressing Answer the questions there says it is a sign-in page, and nothing is answered.' },
+    ], before: ['A new set was missed when the tabs said 1 2 3 4 each time, or when the last set was left unfinished.', 'After one hiccup from the server, every later question was worked out one at a time.', 'A tall page was scrolled and screenshotted up to three times for each question.', 'Coe Mini pressed the other tabs while you were typing an answer, and part of what you typed could be lost.', 'Answer the questions on a sign-in page outside a school site tried to answer a question that was not there.'],
+  },
+  {
+    v: 'RC-2026.5.12.X', date: '5 December 2026',
     items: [
       { where: 'mini', text: 'Coe Mini now reads a new set of questions by itself. When the question numbers or the ticks show a new set, it reads that set and answers it. It still does not read again just because you answered one or moved to the next page.' },
       { where: 'mini', text: 'Reading the questions off the page is about twice as quick, and Coe Mini notices sooner that an answer was right. How long the answer itself takes to work out is the same.' },
