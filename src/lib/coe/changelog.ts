@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.5.12.Y';
+export const COE_VERSION = 'RC-2026.5.12.Z';
 export const COE_DATE = '5 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,13 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'mini', text: 'The wrong-answer note no longer adds the site\u2019s own Menu button to what you put. It used to read that button as part of your answer, so you saw things like \u201C61.7, Menu\u201D.' },
+      { where: 'mini', text: 'If you press Try again very quickly after the page says Incorrect, Coe Mini still notices that you got it wrong. It now spots the moment the page says so, instead of only looking while the message is still on the screen.' },
+    ], before: ['The note could read \u201C61.7, Menu\u201D, because the site\u2019s Menu button was counted as part of the answer you put.', 'Pressing Try again quickly hid the Incorrect message before Coe Mini looked, so it never knew the answer was wrong.'],
+  },
+  {
+    v: 'RC-2026.5.12.Y', date: '5 December 2026',
     items: [
       { where: 'mini', text: 'A new set of questions is now picked up by itself, even when the row of tabs looks the same every time (1 2 3 4) or the last set was left unfinished. Coe Mini also looks at the question number in the heading, such as 5A then 6A, not only at the tabs and ticks.' },
       { where: 'mini', text: 'Questions are worked out all at once. One hiccup from the server now only delays that one question for half a second. It no longer slows every question after it down to one at a time.' },
