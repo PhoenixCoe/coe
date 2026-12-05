@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { STAR } from '@/ui/Mark';
+import { countUp, launchConfetti, launchRipple } from '@/lib/coe/confetti';
 
 export type GiftKind = 'once' | 'daily' | 'inf';
 const KIND: Record<GiftKind, { tab: string; sub: string }> = {
@@ -8,63 +9,57 @@ const KIND: Record<GiftKind, { tab: string; sub: string }> = {
   daily: { tab: 'Daily boost', sub: 'tokens every day' },
   inf: { tab: '∞ mode', sub: 'no limits' },
 };
-const COL = ['#337957', '#B49A57', '#E9D58E', '#F2E4CE', '#6FB894', '#FBF6EC'];
-const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-type Bit = { shape: 'sq' | 'rc' | 'st'; w: number; c: string; bg: string; dx: number; up: number; down: number; r1: number; r2: number; t: number };
-function makeBits(count: number): Bit[] {
-  const wide = typeof window === 'undefined' ? 800 : window.innerWidth;
-  return Array.from({ length: count }, (_, i) => {
-    const shape = (['sq', 'sq', 'rc', 'st'] as const)[i % 4], side = Math.random() < 0.5 ? -1 : 1;
-    return { shape, w: shape === 'st' ? rnd(18, 30) : rnd(10, 17), c: COL[i % COL.length], bg: COL[(i * 5) % COL.length], dx: side * rnd(40, Math.min(wide * 0.45, 420)), up: -rnd(140, 300), down: rnd(260, 430), r1: rnd(-200, 200), r2: rnd(-420, 420), t: rnd(1.5, 2.4) };
-  });
-}
 const Star = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="406 8 780 780" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" clipRule="evenodd" d={STAR} /></svg>
 );
 
-/** The little celebration when tokens are given: a crate drops, shakes and pops, flat confetti flies, and a card says how much and for how long. Skip, Esc or Awesome! closes it. The same one is in Coe Mini. */
+/** The little celebration when tokens are given: a crate drops and bounces, shakes, winds up and pops, flat confetti flies, and a card says how much and for how long. Skip, Esc or Awesome! closes it. The same one is in Coe Mini. */
 export function GiftCelebration({ kind, amount, chip, onClose }: { kind: GiftKind; amount: number; chip: string; onClose: () => void }) {
   const motion = typeof document === 'undefined' ? 'full' : document.documentElement.dataset.motion || 'full';
   const still = motion === 'off', slow = motion === 'calm' ? 1.5 : 1;
-  const [stage, setStage] = useState(still ? 4 : 0);   // 0 drop, 1 shake, 2 pop, 3 card, 4 time and button
-  const [shown, setShown] = useState(still ? amount : 0);
-  const bits = useMemo(() => makeBits(64), []);
+  const [stage, setStage] = useState(still ? 5 : 0);   // 0 drop, 1 shake, 2 wind-up, 3 pop, 4 card, 5 time and button
+  const fx = useRef<HTMLCanvasElement>(null), rp = useRef<HTMLCanvasElement>(null), orb = useRef<HTMLSpanElement>(null), amt = useRef<HTMLSpanElement>(null), popped = stage >= 3, carded = stage >= 4;
   useEffect(() => {
     if (still) return;
     const ids: number[] = [], at = (f: () => void, ms: number) => { ids.push(window.setTimeout(f, ms * slow)); };
-    at(() => setStage(1), 900); at(() => setStage(2), 1600); at(() => setStage(3), 2000); at(() => setStage(4), 3800);
-    if (kind !== 'inf') for (let i = 1; i <= 24; i++) at(() => setShown(Math.round((amount * i) / 24)), 2000 + i * 38);
+    at(() => setStage(1), 1000); at(() => setStage(2), 1550); at(() => setStage(3), 1700); at(() => setStage(4), 2150); at(() => setStage(5), 3600);
     return () => ids.forEach((x) => window.clearTimeout(x));
-  }, [kind, amount, still, slow]);
+  }, [still, slow]);
+  useEffect(() => {   // the burst of confetti and the ripple of dots, once, when the crate pops
+    if (still || !popped || !fx.current || !rp.current) return;
+    const stopRipple = launchRipple(rp.current, { at: [0.5, 0.46], grid: orb.current, slow }), stopConfetti = launchConfetti(fx.current, { at: [0.5, 0.46], count: motion === 'calm' ? 56 : 90, slow, star: STAR });
+    return () => { stopRipple(); stopConfetti(); };
+  }, [popped, still, motion, slow]);
+  useEffect(() => {   // the number counts up when the card lands (written straight into the page, so nothing re-renders while it counts)
+    const el = amt.current; if (!carded || kind === 'inf' || !el) return;
+    if (still) { el.textContent = `+${amount.toLocaleString('en-GB')}`; return; }
+    el.textContent = '+0';
+    return countUp(el, amount, 1.1 * slow);
+  }, [carded, still, kind, amount, slow]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [onClose]);
   const d = KIND[kind];
   return (
-    <div className="gfx" role="dialog" aria-modal="true" aria-label="You have been given tokens">
-      <span className="gfx-orb" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+    <div className="gfx" role="dialog" aria-modal="true" aria-label="You have been given tokens" style={{ '--k': slow } as CSSProperties}>
+      <span ref={orb} className="gfx-orb" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+      {!still && <canvas ref={rp} className="gfx-rp" aria-hidden="true" />}
       <button type="button" className="gfx-skip" onClick={onClose}>Skip</button>
-      {stage < 3 && (
+      {stage < 4 && (
         <div className="gfx-stage" aria-hidden="true">
-          <div className={`gfx-pulse${stage >= 2 ? ' go' : ''}`} /><div className={`gfx-pulse b${stage >= 2 ? ' go' : ''}`} />
-          <div className={`gfx-crate${stage === 1 ? ' shake' : ''}${stage >= 2 ? ' pop' : ''}`}><div className="gfx-box" /><div className="gfx-lid"><i><Star size={42} /></i></div></div>
+          <div className={`gfx-pulse${stage >= 3 ? ' go' : ''}`} /><div className={`gfx-pulse b${stage >= 3 ? ' go' : ''}`} />
+          <div className={`gfx-crate${stage === 1 ? ' shake' : ''}${stage === 2 ? ' wind' : ''}${stage >= 3 ? ' pop' : ''}`}><div className="gfx-box" /><div className="gfx-lid"><i><Star size={42} /></i></div></div>
         </div>
       )}
-      {stage >= 2 && !still && (
-        <div className="gfx-stage" aria-hidden="true">
-          {bits.map((b, i) => (
-            <i key={i} className={`gfx-bit ${b.shape}`} style={{ '--w': `${b.w}px`, '--dx': `${b.dx}px`, '--up': `${b.up}px`, '--down': `${b.down}px`, '--r1': `${b.r1}deg`, '--r2': `${b.r2}deg`, '--t': `${b.t}s`, color: b.c, background: b.shape === 'st' ? 'none' : b.bg } as CSSProperties}>{b.shape === 'st' && <Star size={b.w} />}</i>
-          ))}
-        </div>
-      )}
-      {stage >= 3 && (
+      {!still && <canvas ref={fx} className="gfx-fx" aria-hidden="true" />}
+      {stage >= 4 && (
         <div className="gfx-card">
           <span className="gfx-tab d">{d.tab}</span>
-          <span className={`gfx-amt d${kind === 'inf' ? ' inf' : ''}`}>{kind === 'inf' ? '∞' : `+${shown.toLocaleString('en-GB')}`}</span>
+          <span ref={amt} className={`gfx-amt d${kind === 'inf' ? ' inf' : ''}`}>{kind === 'inf' ? '∞' : null}</span>
           <span className="gfx-sub d">{d.sub}</span>
-          {stage >= 4 && <span className="gfx-chip d">{chip}</span>}
-          {stage >= 4 && <button type="button" className="btn gfx-go" onClick={onClose}>Awesome!</button>}
+          {stage >= 5 && <span className="gfx-chip d">{chip}</span>}
+          {stage >= 5 && <button type="button" className="btn gfx-go" onClick={onClose}>Awesome!</button>}
         </div>
       )}
     </div>

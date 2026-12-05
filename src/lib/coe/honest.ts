@@ -59,5 +59,6 @@ export function honest(text: string, r: Run, why: string): string {
   if (OWNS.test(text)) return text;
   const line = failLine(r, why);
   const t = text.trim();
+  if (r.tool === 'maths' && t.length >= 120) return `The maths engine could not read that, so this is worked out by hand.\n\n${t}`;   // an answer that goes on to do the sum itself
   return !t || t.length < 120 || (BRAGS.test(t) && t.length < 500) ? line : `${line}\n\n${t}`;
 }

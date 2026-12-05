@@ -1,5 +1,6 @@
 /** Replies are written in Markdown. This turns them into safe HTML, with a copy button on every block of code. */
 import { BRACKET_LINE, bareTex, hasBareTex, spacedDollars } from './tex';
+import { wlSplit } from '@/lib/coe/wltex';
 import { fxClass, isBox, isColour, isEffect } from './fx';
 type Marked = typeof import('marked');
 type Purify = typeof import('dompurify');
@@ -52,6 +53,15 @@ let katex: typeof import('katex').default | null = null;
 export const hasMath = (t: string) => /\$[^\s$](?:[^$\n]*[^\s$\\])?\$|\$\$[\s\S]+?\$\$|\\\(|\\\[|\\begin\{|\$[ \t]+[^$\n]*\\|\$[^$\n]*[\\^_{][^$\n]*\$/.test(t) || hasBareTex(t);   // also the half-written and the bare kinds, so the maths drawing is ready before the formula is finished
 export async function loadMath() { if (katex) return; await import('katex/dist/katex.min.css'); katex = (await import('katex')).default; try { await import('katex/contrib/mhchem'); } catch { /* chemistry is an extra */ } }
 /** One equation drawn as HTML, for the maths keyboard. */
+/** What the person wrote, with maths pasted as function calls (Power[...], Sum[...]) drawn in the maths font; null when there is none (or the maths is not loaded yet). Pressing it copies what was pasted. */
+export function wlHtml(raw: string): string | null {
+  const parts = wlSplit(raw); if (!parts || !katex) return null;
+  const k = katex;
+  return parts.map((p) => {
+    if ('text' in p) return esc(p.text);
+    try { return `<span class="wl${p.whole ? ' wl-d' : ''}" data-src="${esc(p.src)}" title="Press to copy what you pasted">${k.renderToString('\\displaystyle ' + p.tex, { displayMode: false, throwOnError: true, output: 'htmlAndMathml', trust: false, maxExpand: 1000, strict: 'ignore' })}</span>`; } catch { return esc(p.src); }
+  }).join('');
+}
 export function texHtml(tex: string, display: boolean): string { if (!katex) return ''; try { return katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'html', trust: false, strict: 'ignore' }); } catch { return esc(tex); } }
 function withMath(text: string): { text: string; put: (html: string) => string } {
   if (!katex || !hasMath(text)) return { text, put: (h) => h };

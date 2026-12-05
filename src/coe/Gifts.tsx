@@ -76,10 +76,15 @@ const untilChip = (until: string) => { const d = Math.max(1, Math.ceil((Date.par
 export function giftLine(g: { unlimited: boolean; amount: number | null; until: string }): [string, string] {
   return g.unlimited ? ['∞ tokens, searches, pictures and voice', ` until ${giftDate(g.until)}. Enjoy!`] : [`${n(g.amount ?? 0)} extra tokens every day`, ` until ${giftDate(g.until)}. Enjoy!`];
 }
-/** "You’ve got a gift!" shows at the top of the chat while a gift lasts. It is big and gold so it is not missed. Closing it remembers that gift, so it only comes back for a new one. */
+/**
+ * "You’ve got a gift!" shows at the top of the chat while a gift lasts. It is big and gold so it is not missed. Closing it remembers that gift, so it only comes back for a new one.
+ * A big gift (a daily boost or ∞) waits in the banner as a little gift box with an Open your gift button, and the reveal plays when it is pressed, so opening Coe never takes over the screen.
+ * A one-time gift is just the banner. With Gift animation off there is no box to open either.
+ */
 export function GiftBanner() {
-  const [, bump] = useState(0), [gone, setGone] = useState(''), [fxGone, setFxGone] = useState('');
+  const [, bump] = useState(0), [gone, setGone] = useState(''), [fxGone, setFxGone] = useState(''), [playing, setPlaying] = useState('');
   useEffect(() => onStatus(() => bump((x) => x + 1)), []);
+  useEffect(() => { const f = () => bump((x) => x + 1); window.addEventListener('pmc:coe-look', f); return () => window.removeEventListener('pmc:coe-look', f); }, []);   // Gift animation or Motion changed: the box may need to go
   const st = status();
   let seen = ''; try { seen = localStorage.getItem(SEEN) || ''; } catch { /* storage blocked */ }
   const seenKeys = seen.split(',');
@@ -89,17 +94,18 @@ export function GiftBanner() {
   const it = items.find((x) => !seenKeys.includes(x.key) && gone !== x.key);
   if (!it) return null;
   let fxSeen = ''; try { fxSeen = localStorage.getItem(FXSEEN) || ''; } catch { /* storage blocked */ }
-  const celebrate = giftFxOn() && fxGone !== it.key && !fxSeen.split(',').includes(it.key);
-  const endFx = () => { try { localStorage.setItem(FXSEEN, [...fxSeen.split(',').filter(Boolean), it.key].slice(-6).join(',')); } catch { /* storage blocked */ } setFxGone(it.key); };
+  const waiting = it.fx.kind !== 'once' && giftFxOn() && document.documentElement.dataset.motion !== 'off' && fxGone !== it.key && !fxSeen.split(',').includes(it.key);   // the gift box is still shut
+  const endFx = () => { try { localStorage.setItem(FXSEEN, [...fxSeen.split(',').filter(Boolean), it.key].slice(-6).join(',')); } catch { /* storage blocked */ } setFxGone(it.key); setPlaying(''); };
   return (
     <>
-    {celebrate && <GiftCelebration key={`fx-${it.key}`} kind={it.fx.kind} amount={it.fx.amount} chip={it.fx.chip} onClose={endFx} />}
-    <div className="gift-bn" role="status" key={it.key}>
+    {playing === it.key && <GiftCelebration key={`fx-${it.key}`} kind={it.fx.kind} amount={it.fx.amount} chip={it.fx.chip} onClose={endFx} />}
+    <div className={`gift-bn${waiting ? ' wait' : ''}`} role="status" key={it.key}>
       <span className="gift-bn-i" aria-hidden>🎁</span>
       <div className="gift-bn-t">
         <b className="d gift-bn-h">You’ve been given a gift! 🎉</b>
-        <p className="tx"><b>{it.bold}</b>{it.rest}</p>
+        {waiting ? <p className="tx">Open it to see what is inside.</p> : <p className="tx"><b>{it.bold}</b>{it.rest}</p>}
       </div>
+      {waiting && <button type="button" className="btn small gift-bn-open" onClick={() => setPlaying(it.key)}>Open your gift</button>}
       <button type="button" className="gift-bn-x" aria-label="Close" title="Close" onClick={() => { try { localStorage.setItem(SEEN, [...seenKeys.filter(Boolean), it.key].slice(-6).join(',')); } catch { /* storage blocked */ } setGone(it.key); }}><UiIcon name="close" size={18} /></button>
     </div>
     </>

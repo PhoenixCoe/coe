@@ -140,6 +140,7 @@ const R: Row[] = [
   ['world', 'link', 'Add a link', 'Choose Add a link in the + menu, paste an address and ask. I read the page with web search before I answer.', 'both'],
   ['chat', 'edit', 'Say the job', 'In Coe Mini, type what to do on the page, such as \u201cpress the buy button\u201d, and I do it as a job after you say yes.', 'free'],
   ['feel', 'sparkle', 'A first-time tour', 'After setup comes a short tour with practice pages to try. Run it again any time from Profile.', 'free'],
+  ['chat', 'edit', 'Slash commands', 'Type / in the message box to see commands like /quiz, /flashcards and /graph. Pick one and finish the message, or type the command with your words after it and I do it on those words.', 'free'],
   ['account', 'star', 'A reveal for gifts', 'When you are given tokens, a short animation shows what you got. You can skip it, or switch it off in Settings.', 'free'],
 ];
 

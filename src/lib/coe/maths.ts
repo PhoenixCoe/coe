@@ -2,6 +2,7 @@
  * An exact maths engine, so Coe does not have to guess at sums. Loaded only when a tool asks for it.
  * mathjs: numbers, units, matrices, statistics. nerdamer: algebra and calculus with symbols.
  */
+import { hasWl, wlDecode, wlEval, wlToTex } from './wltex';
 export interface MathsResult { text: string; md: string }
 
 type Nerd = {
@@ -28,7 +29,18 @@ const tex = (n: Nerd, s: string) => { try { return n.convertToLaTeX(s); } catch 
 const SYM = /[a-df-hj-zA-Z]/;   // letters other than e and i, so "e" and "i" can still be constants
 async function numericOnly(expr: string): Promise<boolean> { return !SYM.test(expr.replace(/\b(sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|log|ln|sqrt|abs|exp|pi|det|inv|mean|std|median|sum|min|max|round|floor|ceil|factorial|gcd|lcm|mod|cbrt|nthRoot|cross|dot|transpose|usePrettyPrint|to|in|deg|rad)\b/g, '')); }
 
+/** Maths pasted as function calls (Power[e,2], Sum[n,{n,1,10}], with \(40) for brackets): worked out here, since the engines below read ordinary notation. */
+function fromCalls(c: { op: string; expr?: string; digits?: number }): MathsResult | null {
+  const op = String(c.op || 'eval').toLowerCase(), e = wlDecode(String(c.expr ?? '')).trim();
+  if (!['eval', 'calc', 'evaluate'].includes(op) || !hasWl(e)) return null;
+  const n = wlEval(e), tex = wlToTex(e);
+  if (n === null || !tex) throw new Error('that is written as function calls (like Power[x,2]) and it does not work out to a single number, so write it as ordinary maths: x^2, sqrt(x), pi');
+  const shown = String(+n.toPrecision(Math.min(15, Math.max(3, c.digits ?? 12))));
+  return { text: `${e} = ${shown}${/∞|Infinity/.test(e) ? '\n(The infinite sum was added up term by term until the terms stopped mattering.)' : ''}`, md: `$$${tex} = ${shown}$$` };
+}
+
 export async function runMaths(c: { op: string; expr?: string; exprs?: string[]; variable?: string; vars?: string[]; from?: string; to?: string; at?: string; digits?: number }): Promise<MathsResult> {
+  const calls = fromCalls(c); if (calls) return calls;
   const op = String(c.op || 'eval').toLowerCase();
   const expr = tidy(String(c.expr ?? ''));
   const v = (c.variable || 'x').trim() || 'x';

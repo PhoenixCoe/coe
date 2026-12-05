@@ -55,13 +55,15 @@ import { accountDone, noteAccountMet, profileSeen, pushProfile, cloudOn, put as 
 import { knowledgeFor } from './knowledge';
 import { COE_VERSION } from '@/lib/coe/changelog';
 import { attachBy, loadPmc, type PmcMenu } from '@/lib/coe/pmcmenu';
-import { BASE_COE, CHECK_SYSTEM, REDO_NOTE, STARTERS, greeting, picsNote, todayLine, preferencesPrompt, worthChecking, holdForCheck } from './prompts';
+import { BASE_COE, CHECK_SYSTEM, REDO_NOTE, STARTERS, greeting, picsNote, pastedMathsNote, commandsNote, todayLine, preferencesPrompt, worthChecking, holdForCheck } from './prompts';
 import { Halftone } from '@/ui/Halftone';
 import { Modal, SettingsPanel, Upgrade, type Tab } from './Panels';
 import { Select } from '@/ui/Controls';
 import { refreshFavicon, setFavicon } from '@/lib/coe/favicon';
 import { redoLeft, redoUsed } from '@/lib/coe/redo';
 import { Clamp } from './Clamp';
+import { UserSays } from './UserSays';
+import { wlPlain } from '@/lib/coe/wltex';
 import { filesOf, madeCount } from './Workspace';
 import { ACCOUNTS, putLive as cloudLive, peek as cloudPeek, signOut as cloudSignOut, startAccountSignIn, takeAccountNote, takeAuthError } from '@/lib/coe/cloud';
 import { compactConv, tooLong } from '@/lib/coe/compact';
@@ -603,7 +605,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     const s = loadSettings(); const first = c.messages.find((m) => m.role === 'user' && !m.hidden && m.text), reply = c.messages.find((m) => m.role === 'assistant' && m.text);
     if (!first || !reply || !connection(s).ok) return;
     try {
-      const r = await askModel(s, { model: 'swift', check: true, maxTokens: 24, system: 'You name chats. Reply with only a title of 2 to 5 words. No quotes, no full stop. Use the language the person wrote in.', messages: [{ role: 'user', text: `Person: ${first.text.slice(0, 400)}\nCoe: ${wordsOf(reply.text).slice(0, 500)}\n\nTitle:` }] });
+      const r = await askModel(s, { model: 'swift', check: true, maxTokens: 24, system: 'You name chats. Reply with only a title of 2 to 5 words. No quotes, no full stop. Use the language the person wrote in. Say what the chat is about in plain words, never the raw symbols or first words of the message: for a maths problem name the topic or the task (like "Alternating series with arcsin" or "Solving a quadratic").', messages: [{ role: 'user', text: `Person: ${wlPlain(first.text).slice(0, 400)}\nCoe: ${wordsOf(reply.text).slice(0, 500)}\n\nTitle:` }] });
       const t = r.text.replace(/["'`*#]+/g, '').replace(/[.!]+$/, '').replace(/\s+/g, ' ').trim().slice(0, 60);
       if (!t || t.split(' ').length > 9) return;
       const cur = c.id === convRef.current.id ? convRef.current : await loadConv(c.id); if (!cur || cur.named || !cur.messages.length) return;
@@ -668,6 +670,8 @@ export function Chat({ initialList, initialConv }: ChatProps) {
         toolsPrompt({ plan: pn, work: !!opts.work, web, files: work.files ?? {}, stepsLeft: cap - step, hasApps: !!APPS_ORIGIN, docs: here().docs ?? [], activeId: edOpenRef.current && active() ? edIdRef.current : null, perm: here().perm ?? {}, chat: { title: work.title, facts: chatFacts(work.messages, !!work.namedByYou) } }),
         base.temp ? '' : memoryPrompt(),
         knowledgeFor([...work.messages].reverse().find((m) => m.role === 'user' && !m.hidden)?.text ?? '', { hasApps: !!APPS_ORIGIN }),
+        pastedMathsNote([...work.messages].reverse().find((m) => m.role === 'user' && !m.hidden)?.text ?? '', true),
+        commandsNote(!!status().owner),
         opts.wrong && `${REDO_NOTE}\n\nThe earlier answer was:\n${opts.wrong}`,
         preferencesPrompt(s),
         picsNote(imagesOf(work)),
@@ -1158,6 +1162,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
   // Copy buttons inside code blocks.
   const onMessages = (e: React.MouseEvent) => {
     const pic = (e.target as Element).closest<HTMLElement>('img.cx-img'); if (pic) { pic.classList.toggle('zoom'); return; }
+    const wl = (e.target as Element).closest<HTMLElement>('.wl'); if (wl?.dataset.src) { navigator.clipboard?.writeText(wl.dataset.src).then(() => say('Copied.'), () => say('Could not copy.')); return; }
     const eq = (e.target as Element).closest('.katex'); if (eq) { const t = eq.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (t) { navigator.clipboard?.writeText(t).then(() => say('LaTeX copied.'), () => say('Could not copy.')); return; } }
     const bs = (e.target as Element).closest<HTMLElement>('[data-beside]');
     if (bs) { const mid = bs.closest<HTMLElement>('[data-mid]')?.dataset.mid; const code = (bs.closest('.cx-code')?.querySelector('code')?.textContent ?? '').replace(/\s+$/, ''); const it = cItems.find((x) => x.msgId === mid && x.code === code); if (it) openCode(it.id, { changes: !!it.base }); else say('That bit is too short to open on the side.'); return; }
@@ -1476,7 +1481,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
                     {pt.attach?.length ? <div className="cx-atts">{pt.attach.map((a, k) => <AttCard key={k} a={a} onOpen={() => setPeek(a)} />)}</div> : null}
                     {pt.role === 'user'
                       ? (() => { const x = codeIn(pt), t = x ? x.rest : pt.text; return <>
-                        {t && <Clamp limit={260}><p className="cx-says tx">{t}</p></Clamp>}
+                        {t && <Clamp limit={260}><UserSays text={t} /></Clamp>}
                         {x && <div className="cx-cchips">{x.items.map((it) => <button key={it.id} type="button" className={`cx-cchip${cpOpen && cpSel === it.id ? ' on' : ''}`} title="Open this code on the side" onClick={() => openCode(it.id)}><UiIcon name="code" size={16} /><b className="d">{it.file ?? LANG_NAME[it.lang] ?? 'Code'}</b><span className="tx">{it.code.split('\n').length} lines</span></button>)}</div>}
                       </>; })()
                       : (pt.text ? <Clamp live={live && pt === m}><Rich text={pt.text} msg={pt} live={live && pt === m} /></Clamp>: null)}

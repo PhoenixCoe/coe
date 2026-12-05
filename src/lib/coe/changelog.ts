@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.5.12.U';
+export const COE_VERSION = 'RC-2026.5.12.V';
 export const COE_DATE = '5 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,19 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'The gift reveal is much smoother. The box, the lid, the confetti and the counting number all move without stuttering, and a ripple of little dots spreads out from the box.' },
+      { where: 'both', text: 'A gift now waits for you instead of popping open on its own. The banner shows a shut gift box with an Open your gift button, and the reveal plays when you press it.' },
+      { where: 'both', text: 'If you paste maths written as function calls, like Power[e,3Sum[\u2026]], it now shows in the maths font. Press it to copy what you pasted.' },
+      { where: 'web', text: 'The maths tool reads that function-call writing too, and works out the number. If it cannot read something, Coe no longer says it has no maths tool.' },
+      { where: 'both', text: 'Chat names say what the chat is about in plain words, and a pasted equation is called a maths question, not its first symbols.' },
+      { where: 'both', text: 'Coe no longer starts an answer with a line that only says an answer is coming, like \u201CHere is a short answer\u201D. It starts with the answer.' },
+      { where: 'both', text: 'A message that is only maths is treated as a question to answer, and Coe works it out itself. It uses the maths tool for hard ones and code only for what the maths tool cannot do.' },
+      { where: 'both', text: 'Coe knows its / commands now (/quiz, /flashcards, /graph and the rest), what each one does, and that \u201C/flashcards cats\u201D means make flash cards on cats. A word with a / that is not a command gets a friendly note and a real one to try.' },
+    ], before: ['The gift reveal stuttered, and it popped open the moment you looked.', 'Pasted maths written as function calls stayed as plain text.', 'Coe sometimes said it had no maths tool and then solved the question anyway.', 'Some chat names were just the first symbols of the message.', 'Some answers began with a line that only said an answer was coming.', 'Coe did not know the / commands the message box offers.'],
+  },
+  {
+    v: 'RC-2026.5.12.U', date: '5 December 2026',
     items: [
       { where: 'both', text: 'Coe now talks about itself as \u201cI\u201d and \u201cme\u201d, in a friendlier way. Error messages are kinder and clearer about what to do next, and their titles can have an emoji.' },
       { where: 'mini', text: 'When you enter a wrong answer by accident, Coe Mini shows a bigger, friendlier note (\u201COops, small slip!\u201D), says what you put and what it got, and does not tell you to press Wrong when it can see what you entered. The note goes away once the right answer is in.' },

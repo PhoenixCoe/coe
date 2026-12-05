@@ -1,5 +1,6 @@
 import type { ModelKey } from '@/lib/coe/models';
 import type { EDoc, EKind } from '@/lib/coe/editors';
+import { wlTitle } from '@/lib/coe/wltex';
 
 /** A picture in a message: kept as base64 so a conversation can be saved, sent again and exported. */
 export interface Img { name: string; type: string; data: string }
@@ -129,7 +130,7 @@ export const dayLabel = (t: number, now = Date.now()): string => {
   if (diff === 0) return 'Today'; if (diff === 1) return 'Yesterday';
   return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', ...(d.getFullYear() !== n.getFullYear() ? { year: 'numeric' } : {}) });
 };
-export const titleFrom = (text: string) => { const t = text.replace(/\s+/g, ' ').trim(); return t ? (t.length > 48 ? t.slice(0, 46).trimEnd() + '…' : t) : 'New conversation'; };
+export const titleFrom = (text: string) => { const t = (wlTitle(text) ?? text).replace(/\s+/g, ' ').trim(); return t ? (t.length > 48 ? t.slice(0, 46).trimEnd() + '…' : t) : 'New conversation'; };
 
 export function toMarkdown(c: Conv, names: (k: ModelKey) => string): string {
   const out = [`# ${c.title}`, '', `_${new Date(c.created).toLocaleString()}_`, ''];
