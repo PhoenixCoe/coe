@@ -10,11 +10,11 @@ import { cloudOn, noteAccountMet, session, startAccountSignIn } from '@/lib/coe/
 import { ACCENTS, LEADS, THEMES, fitAccent, loadAccent, loadLead, setAccent, setTheme } from '@/lib/coe/look';
 import { spot, unspot } from '@/lib/coe/spot';
 import { TOUR_AGAIN } from '@/lib/coe/tour';
-import { TourCan, TourStudy, TourUi } from './Tour';
+import { TourCan, TourLive, TourStudy } from './Tour';
 
-type Step = 'hi' | 'name' | 'age' | 'role' | 'about' | 'look' | 'feel' | 'style' | 'tour1' | 'tour2' | 'tour3' | 'done';
-const STEPS: Step[] = ['hi', 'name', 'age', 'role', 'about', 'look', 'feel', 'style', 'tour1', 'tour2', 'tour3', 'done'];
-const TOURS: Step[] = ['tour1', 'tour2', 'tour3'];
+type Step = 'hi' | 'name' | 'age' | 'role' | 'about' | 'look' | 'feel' | 'style' | 'tour1' | 'tour2' | 'tour3' | 'tour4' | 'done';
+const STEPS: Step[] = ['hi', 'name', 'age', 'role', 'about', 'look', 'feel', 'style', 'tour1', 'tour2', 'tour3', 'tour4', 'done'];
+const TOURS: Step[] = ['tour1', 'tour2', 'tour3', 'tour4'];   // where things are (on the real screen), what I can do, quizzes, flashcards
 const ASKS = 7;
 /** "Normal" is the size that suits this device (smaller on a phone or tablet); Large and Extra large are steps up from it. */
 const sizes = (): [number, string][] => { const n = deviceScale(), up = (k: number) => Math.round((n * k) / 5) * 5; return [[n, 'Normal'], [up(1.15), 'Large'], [up(1.3), 'Extra large']]; };
@@ -91,13 +91,20 @@ export function Setup({ s, save, onClose }: { s: CoeSettings; save: (patch: Part
   const signed = !!session(), askAcct = cloudOn && !signed;   // nobody signed in and sign-in is switched on: the first screen is the account
   useEffect(() => { if (!askAcct) return; let on = true; void loadPmc().then(() => { if (on) setOthers((window.PmcAccount?.others('') ?? []).filter((a) => a.email).slice(0, 2)); }).catch(() => undefined); return () => { on = false; }; }, [askAcct]);
   const filled = step === 'name' ? !!name.trim() : step === 'age' ? !!ageBand : step === 'role' ? !!role : step === 'about' ? !!(yearOrJob.trim() || subjects.trim()) : true;   // the look, feel and style screens always have a choice on them
-  const tour = TOURS.indexOf(step);   // 0..2 on the three tour screens, -1 everywhere else
-  const label = step === 'hi' ? (askAcct ? 'Continue as guest' : 'Let’s go') : step === 'done' ? 'Start chatting' : step === 'tour3' ? 'Finish the tour' : filled ? 'Next' : 'Skip this one';
+  const tour = TOURS.indexOf(step);   // 0..3 on the four tour screens, -1 everywhere else
+  const label = step === 'hi' ? (askAcct ? 'Continue as guest' : 'Let’s go') : step === 'done' ? 'Start chatting' : step === 'tour4' ? 'Finish the tour' : filled ? 'Next' : 'Skip this one';
   const enter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); next(); } };
   const ageLabel = AGE_OPTIONS.find((o) => o.value === ageBand)?.label, roleLabel = ROLE_OPTIONS.find((o) => o.value === role)?.label;
   const mark = [name.trim(), ageBand ? ageLabel : '', role ? roleLabel : '', yearOrJob.trim(), subjects.trim()].filter(Boolean);
   const q = i - 1;   // 0..3 for the four questions
 
+  if (step === 'tour1') {   // the first tour screen works on the real chat behind it: only a card, over the screen
+    return (
+      <div ref={root} className="su su-live" role="dialog" aria-modal="true" aria-label="Tour">
+        <TourLive host={root} at={0} of={TOURS.length} label={label} onBack={back} onNext={next} onSkip={() => go(STEPS.length - 1, 'fwd')} />
+      </div>
+    );
+  }
   return (
     <div ref={root} className="su" role="dialog" aria-modal="true" aria-label="Set me up">
       <i className="ht" aria-hidden><i /><i /><i /></i>
@@ -190,9 +197,9 @@ export function Setup({ s, save, onClose }: { s: CoeSettings; save: (patch: Part
           <div className="su-grp"><span className="su-gl d">I sound</span>
             <div className="su-grid sm" role="radiogroup" aria-label="Tone">{TONES.map(([v, l]) => <Tile key={v} on={tone === v} onPick={() => setTone(v)}>{l}</Tile>)}</div></div>
         </>}
-        {step === 'tour1' && <TourUi />}
         {step === 'tour2' && <TourCan />}
-        {step === 'tour3' && <TourStudy host={root} />}
+        {step === 'tour3' && <TourStudy host={root} kind="quiz" />}
+        {step === 'tour4' && <TourStudy host={root} kind="cards" />}
         {step === 'done' && <>
           <div className="su-star"><CoeStar size={120} /></div>
           <h1 className="su-h d">{name.trim() ? `Nice to meet you, ${name.trim()}.` : 'All set.'}</h1>

@@ -12,27 +12,22 @@ export const TOUR_CAN: [UiName, string, string][] = [
 export const TOUR_CAN_H = 'Here’s what I can do.';
 export const TOUR_CAN_P = 'Ask in your own words. There are no special commands.';
 export const TOUR_UI_H = 'Here’s where things are.';
-export const TOUR_UI: [string, string][] = [
-  ['Your chats', 'They’re on the left. I keep every one, so you can carry on any time.'],
-  ['The ⋯ menu', 'Settings, Study, Code check, Find and more.'],
-  ['The box', 'Type and press Enter. Speak instead with the mic.'],
-  ['The +', 'Adds a picture, a file, a link, a drawing or a sound.'],
-  ['The bar', 'Shows today’s tokens. A short message costs very few.'],
+/** The real parts of the screen the first tour screen points at (sel finds each one), with what to say about it. */
+export const TOUR_UI: { sel: string; name: string; text: string }[] = [
+  { sel: '.cx-side', name: 'Your chats', text: 'They’re on the left. I keep every one, so you can carry on any time.' },
+  { sel: '.isl-b[aria-label="More"]', name: 'The ⋯ menu', text: 'Settings, Study, Code check, Find and more.' },
+  { sel: '.cx-box', name: 'The box', text: 'Type and press Enter. Speak instead with the mic.' },
+  { sel: '.tb-plus', name: 'The +', text: 'Adds a picture, a file, a link, a drawing or a sound.' },
+  { sel: '.cx-meter', name: 'The bar', text: 'Shows today’s tokens. A short message costs very few.' },
 ];
-export const TOUR_STUDY_H = 'Quizzes and flashcards.';
-export const TOUR_STUDY_PTS = ['Ask me for a quiz or flashcards on any topic, or from something you add.', 'I mark your answers and show why.', 'Study keeps your decks and shows what’s due.'];
-export const TOUR_TRY_STUDY = 'Your turn. Tap the card, then pick an answer. They work just like in a chat.';
+export const TOUR_QUIZ_H = 'Quizzes.';
+export const TOUR_QUIZ_PTS = ['Ask me for a quiz on any topic, or from something you add.', 'I tell you straight away if you’re right, and why.', 'You can save a quiz to Study and do it again later.'];
+export const TOUR_QUIZ_TRY = 'Your turn. Pick an answer. It works just like in a chat.';
+export const TOUR_CARD_H = 'Flashcards.';
+export const TOUR_CARD_PTS = ['Ask me for flashcards on any topic, or from something you add.', 'Tap a card to flip it, and say if you knew it.', 'Study keeps your decks and shows what’s due.'];
+export const TOUR_CARD_TRY = 'Your turn. Tap the card to flip it, then say if you knew it.';
 export const TOUR_AGAIN = 'Want to see this again? Enter setup in Settings, under Profile, brings it back.';
 
-/** What the + offers in the little chat window (the same list as the real one). */
-export const TOUR_PLUS: [UiName, string, string][] = [
-  ['attach', 'Add a file', 'Pictures, PDF, Word, sound, video'],
-  ['link', 'Add a link', 'A page for me to read'],
-  ['camera', 'Take a picture', 'Use the camera'],
-  ['sketch', 'Sketch', 'Draw it for me'],
-  ['wave', 'Sound lab', 'Tempo, key, instruments, noises'],
-  ['sigma', 'Maths keyboard', 'Equations and chemistry'],
-];
 /** Examples that type themselves into the box on the "what I can do" screen. kind: a file chip, or the mic waves first. */
 export const TOUR_ASK: [string, '' | 'file' | 'mic'][] = [
   ['Why is the sky blue?', ''], ['What does this say?', 'file'], ['Solve 2x + 3 = 11', ''], ['Who won the match last night?', ''], ['Why does my loop never stop?', ''], ['How do volcanoes work?', 'mic'],

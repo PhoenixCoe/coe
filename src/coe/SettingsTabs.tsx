@@ -13,6 +13,8 @@ import { loadSettings } from '@/lib/coe/settings';
 import { CoeStar } from '@/ui/Mark';
 import { MINI_STORE, connectMini, disconnectMini, onExtConnected, useExtension } from '@/lib/coe/extension';
 import { session } from '@/lib/coe/cloud';
+import { planNow } from '@/lib/coe/account';
+import { canUse } from '@/lib/coe/models';
 import { AGE_OPTIONS, ROLE_OPTIONS, levelWords } from '@/lib/coe/profile';
 import { GoodRisk } from './GoodRisk';
 import { Notice } from './ErrorBox';
@@ -268,7 +270,7 @@ export function ChromeTab() {
             <Select label="What it reads" value={prefs.scope} onChange={(scope) => change({ scope })} options={[{ value: 'page', label: 'The whole page', hint: 'Articles, notes, long pages' }, { value: 'screen', label: 'Only what is on screen', hint: 'One question at a time' }]} />
           </Row>
           <Row label="Speed" icon="bolt" hint="Quick answers or careful ones.">
-            <Select label="Speed" value={prefs.speed} onChange={(speed) => change({ speed })} options={[{ value: 'swift', label: 'Swift', hint: 'Fastest' }, { value: 'core', label: 'Core', hint: 'Everyday' }, { value: 'deep', label: 'Deep', hint: 'Careful, slower' }]} />
+            <Select label="Speed" value={prefs.speed} onChange={(speed) => change({ speed })} options={[{ value: 'swift', label: 'Swift', hint: 'Fastest' }, { value: 'core', label: 'Core', hint: 'Everyday' }, { value: 'deep', label: 'Deep', hint: canUse(planNow(loadSettings()), 'deep') ? 'Careful, slower' : 'Part of Pro', disabled: !canUse(planNow(loadSettings()), 'deep') }]} />
           </Row>
           <Switch on={prefs.askTabs !== 'allow'} onChange={(v) => change({ askTabs: v ? 'ask' : 'allow' })} label="Ask before opening a new tab" hint="On: I ask each time. Off: I open the tab behind the one you are on." icon="globe" />
           <Switch on={prefs.askChg !== 'allow'} onChange={(v) => { if (v) change({ askChg: 'ask' }); else setAskOff(true); }} label="Ask before I use the cursor" hint="On: I ask before I type, click or do a job on a page. Off: I go ahead and you can still press Stop." icon="edit" />

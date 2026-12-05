@@ -12,7 +12,7 @@
 //      STRIPE_SECRET_KEY                 (secret)
 //      STRIPE_WEBHOOK_SECRET             (secret)
 //      STRIPE_PRICE_PRO_MONTH, STRIPE_PRICE_PRO_YEAR  (text)  price ids from Stripe
-//      FREE_DAILY_TOKENS (2000000), PRO_DAILY_TOKENS (15000000), ANON_DAILY_TOKENS (500000)  (text, optional)  tokens a day
+//      FREE_DAILY_TOKENS (2000000), PRO_DAILY_TOKENS (12500000), ANON_DAILY_TOKENS (500000)  (text, optional)  tokens a day
 //      GRACE_PERCENT (10)                (text, optional)  extra time after the daily limit, as a share of it (never under 20,000 tokens). 0 turns it off.
 //      MODEL_SEARCH, MODEL_IMAGE  (text, optional)  the model used for web search and for pictures
 //      APPS_FREE (10)  PMC App runs a day on Free. Pro is unlimited.
@@ -22,7 +22,10 @@
 //      MAIL_URGENT  (text, optional)  reports and "something is wrong" are marked urgent. Set to all to mark every email, or off to mark none.
 // 3. Deploy, then paste the Worker's address into Coe > Settings.
 
-const FLOOR = { anon: 500000, free: 2000000, pro: 15000000 };   // tokens a day: not signed in, Free, Pro. The least a limit can be.
+// Places Coe is not offered: where the AI company does not support its service (China including Hong Kong and Macao, Russia, Belarus, Iran, North Korea, Cuba, Syria, Venezuela) and Brazil, whose law for children online (ECA Digital) asks for more than Coe does yet.
+// To change the list without touching this code, set BLOCKED_COUNTRIES in Cloudflare to two-letter codes (for example CN, RU). Set it to NONE to block nowhere.
+const DEFAULT_BLOCKED = "BY,BR,CN,CU,HK,IR,KP,MO,RU,SY,VE";
+const FLOOR = { anon: 500000, free: 2000000, pro: 12500000 };   // tokens a day: not signed in, Free, Pro. The least a limit can be.
 const MOST = 16000;              // the longest reply it will ever ask for
 const EXTRA = 1500;              // room for the model's own thinking, which counts against the limit
 const EXTRA_WORK = 12000;        // Deep Work thinks for longer
@@ -34,7 +37,7 @@ const WEIGHT = { swift: 1, core: 1, deep: 2 };        // the biggest model count
 const COST_SEARCH = 18000, COST_IMAGE = 30000;        // a web search and a picture, in tokens
 const REPLY = { free: 2048, pro: 16000, work: 24000 };   // longest reply by plan
 // Things a day that need Pro, with a small taste on Free. Counted separately from tokens.
-const QUOTA = { work: { free: 2, pro: 400 }, search: { free: 25, pro: 1500 }, image: { free: 16, pro: 450 }, app: { free: 10, pro: 100000 }, voice: { free: 50, pro: 10000 }, places: { free: 25, pro: 1500 }, hear: { free: 6, pro: 200 } };
+const QUOTA = { work: { free: 2, pro: 400 }, search: { free: 25, pro: 1500 }, image: { free: 16, pro: 450 }, app: { free: 10, pro: 100000 }, voice: { free: 50, pro: 10000 }, places: { free: 25, pro: 1500 }, hear: { free: 6, pro: 200 }, mini: { free: 150, pro: 1000000 } };   // mini: Coe Mini answering questions and doing jobs, 150 steps a day on Free and without an account; on Pro there is no count of its own, only its tokens
 const REDO = { free: 30, pro: 200 };                     // free "wrong? redo" a day (REDO_FREE / REDO_PRO change it). After that a redo counts like any message.
 const FEEDBACK_BONUS = 50000;                           // extra tokens for the day, once a day, for answering "How am I doing?" or sending a message (FEEDBACK_BONUS changes it, never above 100000). It is shown in Settings > Usage.
 const GRACE = { percent: 10, least: 20000 };           // extra time once the day's limit is reached, so a job can finish and the person can make last changes: this share of the limit, never fewer than this many tokens (GRACE_PERCENT changes it, 0 turns it off). It does not carry into tomorrow.
@@ -158,7 +161,7 @@ export default {
     const okOrigin = allowed.includes(origin) || fromExt;
     const cors = {
       "Access-Control-Allow-Origin": origin && okOrigin ? origin : "null",
-      "Access-Control-Allow-Headers": "content-type, x-coe-code, x-coe-redo, x-coe-step, x-coe-check, x-coe-lang, x-coe-ext, x-coe-call, x-coe-test, authorization",
+      "Access-Control-Allow-Headers": "content-type, x-coe-code, x-coe-redo, x-coe-step, x-coe-feat, x-coe-check, x-coe-lang, x-coe-ext, x-coe-call, x-coe-test, authorization",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Expose-Headers": "x-coe-used, x-coe-limit, x-coe-plan",
       "Vary": "Origin",
@@ -175,7 +178,7 @@ export default {
     // Old-style keys (long, with dots) go in both headers. New "sb_secret_" keys are not tokens, so they go in apikey only.
     const sbKey = (env.SUPABASE_SERVICE_KEY || "").trim();
     const sb = (p, init = {}) => fetch(sbUrl + p, { ...init, headers: { apikey: sbKey, ...(sbKey.startsWith("sb_") ? {} : { authorization: "Bearer " + sbKey }), "content-type": "application/json", ...(init.headers || {}) } });
-    // Tokens a day. Not signed in: 500,000. Free: 2,000,000. Pro: 15,000,000. A message costs what is new in it plus what I write back (see priceOf), so "hi" costs a few tokens.
+    // Tokens a day. Not signed in: 500,000. Free: 2,000,000. Pro: 12,500,000. A message costs what is new in it plus what I write back (see priceOf), so "hi" costs a few tokens.
     // An old, smaller value left in the Variables (from before the limits went up) can never undercut these: the variables can only raise a limit.
     const limits = { free: Math.max(num(env.FREE_DAILY_TOKENS, 0), FLOOR.free), pro: Math.max(num(env.PRO_DAILY_TOKENS, 0), FLOOR.pro), anon: Math.max(num(env.ANON_DAILY_TOKENS, 0), FLOOR.anon) };
     const gracePct = String(env.GRACE_PERCENT ?? "").trim() === "" ? GRACE.percent : Math.max(0, Math.min(50, Number(env.GRACE_PERCENT) || 0));
@@ -283,6 +286,15 @@ export default {
     const owners = String(env.OWNER_EMAILS || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
     const isOwner = !!who && owners.includes(String(who.email || "").toLowerCase());
     const ownerBit = isOwner ? { owner: true } : {};
+
+    // ---- places Coe is not offered (see DEFAULT_BLOCKED). Anything that asks for an answer, a picture or a payment is stopped there. Reading the plan, deleting your own account and Stripe's own messages still work, and the owner is never blocked.
+    const geoCountry = String(request.headers.get("cf-ipcountry") || "").toUpperCase(), geoRegion = String((request.cf && request.cf.regionCode) || "");
+    const blockSet = String(env.BLOCKED_COUNTRIES == null || String(env.BLOCKED_COUNTRIES).trim() === "" ? DEFAULT_BLOCKED : env.BLOCKED_COUNTRIES).toUpperCase().split(/[\s,;]+/).filter((x) => /^[A-Z]{2}$/.test(x));
+    const noBlock = String(env.BLOCKED_COUNTRIES || "").trim().toUpperCase() === "NONE";
+    const crimeaEtc = geoCountry === "UA" && ["43", "40", "14", "09"].includes(geoRegion);   // Crimea, Sevastopol, Donetsk and Luhansk
+    if (!noBlock && !isOwner && request.method === "POST" && (blockSet.includes(geoCountry) || crimeaEtc) && !["/account/delete", "/stripe", "/owner"].includes(path)) {
+      return fail(451, "I’m not available where you are right now. That is down to local laws and the rules of the companies that help me, not anything you did. If you think this is a mistake, email contact@pmcstudios.uk.", "region");
+    }
 
     // ---- pause switch: while PAUSE_MESSAGE has words in it, nobody but the owner can send anything. People see PAUSE_TITLE (optional) and your reason on Coe and Coe Mini. Empty the variable to switch Coe back on. No deploy needed.
     const pauseText = String(env.PAUSE_MESSAGE || "").trim().slice(0, 600);
@@ -782,16 +794,22 @@ export default {
     if (!TIERS[body.model]) return fail(400, "That model is not allowed here.");
     if (!Array.isArray(body.messages) || !body.messages.length) return fail(400, "There is nothing to answer.");
     const work = body.work === true, step = request.headers.get("x-coe-step") === "1";
+    const feat = request.headers.get("x-coe-feat"), miniFeat = feat === "questions" || feat === "jobs";   // Coe Mini working out questions, or doing a job on a page
 
     // ---- tokens
-    let plan = "free", subject = "", limit = 0, used = 0, tasted = false, freebie = false;
+    let plan = "free", subject = "", limit = 0, used = 0, tasted = false, freebie = false, minied = false;
     if (billing) {
       plan = planEarly;
-      if (body.model === "deep" && plan !== "pro" && !work) return fail(403, "My Deep mode is part of Pro.", "plan");
+      if (body.model === "deep" && plan !== "pro" && !work && !miniFeat) return fail(403, "My Deep mode is part of Pro.", "plan");
       subject = await subjectOf();
       const usedAsk = earlyUsed;
       limit = (who ? limits[plan] : limits.anon) + (await earlyExtra).reduce((a, b) => a + b, 0);
       try {
+        // Questions and jobs in Coe Mini are open to everyone, with or without an account: 150 steps a day on Free, as many as the tokens allow on Pro.
+        if (miniFeat && plan !== "pro") {
+          if (!(await quota("mini", plan))) return fail(403, `I can do ${quotas.mini.free} question and job steps a day without Pro, and they are used. They come back at midnight (UTC). Pro has no daily count on these, only its tokens.`, "miniday");
+          minied = true;
+        }
         // Deep Work is Pro. Free gets one taste a day, and its follow-up steps ride along with that.
         if (work && plan !== "pro" && !step) {
           if (!(await quota("work", plan))) return fail(403, "Deep Work is part of Pro. Free gets " + quotas.work.free + " a day, and it is used.", "plan");
@@ -804,7 +822,7 @@ export default {
           freebie = true;
         }
         used = await usedAsk;
-        if (used >= limit + poolRoom(await myPool()) + graceOf(limit)) { if (tasted) await giveBack("work"); return fail(402, who ? `Your ${num2(limit)} tokens for today are used up${graceOf(limit) ? ", and so is the little extra time I gave you to finish" : ""}. They come back at midnight (UTC).${plan === "free" ? ` Pro has ${num2(limits.pro)} a day.` : ""}` : `The free tokens for this network are used up for today. Sign in to get ${num2(limits.free)} a day of your own, or try again after midnight (UTC).`, "credits"); }
+        if (used >= limit + poolRoom(await myPool()) + graceOf(limit)) { if (tasted) await giveBack("work"); if (minied) await giveBack("mini"); return fail(402, who ? `Your ${num2(limit)} tokens for today are used up${graceOf(limit) ? ", and so is the little extra time I gave you to finish" : ""}. They come back at midnight (UTC).${plan === "free" ? ` Pro has ${num2(limits.pro)} a day.` : ""}` : `The free tokens for this network are used up for today. Sign in to get ${num2(limits.free)} a day of your own, or try again after midnight (UTC).`, "credits"); }
       } catch (e) { return fail(503, "Your tokens could not be checked just now. Try again in a moment."); }
     }
 
@@ -832,6 +850,7 @@ export default {
     } catch (e) { upstream = null; }
     if (!upstream || !upstream.ok) {
       if (tasted) await giveBack("work");
+      if (minied) await giveBack("mini");
       if (!upstream) return fail(502, "The model could not be reached. Try again in a moment.");
       if (upstream.status === 401 || upstream.status === 403) return fail(503, keyMsg());
     }

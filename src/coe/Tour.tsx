@@ -1,68 +1,61 @@
 'use client';
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { UiIcon } from '@/ui/icons';
 import { StudyBlock } from './Study';
 import { motionOff, spot, unspot } from '@/lib/coe/spot';
-import { TOUR_ASK, TOUR_CAN, TOUR_CAN_H, TOUR_CAN_P, TOUR_CARDS, TOUR_PLUS, TOUR_QUIZ, TOUR_STUDY_H, TOUR_STUDY_PTS, TOUR_TRY_STUDY, TOUR_UI, TOUR_UI_H } from '@/lib/coe/tour';
+import { TOUR_ASK, TOUR_CAN, TOUR_CAN_H, TOUR_CAN_P, TOUR_CARDS, TOUR_CARD_H, TOUR_CARD_PTS, TOUR_CARD_TRY, TOUR_QUIZ, TOUR_QUIZ_H, TOUR_QUIZ_PTS, TOUR_QUIZ_TRY, TOUR_UI, TOUR_UI_H } from '@/lib/coe/tour';
 
-/** The first-time tour: three screens that slot into setup. They explain where things are, what I can do, and how quizzes and flashcards work.
+/** The first-time tour: four screens that slot into setup. They show where things are on the real screen, what I can do, and how quizzes and flashcards work.
  *  Everything moves by itself (a little, and slower on Calm), stops when you touch it, and stays still when animations are off. */
 const slow = () => (typeof document !== 'undefined' && document.documentElement.dataset.motion === 'calm' ? 1.6 : 1);
 
-const Pin = ({ n, hot, style }: { n: number; hot: boolean; style: CSSProperties }) => <span className={`tr-pin${hot ? ' t-hot' : ''}`} style={style}>{n}</span>;
+/** Is this part of the screen really there, with room to point at? (The chat list is hidden on a narrow screen, for one.) */
+const shown = (e: Element | null): e is HTMLElement => {
+  if (!e) return false;
+  const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+  return r.width > 20 && r.height >= 8 && r.right > 4 && r.bottom > 4 && r.left < window.innerWidth - 4 && r.top < window.innerHeight - 4 && cs.visibility !== 'hidden' && cs.display !== 'none';
+};
 
-/** 1. Where things are: the numbered pins light up one at a time, with the matching words and the matching part of the picture. */
-export function TourUi() {
-  const [hot, setHot] = useState(0), [halt, setHalt] = useState(false), [menu, setMenu] = useState(false);
+/** 1. Where things are: a card sits over the real screen and points at the real parts, one at a time. The real parts are lit up and cannot be pressed meanwhile. */
+export function TourLive({ host, at, of, label, onBack, onNext, onSkip }: { host: RefObject<HTMLElement | null>; at: number; of: number; label: string; onBack: () => void; onNext: () => void; onSkip: () => void }) {
+  const [list, setList] = useState<{ sel: string; name: string; text: string }[]>([]), [k, setK] = useState(0), [halt, setHalt] = useState(false), [low, setLow] = useState(false), [tick, setTick] = useState(0), [ready, setReady] = useState(false);
+  // the chat behind is still sliding in for its first half second, so wait before measuring, and measure again if the window changes size
+  useEffect(() => { const t = window.setTimeout(() => setReady(true), motionOff() ? 80 : 750); return () => window.clearTimeout(t); }, []);
+  useEffect(() => { let t = 0; const f = () => { window.clearTimeout(t); t = window.setTimeout(() => setTick((n) => n + 1), 120); }; window.addEventListener('resize', f); return () => { window.removeEventListener('resize', f); window.clearTimeout(t); }; }, []);
+  useLayoutEffect(() => {
+    if (!ready) return;
+    const next = TOUR_UI.filter((u) => shown(document.querySelector(u.sel)));
+    setList((was) => (was.length === next.length && was.every((w, n) => w.sel === next[n].sel) ? was : next));
+    setK((n) => Math.min(n, Math.max(0, next.length - 1)));
+  }, [ready, tick]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const target = useMemo(() => (list[k] ? document.querySelector<HTMLElement>(list[k].sel) : null), [list, k, tick]);
   useEffect(() => {
-    if (halt || motionOff()) return;
-    const t = window.setTimeout(() => setHot((h) => (h % TOUR_UI.length) + 1), (hot === 0 ? 700 : 2700) * slow());
+    const h = host.current; if (!h) return;
+    if (target) {
+      const r = target.getBoundingClientRect();
+      setLow(r.top + r.height / 2 > window.innerHeight / 2);   // the card sits on the other half of the screen, so it never covers what it points at
+      spot(h, target, 4);
+    } else unspot(h);
+    return () => unspot(h);
+  }, [target, host, tick]);
+  useEffect(() => {
+    if (halt || motionOff() || list.length < 2) return;
+    const t = window.setTimeout(() => setK((n) => (n + 1) % list.length), (k === 0 ? 3600 : 3200) * slow());
     return () => window.clearTimeout(t);
-  }, [hot, halt]);
-  const pick = (n: number) => { setHalt(true); setHot(n); };
-  const hl = (n: number) => (hot === n ? ' t-hl' : '');
+  }, [k, halt, list.length]);
+  const pick = (n: number) => { setHalt(true); setK(n); };
+  const u = list[k];
   return (
     <>
-      <h1 className="su-h d">{TOUR_UI_H}</h1>
-      <div className="tr-split">
-        <div className="tr-app" role="group" aria-label="A small picture of this screen, with five parts numbered">
-          <div className="tr-side">
-            <span className="tr-new d"><UiIcon name="plus" size={15} strokeWidth={3} />New chat</span><span className="tr-find" />
-            <b className="tr-h d">Today</b>
-            <span className="tr-row on tx"><span className="tr-rt">Fractions homework</span></span>
-            <span className={`tr-row tx${hl(1)}`}><span className="tr-rt">Essay plan</span><Pin n={1} hot={hot === 1} style={{ right: -16, top: -2 }} /></span>
-            <span className={`tr-row tx${hl(1)}`}><span className="tr-rt">Chemistry quiz</span></span>
-            <div className="tr-meter"><span className="tr-me d"><span className="tr-av d">S</span>Sam</span><span className={`tr-bar${hl(5)}`}><i /></span><Pin n={5} hot={hot === 5} style={{ right: -4, top: -14 }} /></div>
-          </div>
-          <div className="tr-main">
-            <div className="tr-isl d"><span><UiIcon name="panel" size={16} /></span><span>Fractions homework</span><span><UiIcon name="folder" size={16} /></span><span className={hl(2).trim()} style={{ position: 'relative' }}><UiIcon name="more" size={18} /><Pin n={2} hot={hot === 2} style={{ left: 0, top: -26 }} /></span></div>
-            <div className="tr-msgs"><span className="tr-u tx">How do I add 3/4 and 1/8?</span><div className="tr-a"><i style={{ '--w': '100%' } as CSSProperties} /><i style={{ '--w': '82%' } as CSSProperties} /><i style={{ '--w': '58%' } as CSSProperties} /></div></div>
-            <div className={`tr-box${hl(3)}`}>
-              <Pin n={3} hot={hot === 3} style={{ left: '52%', top: -24 }} />
-              <span className="cx-plus" style={{ position: 'relative' }}>
-                <button type="button" className={`tr-sq${hl(4)}${menu ? ' on' : ''}`} style={{ position: 'relative', cursor: 'pointer' }} aria-label="Add or open" aria-haspopup="menu" aria-expanded={menu} onClick={() => { setHalt(true); setHot(4); setMenu((m) => !m); }}>
-                  <UiIcon name="plus" size={17} strokeWidth={3} /><Pin n={4} hot={hot === 4} style={{ left: -8, top: -32 }} />
-                </button>
-                <ul className="cx-pop cx-plusmenu" role="menu" aria-label="Add or open" hidden={!menu}>
-                  <li role="presentation" className="cx-pop-h d">Add</li>
-                  {TOUR_PLUS.map(([icon, title, hint]) => (
-                    <li role="none" key={title}><button type="button" role="menuitem" className="cx-opt" tabIndex={-1}><span className="d cx-opt-n"><UiIcon name={icon} size={18} />{title}</span><span className="tx cx-small">{hint}</span></button></li>
-                  ))}
-                </ul>
-              </span>
-              <b className="tx">Ask me anything</b>
-              <span className="tr-sq"><UiIcon name="mic" size={16} /></span><span className="tr-sq go"><UiIcon name="send" size={16} strokeWidth={3} /></span>
-            </div>
-          </div>
-        </div>
-        <ol className="tr-pts">
-          {TOUR_UI.map(([t, d], n) => (
-            <li key={t} className={hot === n + 1 ? 't-hot' : ''} style={{ animationDelay: `${0.25 + n * 0.08}s` }} tabIndex={0} onClick={() => pick(n + 1)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); pick(n + 1); } }}>
-              <span className="tr-n">{n + 1}</span><div><b className="d">{t}</b><span className="tx">{d}</span></div>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <div className="su-block" aria-hidden />
+      <section className={`su-card${low ? ' at-top' : ''}`} aria-label="Tour">
+        <div className="sc-top"><span className="sc-l d">Tour <b>{at + 1} of {of}</b></span><button type="button" className="sc-skip d" onClick={onSkip} title="Leave the tour. Enter setup in Settings, under Profile, brings it back.">Skip tour</button></div>
+        <h1 className="su-h d sc-h">{TOUR_UI_H}</h1>
+        <div className="sc-cap" key={k} aria-live="polite">{u ? <><span className="sc-n d">{k + 1}</span><div><b className="d">{u.name}</b><span className="tx">{u.text}</span></div></> : ready ? <div><span className="tx">The parts of the screen show up here once the chat is open.</span></div> : null}</div>
+        {list.length > 0 && <div className="sc-pins" role="group" aria-label="Parts of the screen">{list.map((x, n) => <button key={x.sel} type="button" className={`sc-pin d${n === k ? ' t-hot' : ''}`} aria-label={x.name} onClick={() => pick(n)}>{n + 1}</button>)}</div>}
+        <div className="sc-nav"><button type="button" className="btn su-back" onClick={onBack}><UiIcon name="left" size={18} />Back</button><button type="button" data-first="" className="btn primary su-next" onClick={onNext}>{label}<UiIcon name="right" size={18} /></button></div>
+      </section>
     </>
   );
 }
@@ -108,10 +101,11 @@ export function TourCan() {
   );
 }
 
-/** 3. Quizzes and flashcards: the real ones, exactly as they look in a chat. They play once by themselves (a cursor taps a card, then picks an answer), then it is your turn. */
-export function TourStudy({ host }: { host: RefObject<HTMLElement | null> }) {
+/** 3 and 4. Quizzes, then flashcards, each on its own: the real ones, exactly as they look in a chat. They play once by themselves (a cursor taps a card, or picks an answer), then it is your turn. */
+export function TourStudy({ host, kind }: { host: RefObject<HTMLElement | null>; kind: 'quiz' | 'cards' }) {
   const stage = useRef<HTMLDivElement>(null), cur = useRef<SVGSVGElement>(null), cancel = useRef<() => void>(() => undefined);
   const [round, setRound] = useState(0), [hint, setHint] = useState(false);
+  const quiz = kind === 'quiz';
   const touched = () => { cancel.current(); cancel.current = () => undefined; if (cur.current) cur.current.style.opacity = '0'; unspot(host.current); setHint(true); };
   useEffect(() => {
     const root = stage.current, hostEl = host.current; if (!root) return;
@@ -126,25 +120,25 @@ export function TourStudy({ host }: { host: RefObject<HTMLElement | null> }) {
       c.style.opacity = '1'; c.style.left = `${t.left - h.left + t.width * 0.55}px`; c.style.top = `${t.top - h.top + t.height * 0.6}px`;
     };
     const press = (el: HTMLElement | null) => { if (!el) return; el.classList.add('t-press'); window.setTimeout(() => el.classList.remove('t-press'), 220); el.click(); };
-    later(() => point(q('.cx-fc-card')), 700);
-    later(() => press(q('.cx-fc-card')), 1500);
-    later(() => point(q('.cx-fc-yes')), 2700);
-    later(() => press(q('.cx-fc-yes')), 3400);
-    later(() => point(q('.cx-q-opt', 1)), 4300);
-    later(() => press(q('.cx-q-opt', 1)), 5000);
-    later(() => { if (cur.current) cur.current.style.opacity = '0'; setHint(true); setRound((r) => r + 1); ids.push(window.setTimeout(() => { if (!halted) spot(hostEl, q('.cx-fc-card')); }, 120)); }, 7600);
+    if (quiz) {
+      later(() => point(q('.cx-q-opt', 1)), 900); later(() => press(q('.cx-q-opt', 1)), 1700);
+      later(() => { if (cur.current) cur.current.style.opacity = '0'; setHint(true); setRound((r) => r + 1); ids.push(window.setTimeout(() => { if (!halted) spot(hostEl, q('.cx-q-opt', 0)); }, 120)); }, 4600);
+    } else {
+      later(() => point(q('.cx-fc-card')), 700); later(() => press(q('.cx-fc-card')), 1500);
+      later(() => point(q('.cx-fc-yes')), 2700); later(() => press(q('.cx-fc-yes')), 3400);
+      later(() => { if (cur.current) cur.current.style.opacity = '0'; setHint(true); setRound((r) => r + 1); ids.push(window.setTimeout(() => { if (!halted) spot(hostEl, q('.cx-fc-card')); }, 120)); }, 5600);
+    }
     return () => { halted = true; ids.forEach((x) => window.clearTimeout(x)); unspot(hostEl); };
-  }, [host]);
+  }, [host, quiz]);
   return (
     <>
-      <h1 className="su-h d">{TOUR_STUDY_H}</h1>
-      <div className="tr-study" ref={stage} onPointerDownCapture={touched} onKeyDownCapture={touched}>
-        <div className="tr-fcfig" key={`f${round}`}><StudyBlock lang="flashcards" code={TOUR_CARDS} closed /></div>
-        <div className="tr-qzfig" key={`q${round}`}><StudyBlock lang="quiz" code={TOUR_QUIZ} closed /></div>
+      <h1 className="su-h d">{quiz ? TOUR_QUIZ_H : TOUR_CARD_H}</h1>
+      <div className="tr-study one" ref={stage} onPointerDownCapture={touched} onKeyDownCapture={touched}>
+        <div className={quiz ? 'tr-qzfig' : 'tr-fcfig'} key={`${kind}${round}`}><StudyBlock lang={quiz ? 'quiz' : 'flashcards'} code={quiz ? TOUR_QUIZ : TOUR_CARDS} closed /></div>
         <svg ref={cur} className="tr-cur" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M5 3l13 8-6 2-2 6z" fill="#171717" stroke="#F2E4CE" strokeWidth="1.6" strokeLinejoin="miter" /></svg>
       </div>
-      <p className={`tr-try tx${hint ? ' t-on' : ''}`}><span className="pn-i" aria-hidden="true"><UiIcon name="info" size={14} strokeWidth={3} /></span><span>{TOUR_TRY_STUDY}</span></p>
-      <ul className="tr-lines">{TOUR_STUDY_PTS.map((p) => <li key={p} className="tx">{p}</li>)}</ul>
+      <p className={`tr-try tx${hint ? ' t-on' : ''}`}><span className="pn-i" aria-hidden="true"><UiIcon name="info" size={14} strokeWidth={3} /></span><span>{quiz ? TOUR_QUIZ_TRY : TOUR_CARD_TRY}</span></p>
+      <ul className="tr-lines">{(quiz ? TOUR_QUIZ_PTS : TOUR_CARD_PTS).map((p) => <li key={p} className="tx">{p}</li>)}</ul>
     </>
   );
 }

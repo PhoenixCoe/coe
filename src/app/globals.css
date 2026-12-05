@@ -2900,6 +2900,8 @@ html:is([data-lead='ink'], [data-lead='green']) .cx :is(.cx-tool.error .cx-tool-
 .pv { min-height: 100dvh; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: clamp(24px, 6vw, 72px); }
 .pv h1 { font-size: clamp(3rem, 9vw, 6.5rem); line-height: 0.9; }
 .pv-lead { font-size: 1.2rem; }
+.pv-g { display: grid; gap: 14px; width: min(100%, 760px); margin-top: 10px; }
+.pv h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1; }
 .pv dl { display: grid; gap: 14px; width: min(100%, 760px); }
 .pv dl > div { border: 3px solid var(--ink); background: #fff; box-shadow: 6px 6px 0 var(--g2); padding: 14px 16px; display: grid; gap: 6px; }
 .pv dt { font-size: 1.6rem; line-height: 1; }
@@ -3849,3 +3851,26 @@ html[data-motion=off] .t-focus,html[data-motion=off] .t-scrim,html[data-motion=o
 .tr-study .tr-qzfig .cx-pv { animation-delay: 0.2s; }
 .tr-study .tr-fcfig, .tr-study .tr-qzfig { min-width: 0; }
 .tr-pts li:focus-visible { outline: none; }
+
+/* the tour's first screen: no page of its own, only a card over the real chat, pointing at the real parts */
+.su.su-live { background: transparent; overflow: visible; padding: 0; pointer-events: none; animation: none; }
+.su.su-live > .su-block { position: fixed; inset: 0; z-index: 0; background: transparent; pointer-events: auto; cursor: default; }
+.su.su-live > .su-card { position: fixed; z-index: 2147480001; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; width: min(520px, calc(100% - 24px)); display: grid; gap: 12px; padding: 14px 16px 16px; text-align: left; background: var(--paper); color: var(--ink); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--g1); pointer-events: auto; animation: up 0.45s var(--x) backwards; }
+.su.su-live > .su-card.at-top { bottom: auto; top: max(16px, env(safe-area-inset-top)); }
+.sc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sc-l { font-size: 1.1rem; letter-spacing: 0.04em; text-transform: uppercase; } .sc-l b { font-weight: 400; color: var(--g1); }
+.sc-skip { min-height: 34px; padding: 0 12px; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; background: var(--tint); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
+.sc-skip:hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--ink); } .sc-skip:active { translate: 3px 3px; box-shadow: none; }
+.su-card .sc-h { font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 0.95; margin: 0; }
+.sc-cap { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 64px; animation: up 0.3s var(--x) backwards; }
+.sc-cap > div { display: grid; gap: 3px; } .sc-cap b { font-size: 1.45rem; line-height: 1; font-weight: 400; } .sc-cap .tx { font-size: 1.12rem; line-height: 1.3; }
+.sc-n { display: grid; place-items: center; width: 34px; height: 34px; background: var(--gold); color: var(--ink); border: 3px solid var(--ink); font-size: 1.25rem; }
+.sc-pins { display: flex; gap: 8px; flex-wrap: wrap; }
+.sc-pin { display: grid; place-items: center; width: 36px; height: 36px; font-size: 1.2rem; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
+.sc-pin:hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--ink); }
+.sc-pin.t-hot { background: var(--ink); color: var(--gold); }
+.sc-nav { display: flex; justify-content: space-between; gap: 12px; }
+.sc-nav .btn { min-height: 50px; padding: 0 18px; font-size: 1.2rem; display: inline-flex; align-items: center; gap: 8px; }
+html[data-motion=off] .su-card, html[data-motion=off] .sc-cap { animation: none !important; }
+/* quizzes and flashcards each get a whole screen */
+.tr-study.one { grid-template-columns: minmax(0, min(560px, 100%)); justify-content: center; }

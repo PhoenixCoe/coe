@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.5.12.Z';
+export const COE_VERSION = 'RC-2026.5.12.ZA';
 export const COE_DATE = '5 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,21 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'The first-time tour is new, on Coe and on Coe Mini. Its first screen points at the real screen (your chats, the \u22EF menu, the box, the + and the bar) instead of showing a picture, and quizzes and flashcards each have a screen of their own, where you can try them.' },
+      { where: 'mini', text: 'Coe Mini\u2019s tour now has a real practice page with ten questions. You answer the first five. When I see you have, I take it from here and fill in the other five with my cursor. Then you give me a job and watch me do it.' },
+      { where: 'mini', text: 'Setup and the tour now always show for a new Coe Mini account, even when it is connected to Coe, and the Start chatting button at the end always works. The age question no longer has Under 13.' },
+      { where: 'mini', text: 'Ask why your code does not work on a page that has code (CodePen, Scratch and other editors) and I read the page\u2019s code myself and fix it. I no longer say there is no code. Scratch is a best effort: I read its blocks as best I can.' },
+      { where: 'both', text: 'Working out questions and doing jobs in Coe Mini is open to everyone, with or without an account: 150 steps a day on Free or signed out, and no daily count on Pro (only its tokens). Free accounts can no longer pick Deep as their speed.' },
+      { where: 'mini', text: 'Your Coe Mini chats and settings (speed, colours, About you, answering by itself and the rest) are kept on your account, not on this browser. Sign in somewhere else and they are there. Sign in as a different account and you start fresh with that account\u2019s own settings, or the defaults if it is new.' },
+      { where: 'both', text: 'When you connect Coe Mini to Coe it now uses Coe\u2019s theme, instead of swapping it for Coe Mini\u2019s plain green.' },
+      { where: 'both', text: 'I no longer get confused about who is who. I do not mix you up with the person who made me, and I no longer tell you that you prefer something that was really one of my own instructions.' },
+      { where: 'mini', text: 'On Sparx Science and Maths, when only one question changes I read just that one again, instead of starting the whole page over.' },
+      { where: 'web', text: 'There is a new privacy page, written in plain words. Pro now has 12,500,000 tokens a day (it was 15,000,000).' },
+    ], before: ['The first tour screen was a picture of a chat, not the real one.', 'Quizzes and flashcards were squeezed onto one tour screen.', 'A new Coe Mini account skipped setup and the tour whenever it was connected to Coe.', 'On a page with code I sometimes said there was no code to look at.', 'Signing in as a different account could show the first person\u2019s settings and chats.', 'Signed out on a different account, I mixed you up with the person who made me.', 'Connecting Coe Mini replaced Coe\u2019s theme with Coe Mini\u2019s green.'],
+  },
+  {
+    v: 'RC-2026.5.12.Z', date: '5 December 2026',
     items: [
       { where: 'mini', text: 'The wrong-answer note no longer adds the site\u2019s own Menu button to what you put. It used to read that button as part of your answer, so you saw things like \u201C61.7, Menu\u201D.' },
       { where: 'mini', text: 'If you press Try again very quickly after the page says Incorrect, Coe Mini still notices that you got it wrong. It now spots the moment the page says so, instead of only looking while the message is still on the screen.' },
