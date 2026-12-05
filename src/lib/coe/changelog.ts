@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.5.12.W';
+export const COE_VERSION = 'RC-2026.5.12.X';
 export const COE_DATE = '5 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,15 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'mini', text: 'Coe Mini now reads a new set of questions by itself. When the question numbers or the ticks show a new set, it reads that set and answers it. It still does not read again just because you answered one or moved to the next page.' },
+      { where: 'mini', text: 'Reading the questions off the page is about twice as quick, and Coe Mini notices sooner that an answer was right. How long the answer itself takes to work out is the same.' },
+      { where: 'mini', text: 'When a question has several parts and only one is marked wrong, the note names that part (for example Answer c) and says what you put there and what I got. It no longer blames the first answer, and it works for drop-down answers too.' },
+      { where: 'mini', text: 'The wrong-answer note has new wording. It says what you put and what I got, and the line \u201CHave another look and you\u2019re sorted\u201D is gone.' },
+    ], before: ['A new set of questions was only partly read, so some old answers stayed on the panel.', 'Reading a set and noticing a right answer took a few seconds longer than it needed to.', 'On a question with several parts, the note could blame the wrong part, for example the first answer when the drop-down was the one marked wrong.', 'The wrong-answer note ended with a line telling you to have another look.'],
+  },
+  {
+    v: 'RC-2026.5.12.W', date: '5 December 2026',
     items: [
       { where: 'both', text: 'The square rings are gone from the gift reveal. When the box pops, only the ripple of little dots spreads out.' },
     ], before: ['The gift reveal had square rings as well as the dot ripple.'],
