@@ -83,7 +83,7 @@ export function accountsLive(): Promise<boolean> {
 export function startAccountSignIn(where: '' | 'create' | 'reset' | 'signin' = '', hint = ''): void {
   const a = new Uint8Array(24); crypto.getRandomValues(a);
   const st = b64u(a);
-  try { sessionStorage.setItem(ASTATE, JSON.stringify({ st, at: Date.now() })); } catch { throw new Error('This browser is blocking the storage Coe needs to sign you in safely. Turn off private mode or allow site data, then try again.'); }
+  try { sessionStorage.setItem(ASTATE, JSON.stringify({ st, at: Date.now() })); } catch { throw new Error('This browser is blocking the storage I need to sign you in safely. Turn off private mode or allow site data, then try again.'); }
   // hint: the email to fill in for you, when you pick one of the accounts already used on this device. It is only a convenience: the password is still typed on the PMC ID page.
   const h = hint.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(hint) ? `&hint=${encodeURIComponent(hint)}` : '';
   /* Signing in opens the PMC ID account chooser first; only a chosen account (a hint) goes straight to its sign in card. */

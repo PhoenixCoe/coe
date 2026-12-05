@@ -33,7 +33,7 @@ export function ShareDialog({ conv, onClose, say }: { conv: Conv; onClose: () =>
             <p className="tx">This makes a link to a <b>read-only copy</b> of “{conv.title}”. Anyone who has the link can read it, and nobody can change it.</p>
             <ul className="shr-facts tx">
               <li>Only the words are shared. Pictures, files and your account details are left out.</li>
-              <li>Pages Coe made (games, diagrams, slides) are shared and still work.</li>
+              <li>Pages I made (games, diagrams, slides) are shared and still work.</li>
               <li>You can stop sharing whenever you like, and the link stops working.</li>
             </ul>
           </>

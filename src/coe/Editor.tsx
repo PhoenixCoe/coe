@@ -141,7 +141,7 @@ export default function Editor(p: EditorProps) {
       <input className="ed-h1" type="text" value={active.title} maxLength={80} placeholder="Untitled" aria-label="Title" onChange={(e) => patch(active, { title: e.target.value })} onBlur={() => { if (!active.title.trim()) patch(active, { title: KINDS[active.kind].name }); }} />
       <div className="ed-meta tx">
         <span className="ed-chip"><UiIcon name="calendar" size={13} />{dateOf(active.at)}</span>
-        <span className="ed-chip">{active.by === 'coe' ? 'Written with Coe' : 'By you'}</span>
+        <span className="ed-chip">{active.by === 'coe' ? 'Written with me' : 'By you'}</span>
         <span className="ed-chip">{stats.w.toLocaleString()} {stats.w === 1 ? 'word' : 'words'}</span>
       </div>
     </div>
@@ -167,7 +167,7 @@ export default function Editor(p: EditorProps) {
         <span className="cx-grow" />
         {active && (
           <>
-            <Pop label="Ask Coe" icon="wand" text="Ask Coe" className="gold" align="right" wide>{(shut) => (<>
+            <Pop label="Ask me" icon="wand" text="Ask me" className="gold" align="right" wide>{(shut) => (<>
               {asks.map((a) => <MI key={a.n} onClick={() => { shut(); p.send(a.t); }}>{a.n}</MI>)}
               <Sep />
               <MI icon="chat" onClick={() => { shut(); p.compose(sel ? `About this part of “${active.title}”: “${sel.slice(0, 300)}” — ` : `About “${active.title}”: `); }}>Ask something else…</MI>
@@ -225,8 +225,8 @@ export default function Editor(p: EditorProps) {
       )}
       {active && active.by === 'coe' && active.prev !== undefined && !confirm && (
         <div className="ed-note" role="status">
-          <UiIcon name="wand" size={15} /><span className="tx">Coe changed this.</span><span className="cx-grow" />
-          <button type="button" className="ed-tb lbl" onClick={() => undoCoe(active)}><UiIcon name="undo" size={14} />Undo Coe’s change</button>
+          <UiIcon name="wand" size={15} /><span className="tx">I changed this.</span><span className="cx-grow" />
+          <button type="button" className="ed-tb lbl" onClick={() => undoCoe(active)}><UiIcon name="undo" size={14} />Undo my change</button>
           <button type="button" className="ed-tb lbl" onClick={() => patch(active, { prev: undefined })}>Keep it</button>
         </div>
       )}

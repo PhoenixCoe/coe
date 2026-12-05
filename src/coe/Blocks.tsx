@@ -428,14 +428,14 @@ function DocCard({ out, ctx }: { out: Extract<ToolOut, { kind: 'doc' }>; ctx: Ri
     <div className="dk"><div className="dk-h"><span className="dk-ic"><UiIcon name={kind.icon} size={20} /></span><span className="dk-n"><b className="d">{name}</b><i className="tx">{kind.name}{d ? '' : ' (deleted)'}</i></span><span className="cx-grow" />
       {d && <button type="button" className="btn gold" onClick={() => ctx?.openDoc?.(out.id)}><UiIcon name="edit" size={16} />Open in editor</button>}</div></div>
   );
-  return <Choice id={`doc:${out.id}`} icon={kind.icon} title={`Open “${name}” in the editor?`} text={`Coe made a ${kind.name.toLowerCase()}. The editor opens on the right and the chat stays here.`} yes="Yes, open it" doneTitle={name}
+  return <Choice id={`doc:${out.id}`} icon={kind.icon} title={`Open “${name}” in the editor?`} text={`I made a ${kind.name.toLowerCase()}. The editor opens on the right and the chat stays here.`} yes="Yes, open it" doneTitle={name}
     done={d ? <div className="dk-acts"><button type="button" className="btn" onClick={() => ctx?.openDoc?.(out.id)}><UiIcon name="edit" size={16} />Open in editor</button></div> : undefined}
     onPick={(c) => ctx?.decide?.('editor', c, out.id)} />;
 }
 
 function PermitCard({ run, ctx }: { run: ToolRun; ctx: RichCtx | null }) {
   const o = run.out as Extract<ToolOut, { kind: 'permit' }>;
-  return <Choice id={`app:${run.id}`} icon="apps" title={`Open ${o.title}?`} text={`Coe wants to open ${o.title} here in the chat to do this. You can say no.`} yes="Yes, open it" onPick={(c) => ctx?.decide?.('app', c, o.slug, run.id)} />;
+  return <Choice id={`app:${run.id}`} icon="apps" title={`Open ${o.title}?`} text={`I want to open ${o.title} here in the chat to do this. You can say no.`} yes="Yes, open it" onPick={(c) => ctx?.decide?.('app', c, o.slug, run.id)} />;
 }
 
 function Files({ items }: { items: Extract<ToolOut, { kind: 'files' }>['items'] }) {
@@ -536,7 +536,7 @@ function AppResult({ run, title, slug, extra }: { run: ToolRun; title: string; s
   const pics = items.filter((f) => f.type.startsWith('image/')), others = items.filter((f) => !f.type.startsWith('image/'));
   // What the person reads is a plain sentence. What the app told Coe ("Shown by the app: [div] Loading...") is for Coe, not for the screen.
   const worked = !!(run.args.fill || (Array.isArray(run.args.click) && run.args.click.length) || run.args.call || run.args.state);
-  const said = run.status === 'error' ? String(run.shown ?? '').replace(/\s+/g, ' ').trim() || `Coe could not use ${title}.` : worked ? `Coe worked in ${title}. Press Open app to see it.` : `${title} is ready. Press Open app to use it.`;
+  const said = run.status === 'error' ? String(run.shown ?? '').replace(/\s+/g, ' ').trim() || `I could not use ${title}.` : worked ? `I worked in ${title}. Press Open app to see it.` : `${title} is ready. Press Open app to use it.`;
   const dl = (f: { name: string; type: string; data: string }) => { const bin = atob(f.data); const u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); downloadBlob(f.name, new Blob([u], { type: f.type })); };
   return (
     <div className="cx-res">
@@ -565,7 +565,7 @@ export function Dock({ messages, convId, live, from, to }: { messages: Msg[]; co
       <div className="cx-dock-bar"><b className="d">{meta!.title}</b><span className="cx-grow" />
         <button type="button" className="cx-act cx-open" onClick={() => setOpenApp(open ? null : run.id)} aria-expanded={open} title={open ? 'Close the app' : 'Open the app with these changes'}><UiIcon name={open ? 'close' : 'expand'} size={14} /><span>{open ? 'Close app' : 'Open app'}</span></button></div>
       {!open && <AppResult run={run} title={meta!.title} slug={slug} extra={filesIn} />}
-      {/* the app stays running out of sight, so Coe can keep using it and "Open app" shows it exactly as Coe left it */}
+      {/* the app stays running out of sight, so I can keep using it and "Open app" shows it exactly as Coe left it */}
       <div className={open ? 'cx-dock-body' : 'cx-app-hold'}>
         <AppFrame key={run.id} run={run} app={meta!.title} slug={slug} fullscreen={meta!.fullscreen} convId={convId} call={run.args as Call} />
       </div>

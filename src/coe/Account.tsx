@@ -40,7 +40,7 @@ export function AccountTab({ onChange, onSetup }: { onChange: (signedIn: boolean
   return (
     <div className="acc">
       <section className="acc-card"><h3 className="d">Setup</h3>
-        <p className="tx cx-small">The first-time questions, with Coe asking. Do them now if you skipped them, or go through them again to change your answers.</p>
+        <p className="tx cx-small">The first-time questions. Do them now if you skipped them, or go through them again to change your answers.</p>
         <div className="cx-actions"><button type="button" className="btn gold" onClick={onSetup}>Enter setup</button></div>
       </section>
       <section className="acc-card">
@@ -51,7 +51,7 @@ export function AccountTab({ onChange, onSetup }: { onChange: (signedIn: boolean
             {st.renews && st.plan === 'pro' && <p className="tx cx-small">Pro renews {new Date(st.renews).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.</p>}
             {err && <div className="cx-err" role="alert"><p>{err}</p></div>}
             <details className="acc-danger"><summary className="d">Delete my account</summary>
-              <p className="tx cx-small">Deletes your account, saved chats, notes and usage from Coe&apos;s server. It cannot be undone. If you pay for Pro, cancel it first on the Plans page.</p>
+              <p className="tx cx-small">Deletes your account, saved chats, notes and usage from my server. It cannot be undone. If you pay for Pro, cancel it first on the Plans page.</p>
               {!sure ? <div className="cx-actions"><button type="button" className="btn" onClick={() => setSure(true)}>Delete my account</button></div>
                 : <div className="cx-actions"><b className="d">Really delete it?</b>
                   <button type="button" className="btn danger" disabled={busy} onClick={() => go(async () => { await deleteAccount(loadSettings()); await signOut().catch(() => false); forgetStatus(); setSure(false); onChange(false); })}>Yes, delete</button>

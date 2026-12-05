@@ -17,7 +17,7 @@ export function AnswerInfo({ msg, onClose }: { msg: Msg; onClose: () => void }) 
     ['Made by', msg.model ? `${modelByKey(msg.model).name}${msg.work ? ' in Deep Work' : ''}` : 'Coe'],
     ['When', ago(msg.ts)],
     ['Tokens', msg.inTokens || msg.outTokens ? `${(msg.inTokens ?? 0).toLocaleString('en-GB')} read, ${(msg.outTokens ?? 0).toLocaleString('en-GB')} written` : 'Not counted'],
-    ['Double-check', msg.checked === 'fixed' ? `Coe found a mistake and fixed it${msg.fix ? `: ${msg.fix}` : ''}` : msg.checked === 'ok' ? 'Coe looked it over and found nothing wrong' : 'Not checked'],
+    ['Double-check', msg.checked === 'fixed' ? `I found a mistake and fixed it${msg.fix ? `: ${msg.fix}` : ''}` : msg.checked === 'ok' ? 'I looked it over and found nothing wrong' : 'Not checked'],
     ...(tools.length ? [['Tools used', tools.join(', ')] as [string, string]] : []),
   ];
   return (

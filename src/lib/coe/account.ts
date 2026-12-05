@@ -4,7 +4,7 @@ import { allowOwnKey, modeOf, type CoeSettings } from './settings';
 import { countMessage } from '@/coe/store';
 
 /** What the server last said about this person. Without an account it stays on Free. */
-export interface Status { owner?: boolean; billing: boolean; signedIn: boolean; canBuy: boolean; plan: PlanKey; given?: boolean; used: number; limit: number; email?: string; renews?: string; quotas?: Record<string, { used: number; limit: number }>; week?: { day: string; used: number }[]; refunds?: { day: string; used: number }[]; gift?: { unlimited: boolean; amount: number | null; until: string }; unlimited?: boolean; bonus?: number; fbBonus?: number; fbDone?: boolean; banned?: boolean }
+export interface Status { owner?: boolean; billing: boolean; signedIn: boolean; canBuy: boolean; plan: PlanKey; given?: boolean; used: number; limit: number; email?: string; renews?: string; quotas?: Record<string, { used: number; limit: number }>; week?: { day: string; used: number }[]; refunds?: { day: string; used: number }[]; gift?: { unlimited: boolean; amount: number | null; until: string }; topup?: { tokens: number; last: number; at: string | null }; grace?: number; unlimited?: boolean; bonus?: number; fbBonus?: number; fbDone?: boolean; banned?: boolean }
 const FREE: Status = { billing: false, signedIn: false, canBuy: false, plan: 'free', used: 0, limit: PLANS[0].perDay };
 let cur: Status = FREE;
 const tell = () => { allowOwnKey(cur.billing && cur.signedIn && cur.plan === 'pro'); try { window.dispatchEvent(new Event('pmc:coe-status')); } catch { /* no window */ } };
@@ -13,7 +13,7 @@ export const status = () => cur;
 /** Is this person allowed to use a key of their own? */
 export const canOwnKey = () => cur.billing && cur.signedIn && cur.plan === 'pro';
 /** Credits are counted by the server for signed-in people on a server with accounts. Everyone else is counted on this device. */
-export const counted = (s: CoeSettings) => modeOf(s) === 'server' && cur.billing && cur.signedIn;
+export const counted = (s: CoeSettings) => modeOf(s) === 'server' && cur.billing && (cur.signedIn || cur.limit > 0);   // signed in, or a visitor the server has counted (by network): the server's count is the one that decides, so the screen never disagrees with it
 /** The plan that applies right now. Your own key (Pro only) has no daily credits of its own. */
 export const planNow = (s: CoeSettings): PlanKey => (modeOf(s) === 'key' ? 'pro' : counted(s) ? cur.plan : 'free');
 export const planInfo = (s: CoeSettings): Plan => planByKey(planNow(s));
@@ -44,7 +44,7 @@ export function countOther(s: CoeSettings, tokens: number): void {
 
 export async function refreshStatus(s: CoeSettings): Promise<Status> {
   const me = await getMe(s);
-  cur = me ? { owner: !!me.owner, billing: me.billing, signedIn: me.signedIn, canBuy: !!me.canBuy, plan: me.plan, given: me.given, used: me.used, limit: me.limit, email: me.email, renews: me.renews, quotas: me.quotas, week: me.week, refunds: me.refunds, bonus: me.bonus, gift: me.gift, unlimited: !!me.unlimited, fbBonus: me.fbBonus, fbDone: me.fbDone, banned: me.banned } : FREE;
+  cur = me ? { owner: !!me.owner, billing: me.billing, signedIn: me.signedIn, canBuy: !!me.canBuy, plan: me.plan, given: me.given, used: me.used, limit: me.limit, email: me.email, renews: me.renews, quotas: me.quotas, week: me.week, refunds: me.refunds, bonus: me.bonus, gift: me.gift, topup: me.topup, grace: me.grace, unlimited: !!me.unlimited, fbBonus: me.fbBonus, fbDone: me.fbDone, banned: me.banned } : FREE;
   tell(); return cur;
 }
 export function applyCredits(c: { used: number; limit: number; plan: string }) { cur = { ...cur, used: c.used, limit: c.limit, plan: c.plan === 'pro' ? 'pro' : 'free' }; tell(); }
@@ -66,6 +66,7 @@ function local(): Local {
 export function quotaLeft(k: QuotaKey, s: CoeSettings): { used: number; limit: number; left: number } {
   const pn = planNow(s);
   const srv = cur.billing ? cur.quotas?.[k] : undefined;
+  if (cur.billing && cur.unlimited) return { used: srv ? srv.used : local()[k], limit: Infinity, left: Infinity };   // ∞ lifts every limit
   const used = srv ? srv.used : local()[k];
   const limit = srv ? srv.limit : QUOTAS[k][pn];
   return { used, limit, left: Math.max(0, limit - used) };

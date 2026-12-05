@@ -101,13 +101,13 @@ export function Check({ settings, onUsed, onSettings, onUpgrade, say }: { settin
     const pl = planInfo(settings);
     if (!canUse(planNow(settings), model)) { onUpgrade(`${modelByKey(model).name} needs the Pro plan.`); return; }
     if (modeOf(settings) !== 'key' && !counted(settings) && usage().today >= limitNow(settings)) { onUpgrade(`You have used all ${fmtTok(limitNow(settings))} tokens for today on ${pl.name}. They come back at midnight (UTC).`); return; }
-    if (lines.length > MAX_LINES) { setErr(`Coe can read ${MAX_LINES} lines at a time. Cut it down to the part that goes wrong.`); return; }
+    if (lines.length > MAX_LINES) { setErr(`I can read ${MAX_LINES} lines at a time. Cut it down to the part that goes wrong.`); return; }
     const ctl = new AbortController(); abort.current = ctl; setBusy(true); setErr('');
     const snapshot = code;
     try {
       const r = await askCoe(settings, { code: snapshot, lang: eff, notes, known: local, model, signal: ctl.signal });
       setCoe(r.findings); setCoeFor(snapshot); setSummary(r.summary); countReply(settings, r.credits, () => r.tokens ?? Math.ceil(snapshot.length / 4) + 600); onUsed();
-      if (!r.findings.length && !r.summary) setSummary('Coe found nothing to change.');
+      if (!r.findings.length && !r.summary) setSummary('I found nothing to change.');
     } catch (e) {
       if ((e as Error).name !== 'AbortError') { const k = (e as CoeError).kind; setErr({ kind: k, text: (e as CoeError).message || '' }); if (k === 'credits' || k === 'plan' || k === 'signin') void refreshStatus(settings); }
     } finally { abort.current = null; setBusy(false); }
@@ -169,10 +169,10 @@ export function Check({ settings, onUsed, onSettings, onUpgrade, say }: { settin
         </div>
         <input className="cx-in cd-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What goes wrong? (optional)" maxLength={600} aria-label="What goes wrong" onKeyDown={(e) => { if (e.key === 'Enter') void ask(); }} />
         <div className="cd-actions">
-          <button type="button" className={`btn gold${busy ? ' busy' : ''}`} onClick={ask}>{busy ? <><UiIcon name="stop" size={16} />Stop</> : <><UiIcon name="wand" size={18} />Ask Coe</>}</button>
+          <button type="button" className={`btn gold${busy ? ' busy' : ''}`} onClick={ask}>{busy ? <><UiIcon name="stop" size={16} />Stop</> : <><UiIcon name="wand" size={18} />Ask me</>}</button>
           <Select small block={false} label="Model" value={model} disabled={busy} onChange={(v) => setModel(v as ModelKey)} options={COE_MODELS.map((m) => ({ value: m.key, label: m.name.replace(/^Coe /, ''), hint: canUse(planNow(settings), m.key) ? undefined : 'Needs Pro' }))} />
           <span className="cx-grow" />
-          {!conn.ok && <span className="tx cd-fine">{modeOf(settings) === 'key' ? conn.why.replace(/ in Settings\.?$/, '.') : 'Coe is not switched on yet.'} {(isOwner() || modeOf(settings) === 'key') && <button type="button" className="cx-link" onClick={onSettings}>Open Settings</button>}</span>}
+          {!conn.ok && <span className="tx cd-fine">{modeOf(settings) === 'key' ? conn.why.replace(/ in Settings\.?$/, '.') : 'I am not switched on yet.'} {(isOwner() || modeOf(settings) === 'key') && <button type="button" className="cx-link" onClick={onSettings}>Open Settings</button>}</span>}
         </div>
       </section>
 
@@ -189,12 +189,12 @@ export function Check({ settings, onUsed, onSettings, onUpgrade, say }: { settin
         </div>
         <div className="cd-list cx-scroll">
           {err && (err.kind ? <ErrorBox own={modeOf(settings) === 'key'} kind={err.kind} text={err.text} canRetry={false} onAct={(a: ErrAct) => { if (a === 'settings') onSettings(); else if (a === 'plans') window.location.href = '/plans/'; else if (a === 'signin') onUpgrade('Sign in from the sidebar, then try again.'); }} /> : <div className="cd-note bad tx" role="alert"><UiIcon name="alert" size={18} /><span>{err.text}</span></div>)}
-          {stale && <div className="cd-note tx"><UiIcon name="info" size={18} /><span>You changed the code since Coe looked. Its notes may be out of date.</span><button type="button" className="btn small" onClick={ask}>Ask again</button></div>}
-          {summary && !err && <div className="cd-note coe tx"><span className="cd-src d">Coe</span><span>{summary}</span></div>}
-          {busy && <div className="cd-note tx"><span>Coe is reading your code…</span></div>}
+          {stale && <div className="cd-note tx"><UiIcon name="info" size={18} /><span>You changed the code since I looked. My notes may be out of date.</span><button type="button" className="btn small" onClick={ask}>Ask again</button></div>}
+          {summary && !err && <div className="cd-note coe tx"><span className="cd-src d">Me</span><span>{summary}</span></div>}
+          {busy && <div className="cd-note tx"><span>I am reading your code…</span></div>}
           {empty ? <p className="cd-empty tx">Results show here. Your code is checked as you type, on this device.</p>
             : pending && !all.length ? <p className="cd-empty tx">Checking…</p>
-            : !all.length && !busy ? <div className="cd-ok"><UiIcon name="check" size={26} /><b className="d">No problems found</b><span className="tx">Ask Coe for a deeper look.</span></div>
+            : !all.length && !busy ? <div className="cd-ok"><UiIcon name="check" size={26} /><b className="d">No problems found</b><span className="tx">Ask me for a deeper look.</span></div>
             : (
               <ol className="cd-items">
                 {shown.map((f) => (
@@ -202,7 +202,7 @@ export function Check({ settings, onUsed, onSettings, onUpgrade, say }: { settin
                     <div className="cd-f-head">
                       <span className="cd-sev d">{SEV[f.severity]}</span>
                       <button type="button" className="cd-line d" onClick={() => jump(f)} aria-label={`Go to ${topWord(f).toLowerCase()}`}>{topWord(f)}</button>
-                      {f.source === 'coe' && <span className="cd-src d">Coe</span>}
+                      {f.source === 'coe' && <span className="cd-src d">Me</span>}
                     </div>
                     <p className="cd-title tx">{f.title}</p>
                     {f.why && <p className="cd-why tx">{f.why}</p>}

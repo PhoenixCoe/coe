@@ -13,9 +13,9 @@ export function MeetCoe({ s, save, onClose }: { s: CoeSettings; save: (patch: Pa
   return (
     <Modal title="Meet Coe" onClose={() => done(false)}>
       <div className="meet">
-        <p className="lead tx">A few quick questions, so Coe talks to you the right way. Skip any you like. You can change them later in Settings.</p>
+        <p className="lead tx">A few quick questions, so I can talk to you the right way. Skip any you like. You can change them later in Settings.</p>
         <div className="meet-grid">
-          <div className="cx-fr"><label className="label" htmlFor="mt-name">What should Coe call you?</label>
+          <div className="cx-fr"><label className="label" htmlFor="mt-name">What should I call you?</label>
             <input id="mt-name" className="cx-in" type="text" maxLength={30} value={name} placeholder="Your first name" autoComplete="off" autoFocus onChange={(e) => setName(e.target.value)} /></div>
           <div className="cx-fr"><span className="label">Your age group</span><Select label="Your age group" value={ageBand} onChange={(v) => setAge(v)} options={AGE_OPTIONS} /></div>
           <div className="cx-fr"><span className="label">What best fits you?</span><Select label="What best fits you" value={role} onChange={(v) => setRole(v)} options={ROLE_OPTIONS} /></div>

@@ -54,8 +54,8 @@ export function AttPeek({ a, onClose }: { a: Attach; onClose: () => void }) {
           <div className="att-tbl"><table><tbody>{rows.map((r, i) => <tr key={i}>{r.slice(0, 12).map((c, k) => (i === 0 ? <th key={k}>{c}</th> : <td key={k}>{c}</td>))}</tr>)}</tbody></table></div>
         ) : a.text.trim() ? (
           <pre className="att-pre tx">{a.text.slice(0, SHOW)}</pre>
-        ) : <p className="tx">There are no words in this file that Coe could read.</p>}
-        {(more || a.cut || table) && <p className="att-note tx">{table ? 'The first rows are shown. Coe has the whole table.' : a.cut ? 'The file was long, so Coe read the first part.' : 'The first part is shown. Coe has all of it.'}</p>}
+        ) : <p className="tx">There are no words in this file that I could read.</p>}
+        {(more || a.cut || table) && <p className="att-note tx">{table ? 'The first rows are shown. I have the whole table.' : a.cut ? 'The file was long, so I read the first part.' : 'The first part is shown. I have all of it.'}</p>}
         {a.note && <p className="att-note tx">{a.note}</p>}
       </div>
     </Modal>

@@ -246,7 +246,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     const open = (e: Event) => { const d = (e as CustomEvent).detail; if (d === 'connections' || d === 'you') { setTab('you'); setPanel('settings'); } };
     window.addEventListener('pmc:coe-open', open); return () => window.removeEventListener('pmc:coe-open', open);
   }, []);
-  const openSetup = (why?: string) => { if (modeOf(loadSettings()) === 'key') { setTab('ai'); setPanel('settings'); if (why) say(why); } else if (owner) { setTab('connect'); setPanel('settings'); if (why) say(why); } else say('Coe is not switched on yet. Try again later.'); };
+  const openSetup = (why?: string) => { if (modeOf(loadSettings()) === 'key') { setTab('ai'); setPanel('settings'); if (why) say(why); } else if (owner) { setTab('connect'); setPanel('settings'); if (why) say(why); } else say('I am not switched on yet. Try again later.'); };
   const [upgrade, setUpgrade] = useState('');
   const [big, setBig] = useState<Img | null>(null);
   const [peek, setPeek] = useState<Attach | null>(null);
@@ -624,7 +624,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     }
     const model: ModelKey = opts.work ? 'deep' : base.model;
     if (!opts.work && !canUse(pn, base.model)) { setUpgrade(`${modelByKey(base.model).name} needs the Pro plan.`); return; }
-    if (opts.work && pn !== 'pro' && quotaLeft('work', s).left <= 0) { setUpgrade('Deep Work is part of Pro. Free includes one run a day, and today\'s is used.'); return; }
+    if (opts.work && pn !== 'pro' && quotaLeft('work', s).left <= 0) { setUpgrade(`Deep Work is part of Pro. Free includes ${QUOTAS.work.free} runs a day, and today’s are used.`); return; }
     if (!opts.free && modeOf(s) !== 'key' && !counted(s) && usage().today >= limitNow(s)) return;   // the one "out of tokens" line above the message box already says so
 
     const mine = base.id, active = () => convRef.current.id === mine;
@@ -710,7 +710,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
           if (lastFail) { const said = honest(text, lastFail.run, lastFail.why); if (said !== text) { text = said; patch({ text }); } }
           // Code that was cut off halfway, or a reply that never came, did not do its job: its tokens come back.
           if (r.cut && (text.match(/```/g) ?? []).length % 2 === 1) failWhy = 'The code was cut off before it finished';
-          else if (!text.trim() && !lastFail) { failWhy = 'Coe sent nothing back'; patch({ error: 'Coe did not write anything back. Try again.', errKind: 'server' }); }
+          else if (!text.trim() && !lastFail) { failWhy = 'I sent nothing back'; patch({ error: 'I did not write anything back. Try again.', errKind: 'server' }); }
           // A second look at its own answer BEFORE it is written: the draft was kept out of sight, and what is written is the final answer, once.
           if (checkFirst && !lastFail) {
             phaseA('check');
@@ -1179,7 +1179,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     if (c.go === 'code') { setText(''); setTool(true); return; }
     setText(c.text); requestAnimationFrame(() => { const el = box.current; el?.focus(); el?.setSelectionRange(c.text.length, c.text.length); });
   };
-  const pickPersona = (id: string) => { setPersona(id); savePersona(id); setPerPick(false); say(id === 'coe' ? 'Back to the usual Coe.' : `Coe is now working as: ${personaOf(id).name}.`); };
+  const pickPersona = (id: string) => { setPersona(id); savePersona(id); setPerPick(false); say(id === 'coe' ? 'Back to how I usually work.' : `I am now working as: ${personaOf(id).name}.`); };
   const chatName = (m: Msg) => (m.role === 'user' ? 'You' : 'Coe');
   const saveHtml = async () => { if (!conv.messages.length) { say('There is nothing to save yet.'); return; } downloadText(`${conv.title.replace(/[^\w -]+/g, '').trim().slice(0, 40) || 'conversation'}.html`, await chatPage(conv, chatName), 'text/html'); };
   const shareThis = () => { if (!conv.messages.length) { say('There is nothing to share yet.'); return; } if (!session()) { say('Sign in to share a chat as a link.'); setAcct(true); return; } setShareOpen(true); };
@@ -1198,7 +1198,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     { id: 'attach', group: 'Chat', title: 'Add a picture, sound, video or file', run: () => fileIn.current?.click() },
     { id: 'study', group: 'Study', title: 'Open Study', hint: due ? `${due} cards due` : 'decks and reviews', run: () => setStudyOpen(true) },
     { id: 'made', group: 'Chat', title: 'Made in this chat', hint: 'pages, pictures, quizzes', run: () => setGalOpen(true) },
-    { id: 'sketch', group: 'Tools', title: 'Sketch for Coe', hint: 'draw and send', run: () => setSketchOpen(true) },
+    { id: 'sketch', group: 'Tools', title: 'Sketch for me', hint: 'draw and send', run: () => setSketchOpen(true) },
     { id: 'lab', group: 'Tools', title: 'Sound lab', hint: 'tempo, key, instruments, noises', run: () => setLabOpen(true) },
     { id: 'camera', group: 'Tools', title: 'Take a picture', run: () => (canCamera() ? setCapture('camera') : cameraIn.current?.click()) },
     ...(canScreen() ? [{ id: 'screen', group: 'Tools', title: 'Capture your screen', run: () => setCapture('screen') } as Cmd] : []),
@@ -1208,7 +1208,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     { id: 'find', group: 'Chat', title: 'Find in this chat', hint: 'search the messages, or your bookmarks', run: () => setFind({ q: '', i: 0, marks: false }) },
     { id: 'compact', group: 'Chat', title: 'Summarise the older messages', hint: 'keeps a long chat quick', run: () => { void (async () => { const c2 = await compactConv(loadSettings(), convRef.current).catch(() => null); if (!c2) { say('There is not enough chat to summarise yet.'); return; } setConv(c2); await persist(c2); say('The older messages are now a short summary.'); })(); } },
     { id: 'files', group: 'Tools', title: 'Files', run: () => { setShelfTab(undefined); setShelf(true); } },
-    { id: 'report', group: 'This chat', title: 'Report chat', hint: 'tell the Coe team about a problem', run: () => { if (convRef.current.messages.length) setReportOpen(true); } },
+    { id: 'report', group: 'This chat', title: 'Report chat', hint: 'tell the team about a problem', run: () => { if (convRef.current.messages.length) setReportOpen(true); } },
     { id: 'prog', group: 'Chat', title: 'Show progress and outputs', hint: 'steps, documents, what was used', run: () => setProgOpen(true) },
     ...SLASH.filter((c) => !c.go).map((c): Cmd => ({ id: 'sl-' + c.cmd, group: 'Start with', title: c.title, hint: '/' + c.cmd, run: () => useSlash(c) })),
     { id: 'ex-chat-quiz', group: 'This chat', title: 'Quiz me on this chat', run: () => sendBody('Make me a quiz (a quiz block, 6 questions, with the reason for each answer) on what we have covered in this chat.') },
@@ -1218,11 +1218,11 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     { id: 'pdf', group: 'Save', title: 'Save this chat as PDF', hint: 'opens the print box', run: savePdf },
     ...(cloudOn ? [{ id: 'share', group: 'Save', title: 'Share this chat as a link', hint: 'read-only', run: shareThis } as Cmd] : []),
     { id: 'html', group: 'Save', title: 'Save this chat as a web page', run: () => void saveHtml() },
-    ...[...PERSONAS, ...mine].map((p): Cmd => ({ id: 'p-' + p.id, group: 'Coe works as', title: p.name, hint: p.blurb, on: persona === p.id, run: () => pickPersona(p.id) })),
-    { id: 'mystyles', group: 'Coe works as', title: 'Write or edit my styles', run: () => setStylesOpen(true) },
+    ...[...PERSONAS, ...mine].map((p): Cmd => ({ id: 'p-' + p.id, group: 'I work as', title: p.name, hint: p.blurb, on: persona === p.id, run: () => pickPersona(p.id) })),
+    { id: 'mystyles', group: 'I work as', title: 'Write or edit my styles', run: () => setStylesOpen(true) },
     ...LEADS.map((l): Cmd => ({ id: 'lead-' + l.id, group: 'Look', title: `${l.name} colour`, hint: l.blurb, on: lead === l.id, run: () => pickLead(l.id) })),
     { id: 'sfx', group: 'Look', title: soundOn ? 'Turn click sounds off' : 'Turn click sounds on', on: soundOn, run: toggleSound },
-    ...(isInstalled() ? [] : [{ id: 'install', group: 'Help', title: 'Install Coe as an app', hint: 'opens offline too', run: () => { void installCoe().then(say); } } as Cmd]),
+    ...(isInstalled() ? [] : [{ id: 'install', group: 'Help', title: 'Install me as an app', hint: 'opens offline too', run: () => { void installCoe().then(say); } } as Cmd]),
     { id: 'keys', group: 'Help', title: 'Keyboard shortcuts', hint: 'Ctrl+/', run: () => setKeysOpen(true) },
     { id: 'acct', group: 'Account', title: me ? 'Account' : 'Sign in', run: () => setAcct(true) },
     { id: 'plans', group: 'Account', title: 'Plans and tokens', run: () => { window.location.href = '/plans/'; } },
@@ -1282,12 +1282,13 @@ export function Chat({ initialList, initialConv }: ChatProps) {
   type IconName = Parameters<typeof UiIcon>[0]['name'];
   const plusItems: { id: string; icon: IconName; title: string; hint: string; run: () => void; hide?: boolean }[] = [
     { id: 'file', icon: 'attach', title: 'Add a file', hint: 'Pictures, PDF, Word, sound, video', run: () => fileIn.current?.click() },
+    { id: 'link', icon: 'link', title: 'Add a link', hint: 'A page for me to read', run: () => { const el = box.current; if (!el) return; if (!/^\s*$/.test(text)) { insertText('Read this link: '); return; } setText('Read this link: '); requestAnimationFrame(() => { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); }); } },
     { id: 'camera', icon: 'camera', title: 'Take a picture', hint: 'Use the camera', run: () => (canCamera() ? setCapture('camera') : cameraIn.current?.click()) },
-    { id: 'sketch', icon: 'sketch', title: 'Sketch', hint: 'Draw it for Coe', run: () => setSketchOpen(true) },
+    { id: 'sketch', icon: 'sketch', title: 'Sketch', hint: 'Draw it for me', run: () => setSketchOpen(true) },
     { id: 'lab', icon: 'wave', title: 'Sound lab', hint: 'Tempo, key, instruments, noises', run: () => setLabOpen(true) },
-    { id: 'screen', icon: 'screen', title: 'Capture your screen', hint: 'Show Coe a window', run: () => setCapture('screen'), hide: !canScreen() },
+    { id: 'screen', icon: 'screen', title: 'Capture your screen', hint: 'Show me a window', run: () => setCapture('screen'), hide: !canScreen() },
     { id: 'math', icon: 'sigma', title: 'Maths keyboard', hint: 'Equations and chemistry', run: () => setMathOpen(true) },
-    { id: 'folder', icon: 'folder', title: 'Files', hint: 'Sent to Coe and sent back', run: () => setShelf((v) => !v), hide: !(proNow || hasFiles(conv.files)) },
+    { id: 'folder', icon: 'folder', title: 'Files', hint: 'Sent to me and sent back', run: () => setShelf((v) => !v), hide: !(proNow || hasFiles(conv.files)) },
   ];
 
   const shownPhase: Phase = reading ? 'read' : phase;
@@ -1356,7 +1357,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
           <div className="cx-me-row">
             <button type="button" className="cx-me" title={me ? 'Your account' : 'Sign in'} aria-haspopup="dialog" onClick={(e) => { const b = e.currentTarget, key = e.detail === 0, old = () => { if (me) { setTab('account'); setPanel('settings'); } else setAcct(true); }; if (!cloudOn) { old(); return; } void loadPmc().then(() => window.PmcAccount?.toggle(b, accMenu, key)).catch(old); }}>
               <span className="cx-av d" aria-hidden>{avPic ? <img src={avPic} alt="" /> : me ? me.slice(0, 1).toUpperCase() : <UiIcon name="user" size={18} />}</span>
-              <span className="cx-me-t"><b className="d">{me ? (settings.name?.trim() || me.split('@')[0]) : 'Sign in'}</b><small className="tx">{keyOn ? 'No daily limit' : me && status().unlimited ? 'No limit today' : `${fmtTok(Math.max(0, perDay - usedNow))} left today`}</small></span>
+              <span className="cx-me-t"><b className="d">{me ? (settings.name?.trim() || me.split('@')[0]) : 'Sign in'}</b><small className="tx">{keyOn ? 'No daily limit' : me && status().unlimited ? '∞ left today' : me && usedNow >= perDay && (status().grace ?? 0) > 0 ? `Extra time: ${fmtTok(Math.max(0, perDay + (status().grace ?? 0) - usedNow))} left` : `${fmtTok(Math.max(0, perDay - usedNow))} left today`}</small></span>
             </button>
             <button type="button" className="cx-fb cx-by" ref={attachBy} aria-label="More by PMC" />
           </div>
@@ -1390,7 +1391,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
                   ['Report chat', 'alert', () => setReportOpen(true), empty],
                   ['Commands', 'command', () => setPalOpen(true), false],
                   ['Settings', 'gear', () => { setTab('look'); setPanel('settings'); }, false],
-                  ...(isInstalled() ? [] : [['Install Coe as an app', 'install', () => { void installCoe().then(say); }, false]]),
+                  ...(isInstalled() ? [] : [['Install me as an app', 'install', () => { void installCoe().then(say); }, false]]),
                 ] as [string, Parameters<typeof UiIcon>[0]['name'], () => void, boolean][]).map(([t, ic, run, off]) => (
                   <li key={t} role="none"><button type="button" role="menuitem" className="cx-opt hd-pop-i" disabled={off} onClick={() => { setHdMore(false); run(); }}><span className="d cx-opt-n"><UiIcon name={ic} size={17} />{t}</span></button></li>
                 ))}
@@ -1433,7 +1434,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
               {!conn.ok && owner && (
                 <div className="cx-connect">
                   <p className="tx"><b className="d">Not set up yet.</b> {conn.why}</p>
-                  <button type="button" className="btn gold" onClick={() => { setTab('connect'); setPanel('settings'); }}>Set up Coe</button>
+                  <button type="button" className="btn gold" onClick={() => { setTab('connect'); setPanel('settings'); }}>Set me up</button>
                 </div>
               )}
               <h3 className="hbs-h d">Start from a block</h3>
@@ -1506,7 +1507,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
                           </details>
                         )}
                         {m.role === 'user' && m.id === lastUser && !busy && <button type="button" className="cx-act" title="Edit" aria-label="Edit" onClick={() => edit(m.id)}><UiIcon name="edit" size={14} />Edit</button>}
-                        {m.role === 'assistant' && (agg.charged ?? agg.outTokens) ? <span className="cx-tok tx" title={agg.charged !== undefined ? 'What this answer took off today, with the chat it had to read again' : 'The words in this answer'}>{(agg.charged ?? agg.outTokens ?? 0).toLocaleString('en-GB')} tokens</span> : null}
+                        {m.role === 'assistant' && (agg.charged ?? agg.outTokens) ? <span className="cx-tok tx" title={agg.charged !== undefined ? 'What this answer took off today: what was new in your message, plus what I wrote' : 'The words in this answer'}>{(agg.charged ?? agg.outTokens ?? 0).toLocaleString('en-GB')} tokens</span> : null}
                         <time className="cx-when tx" dateTime={new Date(first.ts).toISOString()} title={new Date(first.ts).toLocaleString()}>{whenOf(first.ts)}</time>
                       </div>
                     )}
@@ -1529,15 +1530,15 @@ export function Chat({ initialList, initialConv }: ChatProps) {
         {incoming && !linking && <div className="cx-in-w"><Incoming text={incoming.text} chat={!!incoming.chat} onUse={() => { const { text: t, chat } = incoming; setIncoming(null); if (chat) void open(chat).then(() => { setText(t); }); else { fresh(); setText(t); } setPanel(null); window.setTimeout(() => box.current?.focus(), 60); }} onNo={() => setIncoming(null)} /></div>}
         {!linking && <footer className="cx-compose">
           {away && <button type="button" className="cx-jump btn small" onClick={() => { stick.current = true; toBottom(true); setAway(false); }}><UiIcon name="down" size={15} />Latest</button>}
-          {remoteLive && !busy && <p className="cx-flag tx" role="status">Coe is replying to this chat on another device. It shows here as it is written.</p>}
-          {conv.temp && <p className="cx-flag tx cx-temp" role="status"><UiIcon name="timer" size={14} />Private chat. Nothing is saved and Coe leaves your notes alone. It disappears when you leave.</p>}
+          {remoteLive && !busy && <p className="cx-flag tx" role="status">I am replying to this chat on another device. It shows here as it is written.</p>}
+          {conv.temp && <p className="cx-flag tx cx-temp" role="status"><UiIcon name="timer" size={14} />Private chat. Nothing is saved and I leave your notes alone. It disappears when you leave.</p>}
           {note && <p className="cx-flag tx">{note}</p>}
           {banned
             ? <ErrorBox small own={keyOn} kind="banned" text="" canRetry={false} onAct={errAct} />
             : outBox
             ? <ErrorBox small own={keyOn} kind="credits" text={lastErr?.errKind === 'credits' ? lastErr.error ?? '' : ''} canRetry={false} onAct={errAct} />
             : lastErr ? <ErrorBox small own={keyOn} kind={lastErr.errKind} text={lastErr.error ?? ''} canRetry onAct={errAct} /> : null}
-          {mic && <Notice small title={mic === 'none' ? 'No microphone found' : 'Microphone is blocked'} text={mic === 'none' ? 'Plug in or turn on a microphone, then press Try again.' : 'Coe can’t hear you. Allow the microphone with the icon in the address bar (on a phone, in your browser’s site settings), then press Try again.'} act="Try again" onAct={() => void toggleDict()} />}
+          {mic && <Notice small title={mic === 'none' ? 'No microphone found' : 'Microphone is blocked'} text={mic === 'none' ? 'Plug in or turn on a microphone, then press Try again.' : 'I can’t hear you. Allow the microphone with the icon in the address bar (on a phone, in your browser’s site settings), then press Try again.'} act="Try again" onAct={() => void toggleDict()} />}
           {fb && !busy && !empty && !banned && <Feedback onRate={(r) => void sendFeedback(loadSettings(), r)} onMessage={async (r, t) => (await sendFeedback(loadSettings(), undefined, `[${r}] ${t}`, 'problem')).emailed} onLater={() => { feedbackLater(); setFb(false); }} onDone={() => setFb(false)} />}
           {queue.length > 0 && (
             <ul className="cx-queue" aria-label="Messages waiting to be sent">
@@ -1565,7 +1566,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
               </div>
             )}
             {(atts.length > 0 || pics.length > 0) && !busy && !reading && (
-              <div className="cx-quick" role="group" aria-label="What should Coe do with this?">
+              <div className="cx-quick" role="group" aria-label="What should I do with this?">
                 {([['Find the questions', 'List every question in what I attached, in order and numbered, with the marks if they are shown. Do not answer them yet.'], ['Explain this', 'Explain what I attached simply, step by step, so I understand it.'], ['Give me a hint', 'Give me a hint for the question in what I attached. Do not give the answer.'], ['Check my answer', 'Check my answer. Say what is right and what to fix, without just giving me the full solution.'], ['Summarise', 'Summarise what I attached in 5 short bullet points.']] as const).map(([a, b]) => <button key={a} type="button" className="cx-act" onClick={() => quickSend(b)}>{a}</button>)}
               </div>
             )}
@@ -1575,7 +1576,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
               </ul>
             )}
             {mathOpen && <MathPad onInsert={(t) => { insertText(t); setMathOpen(false); }} onClose={() => { setMathOpen(false); box.current?.focus(); }} />}
-            <textarea ref={box} className="cx-ta tx" rows={1} value={text} placeholder={banned ? 'This account cannot send messages' : work ? 'Describe the big job. Coe will plan it and work through it' : empty ? 'Ask Coe anything, or add a picture or a file' : 'Write a reply'} aria-label="Message" onChange={(e) => setText(e.target.value)} onKeyDown={onKey} onPaste={onPaste} />
+            <textarea ref={box} className="cx-ta tx" rows={1} value={text} placeholder={banned ? 'This account cannot send messages' : work ? 'Describe the big job. I will plan it and work through it' : empty ? 'Ask me anything, or add a picture or a file' : 'Write a reply'} aria-label="Message" onChange={(e) => setText(e.target.value)} onKeyDown={onKey} onPaste={onPaste} />
             <div className="cx-bar">
               <div className="cx-plus">
                 <button type="button" className={`tb tb-plus${plusOpen ? ' on' : ''}`} aria-label="Add or open" aria-haspopup="menu" aria-expanded={plusOpen} title="Add a file, switch on Deep Work or web search, pick a style" onClick={() => setPlusOpen((o) => !o)}><UiIcon name="plus" size={20} /></button>
@@ -1585,16 +1586,16 @@ export function Chat({ initialList, initialConv }: ChatProps) {
                     {plusItems.filter((i) => !i.hide).map((i) => (
                       <li key={i.id} role="none"><button type="button" role="menuitem" className="cx-opt" onClick={() => { setPlusOpen(false); i.run(); }}><span className="d cx-opt-n"><UiIcon name={i.icon} size={18} />{i.title}</span><span className="tx cx-small">{i.hint}</span></button></li>
                     ))}
-                    <li role="presentation" className="cx-pop-h d">How Coe works</li>
+                    <li role="presentation" className="cx-pop-h d">How I work</li>
                     <li role="none"><button type="button" role="menuitem" className={`cx-opt cx-tgl${persona !== 'coe' ? ' on' : ''}`} onClick={() => { setPlusOpen(false); setPerPick(true); }}><span className="d cx-opt-n"><UiIcon name="graduate" size={18} />Style<em className="cx-tg">{persona === 'coe' ? 'Coe' : personaOf(persona).name}</em></span><span className="tx cx-small">Tutor, maths mentor, examiner and more</span></button></li>
                   </ul>
                 )}
               </div>
               <div className="cx-persona">
                 {perPick && (
-                  <ul className="cx-pop cx-pers" role="listbox" aria-label="How Coe works">
+                  <ul className="cx-pop cx-pers" role="listbox" aria-label="How I work">
                     {[PERSONAS[0], ...mine, ...PERSONAS.slice(1)].map((p) => <li key={p.id} role="option" aria-selected={p.id === persona}><button type="button" className={`cx-opt${p.id === persona ? ' on' : ''}`} onClick={() => pickPersona(p.id)}><span className="d cx-opt-n">{p.name}{p.mine && <b>Mine</b>}</span><span className="tx cx-small">{p.blurb}</span></button></li>)}
-                    <li role="presentation"><button type="button" className="cx-opt cx-opt-new" onClick={() => { setPerPick(false); setStylesOpen(true); }}><span className="d cx-opt-n"><UiIcon name="plus" size={15} />{mine.length ? 'My styles' : 'Write your own style'}</span><span className="tx cx-small">Tell Coe exactly how you want it to work.</span></button></li>
+                    <li role="presentation"><button type="button" className="cx-opt cx-opt-new" onClick={() => { setPerPick(false); setStylesOpen(true); }}><span className="d cx-opt-n"><UiIcon name="plus" size={15} />{mine.length ? 'My styles' : 'Write your own style'}</span><span className="tx cx-small">Tell me exactly how you want me to work.</span></button></li>
                   </ul>
                 )}
               </div>
@@ -1612,7 +1613,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
 
               <button type="button" className={`tb${dict === 'rec' ? ' rec' : ''}`} aria-label={dict === 'rec' ? 'Stop dictating' : 'Dictate with your voice'} aria-pressed={dict === 'rec'} title={dict === 'rec' ? 'Stop' : dict === 'work' ? 'Reading…' : 'Dictate: speak and it types'} disabled={dict === 'work'} onClick={() => void toggleDict()}><UiIcon name={dict === 'rec' ? 'stop' : 'mic'} size={20} /></button>
               {busy && <button type="button" className="cx-send stop" aria-label="Stop" title="Stop (Esc)" onClick={stop}><UiIcon name="stop" size={20} /></button>}
-              {(!busy || hasInput) && <button type="button" className={`cx-send${busy ? ' later' : ''}`} aria-label={busy ? (settings.whileBusy === 'interrupt' ? 'Send now' : 'Send next') : 'Send'} title={busy ? (settings.whileBusy === 'interrupt' ? 'Send now: Coe stops this reply, keeps it, and answers both' : 'Send next: it goes after this reply') : 'Send'} disabled={!canSend} onClick={send}><UiIcon name="send" size={20} /></button>}
+              {(!busy || hasInput) && <button type="button" className={`cx-send${busy ? ' later' : ''}`} aria-label={busy ? (settings.whileBusy === 'interrupt' ? 'Send now' : 'Send next') : 'Send'} title={busy ? (settings.whileBusy === 'interrupt' ? 'Send now: I stop this reply, keep it, and answer both' : 'Send next: it goes after this reply') : 'Send'} disabled={!canSend} onClick={send}><UiIcon name="send" size={20} /></button>}
             </div>
           </div>
           <p className="cx-fine tx">{assistant} can be wrong. Check anything important. <span className="cx-by"><a href="/privacy/">Privacy</a> · <a href="/about/">About</a></span></p>
@@ -1630,7 +1631,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
         {keysOpen && (
           <Modal title="Keyboard shortcuts" onClose={() => setKeysOpen(false)}>
             <dl className="keys">
-              {[['Ctrl+K', 'Commands: find anything Coe can do'], ['Ctrl+Shift+O', 'New chat'], ['Ctrl+/', 'This list'], ['Enter', settings.enter === 'send' ? 'Send' : 'New line'], ['Shift+Enter', settings.enter === 'send' ? 'New line' : 'Send with Ctrl'], ['Esc', 'Stop a reply, or close a window'], ['/', 'At the start of a message: commands like /quiz and /flashcards'], ['Space', 'In Study: show the answer'], ['1 2 3 4', 'In Study: Again, Hard, Good, Easy']].map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd className="tx">{v}</dd></div>)}
+              {[['Ctrl+K', 'Commands: find anything I can do'], ['Ctrl+Shift+O', 'New chat'], ['Ctrl+/', 'This list'], ['Enter', settings.enter === 'send' ? 'Send' : 'New line'], ['Shift+Enter', settings.enter === 'send' ? 'New line' : 'Send with Ctrl'], ['Esc', 'Stop a reply, or close a window'], ['/', 'At the start of a message: commands like /quiz and /flashcards'], ['Space', 'In Study: show the answer'], ['1 2 3 4', 'In Study: Again, Hard, Good, Easy']].map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd className="tx">{v}</dd></div>)}
             </dl>
           </Modal>
         )}
@@ -1645,7 +1646,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
               <span className="cx-grow" />
               <button type="button" className="btn small cd-x" aria-label="Close Code check" onClick={() => setTool(false)}><UiIcon name="close" size={18} />Close</button>
             </header>
-            <p className="cd-explain tx">Paste some code and Coe finds the mistakes and shows how to fix them. Nothing is sent until you ask. Press <b>Back to chat</b> (or Esc) when you are done. Your code is kept.</p>
+            <p className="cd-explain tx">Paste some code and I find the mistakes and shows how to fix them. Nothing is sent until you ask. Press <b>Back to chat</b> (or Esc) when you are done. Your code is kept.</p>
             <Suspense fallback={<p className="tx" role="status">Opening Code check…</p>}><Check key={checkKey} settings={settings} onUsed={() => setUse(usage())} onSettings={() => { setTool(false); openSetup(); }} onUpgrade={setUpgrade} say={say} /></Suspense>
             <div className="cd-foot"><button type="button" className="btn gold" onClick={() => setTool(false)}><UiIcon name="left" size={18} />Back to chat</button></div>
           </div>

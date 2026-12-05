@@ -34,8 +34,8 @@ export function SoundLab({ settings, onClose, onAttach }: { settings: CoeSetting
   };
   const listen = async () => {
     if (!file) return; setErr(''); setWork('Cutting out the part to listen to…');
-    try { const { wav } = await sliceForHearing(file, from); setWork('Coe is listening…'); setHeard(await hearSound(settings, wav)); }
-    catch (e) { setErr((e as Error).message || 'Coe could not listen to that.'); }
+    try { const { wav } = await sliceForHearing(file, from); setWork('I am listening…'); setHeard(await hearSound(settings, wav)); }
+    catch (e) { setErr((e as Error).message || 'I could not listen to that.'); }
     setWork('');
   };
   const split = async () => {
@@ -55,7 +55,7 @@ export function SoundLab({ settings, onClose, onAttach }: { settings: CoeSetting
   return (
     <Modal title="Sound lab" onClose={onClose} wide>
       <div className="snd">
-        <p className="tx">Drop in a recording or a song. Coe measures it on your device and can listen to 30 seconds to name what it hears.</p>
+        <p className="tx">Drop in a recording or a song. I measure it on your device and can listen to 30 seconds to name what I hear.</p>
         <input ref={pick} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.webm" hidden onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ''; }} />
         <div className="snd-drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void open(e.dataTransfer.files?.[0]); }}>
           <UiIcon name="wave" size={26} />
@@ -83,8 +83,8 @@ export function SoundLab({ settings, onClose, onAttach }: { settings: CoeSetting
             <div className="snd-act">
               <b className="d"><UiIcon name="headphones" size={17} />What is in it?</b>
               {rep.seconds > 31 && <Slider label="Listen from" value={from} min={0} max={Math.max(1, Math.floor(rep.seconds - 30))} step={1} onChange={setFrom} format={(n) => `${clock(n)} to ${clock(Math.min(rep.seconds, n + 30))}`} />}
-              <button type="button" className="btn small gold" disabled={!!work || !ears} onClick={() => void listen()}><UiIcon name="headset" size={15} />Ask Coe to listen</button>
-              <p className="tx cx-small">{ears ? 'Uses one of your daily sound listens (3 on Free, 60 on Pro). Only the 30 seconds are sent. What it names is a guess, so treat it as a hint.' : 'This needs Coe\'s server. Open Settings to set it up.'}</p>
+              <button type="button" className="btn small gold" disabled={!!work || !ears} onClick={() => void listen()}><UiIcon name="headset" size={15} />Ask me to listen</button>
+              <p className="tx cx-small">{ears ? 'Uses one of your daily sound listens (3 on Free, 60 on Pro). Only the 30 seconds are sent. What it names is a guess, so treat it as a hint.' : 'This needs my server. Open Settings to set it up.'}</p>
               {heard && (
                 <div className="snd-heard">
                   {heard.summary && <p className="tx"><b>{heard.summary}</b></p>}
@@ -103,7 +103,7 @@ export function SoundLab({ settings, onClose, onAttach }: { settings: CoeSetting
               {!parts.length ? <button type="button" className="btn small" disabled={!!work} onClick={() => void split()}><UiIcon name="wand" size={15} />Split it</button>
                 : <ul className="snd-parts">{parts.map((p) => <li key={p.name}><PmcPlayer src={p.url} title={p.label} peaks={p.peaks} seconds={rep.seconds} save={`${file?.name.replace(/\.[^.]+$/, '') ?? 'sound'}-${p.name}.wav`} /></li>)}</ul>}
             </div>
-            <div className="cx-actions"><button type="button" className="btn gold" onClick={attach}><UiIcon name="chat" size={16} />Talk about it with Coe</button></div>
+            <div className="cx-actions"><button type="button" className="btn gold" onClick={attach}><UiIcon name="chat" size={16} />Talk about it with me</button></div>
           </>
         )}
       </div>

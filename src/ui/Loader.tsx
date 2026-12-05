@@ -42,8 +42,8 @@ export function CoeLoader({ title, steps, index, error, onRetry }: { title: stri
   useEffect(() => {
     if (!(wait > 0 || error) || !bar()) return;
     (window as unknown as { __coeStuck: (t: string, x: string, y: string) => void }).__coeStuck(
-      error ? 'Coe could not open' : wait === 1 ? 'Coe is taking a while' : 'Coe is still not open',
-      error ? 'Part of Coe didn’t load, probably because the connection dropped. Press Reload. Still stuck? Press Fix and reload.' : wait === 1 ? 'Slower than usual. Your connection may be weak. Coe is still trying. You can wait, or press Reload.' : 'Something is holding it up. Press Fix and reload to clear the old saved files and start fresh.',
+      error ? 'Sorry, I couldn’t open' : wait === 1 ? 'I’m taking a little while' : 'I’m still getting ready',
+      error ? 'Part of me didn’t load, probably because the connection dropped. Press Reload. Still stuck? Press Fix and reload.' : wait === 1 ? 'Slower than usual. Your connection may be weak. I am still trying. You can wait, or press Reload.' : 'Something is holding it up. Press Fix and reload to clear the old saved files and start fresh.',
       error || '');
   }, [wait, error]);
   const fix = () => {
@@ -60,7 +60,7 @@ export function CoeLoader({ title, steps, index, error, onRetry }: { title: stri
       <div className="ld-by"><PmcMark height={26} /></div>
       {(wait > 0 || error) && !bar() && (
         <div className="ld-help">
-          <p className="ld-sorry tx">{error ? 'Coe could not finish opening.' : wait === 1 ? 'Coe is taking a while.' : 'Coe is still not open.'}</p>
+          <p className="ld-sorry tx">{error ? 'Sorry, I couldn’t finish opening.' : wait === 1 ? 'I’m taking a little while.' : 'I’m still getting ready.'}</p>
           <div className="ld-btns"><button type="button" className="btn small gold" onClick={onRetry ?? (() => window.location.reload())}>Reload</button><button type="button" className="btn small" onClick={fix}>Fix and reload</button></div>
         </div>
       )}

@@ -67,11 +67,11 @@ export function StudyHub({ onClose, onAsk, say }: { onClose: () => void; onAsk: 
         <div className="sh-row">
           <h2 className="d sh-h">Your decks</h2>
           <button type="button" className="btn small" onClick={() => setAdding('new')}><UiIcon name="plus" size={15} />New deck</button>
-          <button type="button" className="btn small" onClick={() => { onAsk('Make flash cards (a flashcards block, about 12 cards) on: '); onClose(); }}><UiIcon name="sparkle" size={15} />Ask Coe for cards</button>
+          <button type="button" className="btn small" onClick={() => { onAsk('Make flash cards (a flashcards block, about 12 cards) on: '); onClose(); }}><UiIcon name="sparkle" size={15} />Ask me for cards</button>
         </div>
 
         {!s.decks.length && !adding && (
-          <div className="sh-empty"><b className="d">No decks yet</b><p className="tx">Ask Coe for flash cards or a quiz, then press <b>Save to Study</b> under it. Cards you miss come back soon. Cards you know come back later and later.</p>
+          <div className="sh-empty"><b className="d">No decks yet</b><p className="tx">Ask me for flash cards or a quiz, then press <b>Save to Study</b> under it. Cards you miss come back soon. Cards you know come back later and later.</p>
             <button type="button" className="btn gold" onClick={() => { onAsk('Make flash cards (a flashcards block, about 12 cards) on: '); onClose(); }}>Make my first deck</button></div>
         )}
 

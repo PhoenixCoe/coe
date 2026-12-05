@@ -12,16 +12,17 @@
 //      STRIPE_SECRET_KEY                 (secret)
 //      STRIPE_WEBHOOK_SECRET             (secret)
 //      STRIPE_PRICE_PRO_MONTH, STRIPE_PRICE_PRO_YEAR  (text)  price ids from Stripe
-//      FREE_DAILY_TOKENS (1000000), PRO_DAILY_TOKENS (4000000), ANON_DAILY_TOKENS (500000)  (text, optional)  tokens a day
+//      FREE_DAILY_TOKENS (2000000), PRO_DAILY_TOKENS (15000000), ANON_DAILY_TOKENS (500000)  (text, optional)  tokens a day
+//      GRACE_PERCENT (10)                (text, optional)  extra time after the daily limit, as a share of it (never under 20,000 tokens). 0 turns it off.
 //      MODEL_SEARCH, MODEL_IMAGE  (text, optional)  the model used for web search and for pictures
-//      APPS_FREE (5)  PMC App runs a day on Free. Pro is unlimited.
+//      APPS_FREE (10)  PMC App runs a day on Free. Pro is unlimited.
 //      PRO_EMAILS                        (text, optional)  emails that get Pro without paying, comma separated. For you, for testing.
 //      REQUIRE_SIGNIN                    (text, optional)  set to 1 so only signed-in people can chat
 //      RESEND_API_KEY (secret), MAIL_FROM  (optional)  emails feedback and reports to contact@pmcstudios.uk, laid out in the Coe style. MAIL_FROM must be on a domain you verified in Resend.
 //      MAIL_URGENT  (text, optional)  reports and "something is wrong" are marked urgent. Set to all to mark every email, or off to mark none.
 // 3. Deploy, then paste the Worker's address into Coe > Settings.
 
-const FLOOR = { anon: 500000, free: 1000000, pro: 4000000 };   // tokens a day: not signed in, Free, Pro. The least a limit can be.
+const FLOOR = { anon: 500000, free: 2000000, pro: 15000000 };   // tokens a day: not signed in, Free, Pro. The least a limit can be.
 const MOST = 16000;              // the longest reply it will ever ask for
 const EXTRA = 1500;              // room for the model's own thinking, which counts against the limit
 const EXTRA_WORK = 12000;        // Deep Work thinks for longer
@@ -33,14 +34,49 @@ const WEIGHT = { swift: 1, core: 1, deep: 2 };        // the biggest model count
 const COST_SEARCH = 18000, COST_IMAGE = 30000;        // a web search and a picture, in tokens
 const REPLY = { free: 2048, pro: 16000, work: 24000 };   // longest reply by plan
 // Things a day that need Pro, with a small taste on Free. Counted separately from tokens.
-const QUOTA = { work: { free: 1, pro: 200 }, search: { free: 12, pro: 400 }, image: { free: 8, pro: 120 }, app: { free: 5, pro: 100000 }, voice: { free: 24, pro: 3000 }, places: { free: 12, pro: 400 }, hear: { free: 3, pro: 60 } };
-const REDO = { free: 15, pro: 60 };                     // free "wrong? redo" a day (REDO_FREE / REDO_PRO change it). After that a redo counts like any message.
+const QUOTA = { work: { free: 2, pro: 400 }, search: { free: 25, pro: 1500 }, image: { free: 16, pro: 450 }, app: { free: 10, pro: 100000 }, voice: { free: 50, pro: 10000 }, places: { free: 25, pro: 1500 }, hear: { free: 6, pro: 200 } };
+const REDO = { free: 30, pro: 200 };                     // free "wrong? redo" a day (REDO_FREE / REDO_PRO change it). After that a redo counts like any message.
 const FEEDBACK_BONUS = 50000;                           // extra tokens for the day, once a day, for answering "How am I doing?" or sending a message (FEEDBACK_BONUS changes it, never above 100000). It is shown in Settings > Usage.
-const CHECK = { free: 10, pro: 60 };                   // free "double-check my answer" passes a day (CHECK_FREE / CHECK_PRO change it)
+const GRACE = { percent: 10, least: 20000 };           // extra time once the day's limit is reached, so a job can finish and the person can make last changes: this share of the limit, never fewer than this many tokens (GRACE_PERCENT changes it, 0 turns it off). It does not carry into tomorrow.
+const CHECK = { free: 20, pro: 200 };                   // free "double-check my answer" passes a day (CHECK_FREE / CHECK_PRO change it)
 
 const num2 = (n) => Number(n).toLocaleString("en-GB");
 const json = (status, data, extra = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", ...extra } });
 const num = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
+
+// ---- What a message costs. Only new words are counted: what the person sent since my last reply (their message, a page, a file, a tool's answer) and what I wrote back.
+// My standing instructions and the chat so far are sent again with every message, but they were paid for when they were new, so a plain "hi" costs a few tokens, not thousands.
+// A very long chat also pays a small share of what has to be read again (past LONG.free tokens), so one huge file cannot be asked about for free again and again.
+const IMAGE_IN = 1000;                                  // a picture sent in, in tokens
+const LONG = { free: 50000, share: 0.05 };
+/** About how many tokens a piece of text is: roughly four letters to a token, and about one token for each character that is not a plain Latin letter (Chinese, Arabic, emoji). */
+function est(t) {
+  t = String(t || ""); let wide = 0;
+  for (let i = 0; i < t.length; i++) if (t.charCodeAt(i) > 0x24f) wide++;
+  return Math.ceil((t.length - wide) / 4 + wide);
+}
+/** Splits what was sent into the standing instructions (sys), the chat so far (hist, up to my last reply) and what is new (fresh). */
+function sizeUp(messages) {
+  let last = -1;
+  for (let i = messages.length - 2; i >= 0; i--) if (messages[i] && messages[i].role === "assistant") { last = i; break; }   // a reply at the very end is new too
+  const z = { sys: 0, hist: 0, fresh: 0 };
+  messages.forEach((m, i) => {
+    const k = !m || m.role === "system" ? "sys" : i <= last ? "hist" : "fresh", c = m && m.content;
+    if (typeof c === "string") z[k] += est(c);
+    else if (Array.isArray(c)) for (const p of c) {
+      if (p && typeof p.text === "string") z[k] += est(p.text);
+      else if (p && (p.type === "image_url" || p.type === "image")) z[k] += IMAGE_IN;
+    }
+    z[k] += 4;
+  });
+  return z;
+}
+/** The price of one answer. `seen` is what the model itself says it read (when it says), used only to correct the estimate of the new part. */
+function priceOf(z, seen, wrote) {
+  const all = z.sys + z.hist + z.fresh, k = seen > 0 && all > 0 ? Math.min(2, Math.max(0.5, seen / all)) : 1;
+  const fresh = Math.round(z.fresh * k), again = Math.round(Math.max(0, z.hist * k - LONG.free) * LONG.share);
+  return { fresh, again, wrote: Math.max(0, Math.round(wrote)), total: Math.max(1, fresh + again + Math.max(0, Math.round(wrote))) };
+}
 
 async function sha(text) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -131,7 +167,7 @@ export default {
     const fail = (status, message, code) => reply(status, { error: { message, ...(code ? { code } : {}) } });
     // What went wrong for the owner goes to the Cloudflare log. People using Coe only ever see a plain sentence.
     const note = (why) => { try { console.error("[coe owner] " + why); } catch { /* none */ } };
-    const keyMsg = () => { note("The AI key was refused. Check the API_KEY variable in Cloudflare."); return "Coe is not available right now. Try again later."; };
+    const keyMsg = () => { note("The AI key was refused. Check the API_KEY variable in Cloudflare."); return "Sorry, I’m not available right now. Please try again later."; };
 
     // ---- the database (Supabase), reached with the service key, only from here
     const sbUrl = (env.SUPABASE_URL || "").replace(/\/+$/, "");
@@ -139,13 +175,15 @@ export default {
     // Old-style keys (long, with dots) go in both headers. New "sb_secret_" keys are not tokens, so they go in apikey only.
     const sbKey = (env.SUPABASE_SERVICE_KEY || "").trim();
     const sb = (p, init = {}) => fetch(sbUrl + p, { ...init, headers: { apikey: sbKey, ...(sbKey.startsWith("sb_") ? {} : { authorization: "Bearer " + sbKey }), "content-type": "application/json", ...(init.headers || {}) } });
-    // Tokens a day. Not signed in: 500,000. Free: 1,000,000. Pro: 4,000,000. Every message also re-reads Coe's standing instructions and the chat so far, so a chat answer costs a few thousand.
+    // Tokens a day. Not signed in: 500,000. Free: 2,000,000. Pro: 15,000,000. A message costs what is new in it plus what I write back (see priceOf), so "hi" costs a few tokens.
     // An old, smaller value left in the Variables (from before the limits went up) can never undercut these: the variables can only raise a limit.
     const limits = { free: Math.max(num(env.FREE_DAILY_TOKENS, 0), FLOOR.free), pro: Math.max(num(env.PRO_DAILY_TOKENS, 0), FLOOR.pro), anon: Math.max(num(env.ANON_DAILY_TOKENS, 0), FLOOR.anon) };
+    const gracePct = String(env.GRACE_PERCENT ?? "").trim() === "" ? GRACE.percent : Math.max(0, Math.min(50, Number(env.GRACE_PERCENT) || 0));
+    const graceOf = (limit) => (gracePct && limit < 1e9 ? Math.max(GRACE.least, Math.round((limit * gracePct) / 100)) : 0);   // the extra time that comes after a day's limit
     const receiptSecret = sbKey + "|" + String(env.API_KEY || "");
     const callKey = async (sub, id) => (await hmac(receiptSecret, "call|" + sub + "|" + id)).slice(0, 20);
     const callId = /^[a-z0-9]{8,32}$/.test(request.headers.get("x-coe-call") || "") ? request.headers.get("x-coe-call") : "";
-    const quotas = { ...QUOTA, app: { free: num(env.APPS_FREE, QUOTA.app.free), pro: QUOTA.app.pro } };
+    const quotas = { ...QUOTA, app: { free: Math.max(num(env.APPS_FREE, 0), QUOTA.app.free), pro: QUOTA.app.pro } };
     const stripeBase = env.STRIPE_URL || "https://api.stripe.com";
     const stripe = (p, form, method = "POST") => fetch(stripeBase + p, {
       method,
@@ -216,12 +254,12 @@ export default {
       const z = Number(m[1]), tx = Number(m[2]), ty = Number(m[3]);
       if (z > 19 || tx >= 2 ** z || ty >= 2 ** z) return fail(400, "That is not a map tile.");
       const ref = String(request.headers.get("referer") || ""), fromCoe = /^(chrome-extension|moz-extension|safari-web-extension):\/\//.test(ref) || allowed.some((o) => o && ref.startsWith(o)) || ref.startsWith("https://coe.pmcstudios.uk/");
-      if (!fromCoe) return fail(403, "Map tiles are for Coe only.");
+      if (!fromCoe) return fail(403, "Map tiles are only for me and my sidebar.");
       let r; try { r = await fetch("https://tile.openstreetmap.org/" + z + "/" + tx + "/" + ty + ".png", { headers: { "User-Agent": COE_UA, Referer: "https://coe.pmcstudios.uk/", Accept: "image/png" }, cf: { cacheTtl: 604800, cacheEverything: true } }); } catch { return fail(502, "The map could not be fetched."); }
       if (!r.ok) return fail(502, "The map could not be fetched.");
       return new Response(r.body, { status: 200, headers: { "content-type": "image/png", "cache-control": "public, max-age=604800", ...cors, "Cross-Origin-Resource-Policy": "cross-origin" } });
     }
-    if (!okOrigin) { note("A request came from a site that is not in ALLOWED_ORIGINS: " + (request.headers.get("origin") || "no origin")); return fail(403, "Coe is not available from here."); }
+    if (!okOrigin) { note("A request came from a site that is not in ALLOWED_ORIGINS: " + (request.headers.get("origin") || "no origin")); return fail(403, "Sorry, I’m not available from this site."); }
     if (env.ACCESS_CODE && request.headers.get("x-coe-code") !== env.ACCESS_CODE) return fail(401, "That access code is not right.");
 
     // ---- who is asking: nobody, or a signed-in person
@@ -229,7 +267,7 @@ export default {
     const bearer = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     if (bearer && sbUrl) {
       const r = await fetch(sbUrl + "/auth/v1/user", { headers: { apikey: env.SUPABASE_ANON_KEY || "", authorization: "Bearer " + bearer } });
-      if (!r.ok) return fail(401, "Sign in again to use Coe.", "signin");
+      if (!r.ok) return fail(401, "Please sign in again so I can keep going.", "signin");
       const u = await r.json(); who = { id: u.id, email: u.email };
     }
 
@@ -249,7 +287,7 @@ export default {
     // ---- pause switch: while PAUSE_MESSAGE has words in it, nobody but the owner can send anything. People see PAUSE_TITLE (optional) and your reason on Coe and Coe Mini. Empty the variable to switch Coe back on. No deploy needed.
     const pauseText = String(env.PAUSE_MESSAGE || "").trim().slice(0, 600);
     if (pauseText && !isOwner && request.method === "POST" && !["/feedback", "/report", "/checkout", "/portal", "/refund", "/account/delete", "/owner", "/stripe"].includes(path)) {
-      return fail(503, (String(env.PAUSE_TITLE || "").trim().slice(0, 80) || "Coe is paused") + "\n" + pauseText, "paused");
+      return fail(503, (String(env.PAUSE_TITLE || "").trim().slice(0, 80) || "I’m taking a short break") + "\n" + pauseText, "paused");
     }
 
     // ---- who counts: the account, or the network for people who are not signed in
@@ -257,7 +295,7 @@ export default {
     const subjectOf = async () => (subjectMemo ??= who ? who.id : "ip:" + (await sha((request.headers.get("cf-connecting-ip") || "unknown") + (env.API_KEY || ""))));
     const planOf = async () => (planMemo ??= billing ? await planFor(who) : { plan: "free" });
     // A small daily allowance for something only Pro has plenty of. Returns false when today's is used up.
-    const quota = async (name, plan) => (await spend(name + ":" + (await subjectOf()), 1, quotas[name][plan])) >= 0;
+    const quota = async (name, plan) => (await spend(name + ":" + (await subjectOf()), 1, await lift(quotas[name][plan]))) >= 0;
     const giveBack = async (name) => { await spend(name + ":" + (await subjectOf()), -1, 1e9).catch(() => {}); };
 
     // Extra tokens earned today (by answering "How am I doing?"). They are added to the day's limit.
@@ -277,7 +315,32 @@ export default {
     let giftMemo;
     const myGift = async () => (giftMemo === undefined ? (giftMemo = await giftOf(who?.id)) : giftMemo);
     const giftExtra = async () => { const g = await myGift(); return g ? (g.unlimited ? NO_LIMIT : g.amount) : 0; };
+    const isInfinite = async () => !!(await myGift())?.unlimited;
+    const lift = async (n) => ((await isInfinite()) ? 1e12 : n);   // ∞ lifts every daily limit: searches, pictures, voice, apps, redos and all the rest, as well as tokens
     const dayLimit = async (plan) => { const [bonus, gift] = await Promise.all([bonusToday(), giftExtra()]); return (who ? limits[plan] : limits.anon) + bonus + gift; };   // asked together, so a reply does not wait for them one after the other
+    // ---- One-time gifts. The owner can give tokens once. They sit in the `topups` table and are only spent after the day's limit (and any daily gift) is used up,
+    // and they stay until they are used. `drawn` is how much of them today's use has already taken, so the room they give today is drawn + what is left.
+    const noPool = { tokens: 0, drawn: 0, last: 0, at: null };
+    const poolFor = async (uid) => {
+      if (!billing || !uid) return { ...noPool };
+      try {
+        const r = await sb("/rest/v1/topups?select=tokens,last_amount,given_at&user_id=eq." + encodeURIComponent(uid));
+        const g = r.ok ? (await r.json())[0] : null;
+        if (g) return { tokens: Math.max(0, Number(g.tokens) || 0), drawn: await usedToday("pool:" + uid), last: Number(g.last_amount) || 0, at: g.given_at || null };
+      } catch (e) { /* no one-time tokens */ }
+      return { ...noPool };
+    };
+    let poolMemo;
+    const myPool = async () => (poolMemo === undefined ? (poolMemo = await poolFor(who?.id)) : poolMemo);
+    const poolRoom = (p) => (p.tokens > 0 || p.drawn > 0 ? p.drawn + p.tokens : 0);   // how far past the day's limit the one-time tokens reach today
+    // After a charge: whatever went past the day's limit is paid from the one-time tokens.
+    const drawPool = async (total, normal) => {
+      const p = await myPool(); if (!who || p.tokens <= 0) return;
+      const delta = Math.min(Math.max(0, total - normal), p.drawn + p.tokens) - p.drawn;
+      if (delta <= 0) return;
+      p.drawn += delta; p.tokens -= delta;
+      await Promise.all([sb("/rest/v1/rpc/topup_take", { method: "POST", body: JSON.stringify({ p_user: who.id, p_n: delta }) }), spend("pool:" + who.id, delta, 1e12)]).catch(() => {});
+    };
     const fbBonus = Math.max(0, Math.min(100000, Math.round(Number(env.FEEDBACK_BONUS)) || FEEDBACK_BONUS));
 
     // ---- "How am I doing?" and the feedback form. A rating is counted (and quietly earns a few extra tokens, once a day).
@@ -328,7 +391,8 @@ export default {
         const r2 = await sb("/rest/v1/usage?select=day,used&subject=eq." + encodeURIComponent("refunded:" + who.id) + "&day=gte." + since2 + "&order=day.asc");
         if (r2.ok) refunds = await r2.json();
       }
-      return reply(200, { ...ownerBit, billing: true, canBuy: !!env.STRIPE_SECRET_KEY, signedIn: !!who, email: who?.email, plan, given: !!pl.given, used: who ? await usedToday(who.id) : 0, limit: await dayLimit(plan), gift: (await myGift()) || undefined, unlimited: !!((await myGift()) || {}).unlimited, renews: pl.sub && plan === "pro" ? pl.sub.period_end : undefined, quotas: q, week, refunds, bonus: await bonusToday(), fbBonus, fbDone: (await usedToday("fb:" + sub)) > 0 });
+      const dayLim = await dayLimit(plan), pool = await myPool();
+      return reply(200, { ...ownerBit, billing: true, canBuy: !!env.STRIPE_SECRET_KEY, signedIn: !!who, email: who?.email, plan, given: !!pl.given, used: await usedToday(sub), limit: dayLim + poolRoom(pool), grace: graceOf(dayLim), topup: pool.tokens > 0 ? { tokens: pool.tokens, last: pool.last, at: pool.at } : undefined, gift: (await myGift()) || undefined, unlimited: !!((await myGift()) || {}).unlimited, renews: pl.sub && plan === "pro" ? pl.sub.period_end : undefined, quotas: q, week, refunds, bonus: await bonusToday(), fbBonus, fbDone: (await usedToday("fb:" + sub)) > 0 });
     }
 
     // ---- Report a chat: a shared one (it comes with its link) or one open in Coe or Coe Mini (it can come with its last few messages, only when the person left that ticked). 5 a day each. It is emailed to contact@pmcstudios.uk when RESEND_API_KEY is set.
@@ -395,22 +459,31 @@ export default {
         } catch (err) { return fail(503, "The lookup is not set up yet. Run the gifts SQL in supabase/setup.sql (see DEPLOY.md)."); }
         if (!u) return fail(404, "No account has that email.");
         if (cmd === "gift") {
-          const amt = String(b.amount) === "unlimited" ? null : Math.round(Number(b.amount));
-          if (amt !== null && !(amt > 0 && amt <= 1000000000)) return fail(400, "Type how many tokens to give a day: a whole number from 1 to 1,000,000,000. For no limit, pick No limit.");
-          let until;
-          if (/^\d{4}-\d{2}-\d{2}$/.test(String(b.until || ""))) until = new Date(String(b.until) + "T23:59:59.999Z");   // a date: the gift lasts all that day
-          else if (b.until) until = new Date(String(b.until));
-          else until = new Date(Date.now() + Math.max(1, Math.min(365, Math.round(Number(b.days)) || 7)) * 86400000);
-          if (isNaN(until.getTime()) || until.getTime() <= Date.now()) return fail(400, "That end date has already passed.");
-          if (until.getTime() > Date.now() + 366 * 86400000) return fail(400, "Pick an end date within a year.");
-          const r = await sb("/rest/v1/gifts?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: u.id, amount: amt, until: until.toISOString(), given_by: who.email }) });
-          if (!r.ok) return fail(503, "The gift could not be saved. Run the gifts SQL in supabase/setup.sql first (see DEPLOY.md).");
+          // Three kinds: "once" (tokens given one time, kept until used), "daily" (extra tokens every day until a date) and "unlimited" (no cap until a date). A panel that sends no kind gets the old meaning.
+          const kind = ["once", "daily", "unlimited"].includes(b.kind) ? b.kind : (String(b.amount) === "unlimited" ? "unlimited" : "daily");
+          const amt = Math.round(Number(b.amount));
+          if (kind !== "unlimited" && !(amt > 0 && amt <= 1000000000)) return fail(400, "Type how many tokens to give: a whole number from 1 to 1,000,000,000.");
+          if (kind === "once") {
+            const r = await sb("/rest/v1/rpc/topup_add", { method: "POST", body: JSON.stringify({ p_user: u.id, p_n: amt, p_by: who.email }) });
+            if (!r.ok) return fail(503, "The gift could not be saved. Run the one-time gifts SQL in supabase/setup.sql first (see DEPLOY.md).");
+          } else {
+            let until;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(String(b.until || ""))) until = new Date(String(b.until) + "T23:59:59.999Z");   // a date: the gift lasts all that day
+            else if (b.until) until = new Date(String(b.until));
+            else if (b.kind) return fail(400, "Pick the date the gift ends.");
+            else until = new Date(Date.now() + Math.max(1, Math.min(365, Math.round(Number(b.days)) || 7)) * 86400000);
+            if (isNaN(until.getTime()) || until.getTime() <= Date.now()) return fail(400, "That end date has already passed.");
+            if (until.getTime() > Date.now() + 366 * 86400000) return fail(400, "Pick an end date within a year.");
+            const r = await sb("/rest/v1/gifts?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: u.id, amount: kind === "unlimited" ? null : amt, until: until.toISOString(), given_by: who.email }) });
+            if (!r.ok) return fail(503, "The gift could not be saved. Run the gifts SQL in supabase/setup.sql first (see DEPLOY.md).");
+          }
         } else if (cmd === "ungift") {
           await sb("/rest/v1/gifts?user_id=eq." + encodeURIComponent(u.id), { method: "DELETE" }).catch(() => {});
+          await sb("/rest/v1/topups?user_id=eq." + encodeURIComponent(u.id), { method: "DELETE" }).catch(() => {});
         }
-        const pl = await planFor(u), g = await giftOf(u.id), used = await usedToday(u.id), bonus = await usedToday("bonus:" + u.id);
-        const limit = limits[pl.plan] + bonus + (g ? (g.unlimited ? NO_LIMIT : g.amount) : 0);
-        return reply(200, { ok: true, user: { email: u.email, plan: pl.plan, given: !!pl.given, used, limit, left: Math.max(0, limit - used), base: limits[pl.plan], bonus, unlimited: !!(g && g.unlimited), gift: g } });
+        const pl = await planFor(u), g = await giftOf(u.id), pool = await poolFor(u.id), used = await usedToday(u.id), bonus = await usedToday("bonus:" + u.id);
+        const normal = limits[pl.plan] + bonus + (g ? (g.unlimited ? NO_LIMIT : g.amount) : 0), limit = normal + poolRoom(pool);
+        return reply(200, { ok: true, user: { email: u.email, plan: pl.plan, given: !!pl.given, used, limit, left: Math.max(0, limit - used), base: limits[pl.plan], grace: graceOf(normal), bonus, unlimited: !!(g && g.unlimited), gift: g, topup: pool.tokens > 0 ? pool.tokens : 0 } });
       }
       return fail(400, "That command is not known.");
     }
@@ -445,7 +518,7 @@ export default {
 
     // ---- a web search (Pro has plenty, Free gets a taste)
     if (request.method === "POST" && path === "/search") {
-      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Sign in to use Coe.", "signin");
+      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Please sign in so I can help.", "signin");
       let b = {}; try { b = await request.json(); } catch { /* none */ }
       const q = String(b.q || "").trim().slice(0, 600);
       if (!q) return fail(400, "There is nothing to search for.");
@@ -454,7 +527,9 @@ export default {
         plan = (await planOf()).plan; subject = await subjectOf();
         try {
           if (!(await quota("search", plan))) return fail(403, plan === "pro" ? "You have used today's web searches. They come back at midnight (UTC)." : `Free includes ${quotas.search.free} web searches a day. Pro has ${quotas.search.pro}.`, "plan");
-          if ((await spend(subject, COST_SEARCH, (who ? limits[plan] : limits.anon) + (await giftExtra()))) < 0) { await giveBack("search"); return fail(402, "Not enough tokens left today for a web search.", "credits"); }
+          const nrm = (who ? limits[plan] : limits.anon) + (await giftExtra()), sTotal = await spend(subject, COST_SEARCH, nrm + poolRoom(await myPool()) + graceOf(nrm));
+          if (sTotal < 0) { await giveBack("search"); return fail(402, "Not enough tokens left today for a web search.", "credits"); }
+          await drawPool(sTotal, nrm);
           paid = true;
         } catch (e) { return fail(503, "Credits could not be checked just now. Try again in a moment."); }
       }
@@ -482,7 +557,7 @@ export default {
 
     // ---- a picture
     if (request.method === "POST" && path === "/image") {
-      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Sign in to use Coe.", "signin");
+      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Please sign in so I can help.", "signin");
       let b = {}; try { b = await request.json(); } catch { /* none */ }
       const prompt = String(b.prompt || "").trim().slice(0, 4000);
       if (!prompt) return fail(400, "There is nothing to draw.");
@@ -491,7 +566,9 @@ export default {
         plan = (await planOf()).plan; subject = await subjectOf();
         try {
           if (!(await quota("image", plan))) return fail(403, plan === "pro" ? "You have used today's pictures. They come back at midnight (UTC)." : `Free includes ${quotas.image.free} pictures a day. Pro has ${quotas.image.pro}.`, "plan");
-          if ((await spend(subject, COST_IMAGE, (who ? limits[plan] : limits.anon) + (await giftExtra()))) < 0) { await giveBack("image"); return fail(402, "Not enough tokens left today for a picture.", "credits"); }
+          const nrm = (who ? limits[plan] : limits.anon) + (await giftExtra()), sTotal = await spend(subject, COST_IMAGE, nrm + poolRoom(await myPool()) + graceOf(nrm));
+          if (sTotal < 0) { await giveBack("image"); return fail(402, "Not enough tokens left today for a picture.", "credits"); }
+          await drawPool(sTotal, nrm);
           paid = true;
         } catch (e) { return fail(503, "Credits could not be checked just now. Try again in a moment."); }
       }
@@ -522,7 +599,7 @@ export default {
 
     // ---- voice: speech to text. The body is the audio itself.
     if (request.method === "POST" && path === "/transcribe") {
-      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Sign in to use Coe.", "signin");
+      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Please sign in so I can help.", "signin");
       const type = (request.headers.get("content-type") || "audio/webm").split(";")[0].trim().toLowerCase();
       const ext = { "audio/webm": "webm", "video/webm": "webm", "audio/mp4": "mp4", "video/mp4": "mp4", "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/wave": "wav", "audio/m4a": "m4a", "audio/x-m4a": "m4a", "audio/ogg": "webm" }[type];
       if (!ext) return fail(415, "That kind of audio cannot be read. Use mp3, mp4, m4a, wav or webm.");
@@ -555,9 +632,9 @@ export default {
 
     // ---- listening to a sound: which instruments, voices and noises are in it. The body is a short WAV (the browser cuts it to 30 seconds).
     if (request.method === "POST" && path === "/hear") {
-      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Sign in to use Coe.", "signin");
+      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Please sign in so I can help.", "signin");
       let plan = "free", paid = false; if (billing) plan = (await planOf()).plan;
-      if (Number(request.headers.get("content-length") || 0) > 3200000) return fail(413, "That sound is too long to listen to in one go. Coe listens to 30 seconds at a time.");
+      if (Number(request.headers.get("content-length") || 0) > 3200000) return fail(413, "That sound is too long to listen to in one go. I listen to 30 seconds at a time.");
       const buf = new Uint8Array(await request.arrayBuffer());
       if (!buf.byteLength) return fail(400, "There was no sound.");
       if (billing) {
@@ -571,7 +648,7 @@ export default {
         r = await fetch(env.OPENAI_URL || "https://api.openai.com/v1/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + String(env.API_KEY || "").trim().replace(/^["']|["']$/g, "") },
           body: JSON.stringify({ model: env.MODEL_AUDIO || "gpt-audio-mini", modalities: ["text"], messages: [{ role: "user", content: [{ type: "text", text: ask }, { type: "input_audio", input_audio: { data: btoa(bin), format: "wav" } }] }] }) });
       } catch (e) { if (paid) await giveBack("hear"); return fail(502, "Listening could not be reached. Try again in a moment."); }
-      if (!r.ok) { if (paid) await giveBack("hear"); return fail(r.status === 401 ? 503 : 502, r.status === 401 ? keyMsg() : "Coe could not listen to that just now. Try again in a moment."); }
+      if (!r.ok) { if (paid) await giveBack("hear"); return fail(r.status === 401 ? 503 : 502, r.status === 401 ? keyMsg() : "Sorry, I couldn’t listen to that just now. Please try again in a moment."); }
       let j = {}; try { j = await r.json(); } catch { /* none */ }
       let said = String(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || "").trim();
       said = said.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
@@ -592,7 +669,7 @@ export default {
     }
     if (request.method === "POST" && path === "/places") {
       if (!env.GOOGLE_PLACES_KEY) return fail(501, "Business details are not switched on.", "off");
-      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Sign in to use Coe.", "signin");
+      if (billing && env.REQUIRE_SIGNIN && !who) return fail(401, "Please sign in so I can help.", "signin");
       let b = {}; try { b = await request.json(); } catch { /* refused below */ }
       const q = String(b.query || "").replace(/\s+/g, " ").trim().slice(0, 200);
       if (!q) return fail(400, "Say which place or business to look up.");
@@ -624,7 +701,7 @@ export default {
       if (!billing) return reply(200, { ok: true });
       const plan = (await planOf()).plan, sub = await subjectOf(), key = "app:" + sub;
       try {
-        if ((await spend(key, 1, quotas.app[plan])) < 0) return fail(403, `Free includes ${quotas.app.free} PMC App runs a day in Coe. Pro never runs out. (The apps on tools.pmcstudios.uk stay free to use there.)`, "plan");
+        if ((await spend(key, 1, await lift(quotas.app[plan]))) < 0) return fail(403, `Free includes ${quotas.app.free} PMC App runs a day with me. Pro never runs out. (The apps on tools.pmcstudios.uk stay free to use there.)`, "plan");
         return reply(200, { ok: true, used: await usedToday(key), limit: quotas.app[plan] });
       } catch (e) { return fail(503, "That could not be checked just now. Try again in a moment."); }
     }
@@ -685,7 +762,7 @@ export default {
     }
 
     if (request.method !== "POST" || path !== "/") return fail(404, "Not found.");
-    if (env.REQUIRE_SIGNIN && !who) return fail(401, "Sign in to use Coe.", "signin");
+    if (env.REQUIRE_SIGNIN && !who) return fail(401, "Please sign in so I can help.", "signin");
     // The owner can ask for a pretend problem (x-coe-test), to see how each one looks. Anyone else's header is ignored.
     const test = isOwner ? String(request.headers.get("x-coe-test") || "") : "";
     if (test) {
@@ -710,7 +787,7 @@ export default {
     let plan = "free", subject = "", limit = 0, used = 0, tasted = false, freebie = false;
     if (billing) {
       plan = planEarly;
-      if (body.model === "deep" && plan !== "pro" && !work) return fail(403, "Coe Deep is part of Pro.", "plan");
+      if (body.model === "deep" && plan !== "pro" && !work) return fail(403, "My Deep mode is part of Pro.", "plan");
       subject = await subjectOf();
       const usedAsk = earlyUsed;
       limit = (who ? limits[plan] : limits.anon) + (await earlyExtra).reduce((a, b) => a + b, 0);
@@ -721,13 +798,13 @@ export default {
           tasted = true;
         }
         // A "wrong? redo", and Coe looking over its own answer, are not counted (up to a daily allowance), so being careful is never a reason to skip it.
-        if (request.headers.get("x-coe-redo") === "1" && (await spend("redo:" + subject, 1, Math.max(num(env[plan === "pro" ? "REDO_PRO" : "REDO_FREE"], 0), REDO[plan]))) >= 0) freebie = true;
+        if (request.headers.get("x-coe-redo") === "1" && (await spend("redo:" + subject, 1, await lift(Math.max(num(env[plan === "pro" ? "REDO_PRO" : "REDO_FREE"], 0), REDO[plan])))) >= 0) freebie = true;
         if (request.headers.get("x-coe-check") === "1") {
-          if ((await spend("check:" + subject, 1, num(env[plan === "pro" ? "CHECK_PRO" : "CHECK_FREE"], CHECK[plan]))) < 0) return fail(429, "The free double-checks for today are used.", "check_cap");
+          if ((await spend("check:" + subject, 1, await lift(Math.max(num(env[plan === "pro" ? "CHECK_PRO" : "CHECK_FREE"], 0), CHECK[plan])))) < 0) return fail(429, "The free double-checks for today are used.", "check_cap");
           freebie = true;
         }
         used = await usedAsk;
-        if (used >= limit) { if (tasted) await giveBack("work"); return fail(402, who ? `Your ${num2(limit)} tokens for today are used up. They come back at midnight (UTC).${plan === "free" ? ` Pro has ${num2(limits.pro)} a day.` : ""}` : "Too much use from this network today. Sign in, or try again tomorrow.", "credits"); }
+        if (used >= limit + poolRoom(await myPool()) + graceOf(limit)) { if (tasted) await giveBack("work"); return fail(402, who ? `Your ${num2(limit)} tokens for today are used up${graceOf(limit) ? ", and so is the little extra time I gave you to finish" : ""}. They come back at midnight (UTC).${plan === "free" ? ` Pro has ${num2(limits.pro)} a day.` : ""}` : `The free tokens for this network are used up for today. Sign in to get ${num2(limits.free)} a day of your own, or try again after midnight (UTC).`, "credits"); }
       } catch (e) { return fail(503, "Your tokens could not be checked just now. Try again in a moment."); }
     }
 
@@ -758,20 +835,22 @@ export default {
       if (!upstream) return fail(502, "The model could not be reached. Try again in a moment.");
       if (upstream.status === 401 || upstream.status === 403) return fail(503, keyMsg());
     }
-    const credit = billing && who ? { "x-coe-used": String(used), "x-coe-limit": String(limit), "x-coe-plan": plan } : {};
+    const credit = billing && who ? { "x-coe-used": String(used), "x-coe-limit": String(limit + poolRoom(await myPool())), "x-coe-plan": plan } : {};
     const headers = { ...cors, ...credit, "content-type": upstream.headers.get("content-type") || "application/json" };
     if (!billing || !upstream.ok || !upstream.body) return new Response(upstream.body, { status: upstream.status, headers });
 
     // Pass the answer through, and count the tokens it used when it ends. The total is sent on as a last note, so the page can show it at once.
     const { readable, writable } = new TransformStream();
-    const guess = Math.ceil(JSON.stringify(body.messages).length / 4);
+    const sized = sizeUp(body.messages);   // what is new, what is old, what is my standing instructions
     ctx.waitUntil((async () => {
       const w = writable.getWriter(), r = upstream.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
-      let tail = "", bytes = 0, charged = false, ended = false;
-      const charge = async (tokens) => {
+      let tail = "", pending = "", wrote = "", charged = false, ended = false;
+      const charge = async (price) => {
         charged = true;
+        const tokens = price.total;
         const weighted = freebie ? 0 : Math.max(1, Math.ceil(tokens * (WEIGHT[tier] || 1)));
         let total = used; try { total = weighted ? await spend(subject, weighted, 1e12) : used; } catch { /* the reply still goes through */ }
+        if (weighted) await drawPool(total, limit);
         let receipt;
         if (weighted) {
           try {
@@ -782,28 +861,28 @@ export default {
             receipt = [weighted, nonce, day, sig].join(".");
           } catch { /* no receipt, so no refund */ }
         }
-        return { tokens: weighted, used: total, limit, plan, ...(receipt ? { receipt } : {}) };
+        return { tokens: weighted, parts: [price.fresh, price.wrote, price.again], used: total, limit: limit + poolRoom(await myPool()), grace: graceOf(limit), plan, ...(receipt ? { receipt } : {}) };
       };
       try {
         for (;;) {
           const { done, value } = await r.read(); if (done) { ended = true; break; }
-          bytes += value.length;
           const text = dec.decode(value, { stream: true }); tail = (tail + text).slice(-3000);
+          // What the model has written so far, kept in case the person presses stop before the model says how much it used.
+          pending += text; const rows = pending.split("\n"); pending = rows.pop();
+          for (const row of rows) { if (!row.startsWith("data:")) continue; try { const piece = JSON.parse(row.slice(5))?.choices?.[0]?.delta?.content; if (typeof piece === "string") wrote += piece; } catch { /* not a piece of text */ } }
           if (!charged && tail.includes("[DONE]")) {
-            const all = [...tail.matchAll(/"total_tokens"\s*:\s*(\d+)/g)];
-            const pin = [...tail.matchAll(/"prompt_tokens"\s*:\s*(\d+)/g)], pout = [...tail.matchAll(/"completion_tokens"\s*:\s*(\d+)/g)];
-            const raw = all.length ? Number(all[all.length - 1][1]) : pin.length && pout.length ? Number(pin[pin.length - 1][1]) + Number(pout[pout.length - 1][1]) : guess + Math.ceil(bytes / 8);
-            // Coe's standing instructions are sent again with every message. The model keeps them ready ("cached"), so the part it did not have to read again counts a quarter, not in full.
-            const hit = [...tail.matchAll(/"cached_tokens"\s*:\s*(\d+)/g)], cached = hit.length ? Number(hit[hit.length - 1][1]) : 0;
-            const real = Math.max(1, raw - Math.floor(Math.min(cached, raw) * 0.75));
-            await w.write(enc.encode("data: " + JSON.stringify({ coe_usage: await charge(real) }) + "\n\n"));
+            const last = (re) => { const a = [...tail.matchAll(re)]; return a.length ? Number(a[a.length - 1][1]) : 0; };
+            const seen = last(/"prompt_tokens"\s*:\s*(\d+)/g), out = last(/"completion_tokens"\s*:\s*(\d+)/g), thought = last(/"reasoning_tokens"\s*:\s*(\d+)/g);
+            // What I wrote counts. What I thought quietly beforehand does not, except in Deep Work, where the long thinking is what you asked for.
+            const wroteTokens = out > 0 ? (work ? out : Math.max(0, out - thought)) : est(wrote);
+            await w.write(enc.encode("data: " + JSON.stringify({ coe_usage: await charge(priceOf(sized, seen, wroteTokens)) }) + "\n\n"));
           }
           await w.write(value);
         }
       } catch { /* the person closed the page or pressed stop */ }
       finally {
         // The page stopped listening (the person pressed stop, or Coe cut the model off after it asked for a tool): what was written is still paid for. A line that dropped on the model's side is not (the loop above only ends that way when the model finished).
-        if (!charged && !ended) await charge(guess + Math.ceil(bytes / 8));
+        if (!charged && !ended) await charge(priceOf(sized, 0, est(wrote)));
         try { await w.close(); } catch { /* already closed */ }
       }
     })());

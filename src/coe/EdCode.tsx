@@ -225,7 +225,7 @@ export const CodeArea = memo(function CodeArea({ initial, lang, onText, label, a
       {(out || running) && (
         <div className="ed-out" role="region" aria-label="Output">
           <div className="ed-out-h"><b className="d">Output</b><span className="tx">{running ? 'Running…' : out ? `${out.ms} ms` : ''}</span><span className="cx-grow" />
-            {out && !out.ok && <button type="button" className="ed-tb lbl" onClick={() => api.send(`My code in the editor gives this error:\n${(out.error ?? '').slice(0, 400)}\nPlease find the problem and fix it in the editor.`)}><UiIcon name="wand" size={14} />Ask Coe to fix</button>}
+            {out && !out.ok && <button type="button" className="ed-tb lbl" onClick={() => api.send(`My code in the editor gives this error:\n${(out.error ?? '').slice(0, 400)}\nPlease find the problem and fix it in the editor.`)}><UiIcon name="wand" size={14} />Ask me to fix</button>}
             <button type="button" className="ed-tb ic" onClick={() => setOut(null)} aria-label="Close output" title="Close"><UiIcon name="close" size={14} /></button></div>
           <pre className={`ed-out-b${out && !out.ok ? ' bad' : ''}`}>{running ? '' : [out?.log, out?.value !== undefined ? `→ ${out.value}` : '', out?.error ? `Error: ${out.error}` : ''].filter(Boolean).join('\n') || 'It ran and printed nothing.'}</pre>
         </div>

@@ -20,7 +20,7 @@ export function StyleEditor({ onClose, onUse, current }: { onClose: () => void; 
   const save = (use: boolean) => {
     if (!edit) return;
     if (!edit.name.trim()) { setErr('Give it a name.'); return; }
-    if (!edit.prompt.trim()) { setErr('Say how Coe should work.'); return; }
+    if (!edit.prompt.trim()) { setErr('Say how I should work.'); return; }
     const p = saveStyle(edit);
     if (!p) { setErr(`You can keep ${STYLE_MAX} styles. Remove one first.`); return; }
     refresh(); setEdit(null); setErr('');
@@ -32,7 +32,7 @@ export function StyleEditor({ onClose, onUse, current }: { onClose: () => void; 
       <div className="sty">
         {!edit ? (
           <>
-            <p className="tx">A style tells Coe how to work in every message until you change it. Write your own, or start from an idea.</p>
+            <p className="tx">A style tells me how to work in every message until you change it. Write your own, or start from an idea.</p>
             {list.length > 0 && (
               <ul className="sty-list">
                 {list.map((p, i) => (
@@ -61,7 +61,7 @@ export function StyleEditor({ onClose, onUse, current }: { onClose: () => void; 
           <form className="sty-form" onSubmit={(e) => { e.preventDefault(); save(true); }}>
             <label className="sty-f"><span className="d">Name</span><input type="text" className="cx-in" value={edit.name} maxLength={30} autoFocus placeholder="Strict marker" onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></label>
             <label className="sty-f"><span className="d">One line to remind you</span><input type="text" className="cx-in" value={edit.blurb} maxLength={90} placeholder="Marks like an examiner" onChange={(e) => setEdit({ ...edit, blurb: e.target.value })} /></label>
-            <label className="sty-f"><span className="d">How should Coe work?</span><textarea className="cx-in" rows={7} value={edit.prompt} maxLength={1500} placeholder="Write it the way you would tell a person: what to do, what to avoid, how long, how friendly." onChange={(e) => setEdit({ ...edit, prompt: e.target.value })} /></label>
+            <label className="sty-f"><span className="d">How should I work?</span><textarea className="cx-in" rows={7} value={edit.prompt} maxLength={1500} placeholder="Write it the way you would tell a person: what to do, what to avoid, how long, how friendly." onChange={(e) => setEdit({ ...edit, prompt: e.target.value })} /></label>
             <p className="tx cx-small">{edit.prompt.length} / 1500</p>
             {err && <p className="sty-err tx" role="alert">{err}</p>}
             <div className="cap-bar">

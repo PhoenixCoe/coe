@@ -19,7 +19,7 @@ const isApple = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigato
 
 /** Asks the browser to install Coe. Returns a sentence to show when the person has to do the last step themselves. */
 export async function installCoe(): Promise<string> {
-  if (isInstalled()) return 'Coe is already installed on this device.';
+  if (isInstalled()) return 'I am already installed on this device.';
   if (deferred) {
     const d = deferred; deferred = null; tell();
     try { await d.prompt(); const { outcome } = await d.userChoice; return outcome === 'accepted' ? 'Installing Coe. Look for it with your other apps.' : 'No problem. You can install it any time from the command box.'; } catch { return 'The install box could not be opened. Try your browser\'s menu.'; }

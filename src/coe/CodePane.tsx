@@ -157,7 +157,7 @@ export function CodePane({ items, sel, changes, narrow, frac, onSel, onChanges, 
       {range ? (
         <div className="cp-bar" role="toolbar" aria-label="Chosen lines">
           <b className="d">{where.charAt(0).toUpperCase() + where.slice(1)}</b>
-          <button type="button" className="cp-bb" onClick={() => { onCompose(`About ${where}${item.from === 'coe' ? " of Coe's code" : ''}: `); setRange(null); }}><UiIcon name="chat" size={16} />Ask Coe</button>
+          <button type="button" className="cp-bb" onClick={() => { onCompose(`About ${where}${item.from === 'coe' ? " of your code" : ''}: `); setRange(null); }}><UiIcon name="chat" size={16} />Ask me</button>
           <button type="button" className="cp-t" title="Copy these lines" aria-label="Copy these lines" onClick={async () => say((await copyText(lines.slice(range[0] - 1, range[1]).join('\n'))) ? 'Copied.' : 'Could not copy.')}><UiIcon name="copy" size={17} /></button>
           <button type="button" className="cp-t" title="Clear" aria-label="Clear the choice" onClick={() => setRange(null)}><UiIcon name="close" size={17} /></button>
         </div>
@@ -168,7 +168,7 @@ export function CodePane({ items, sel, changes, narrow, frac, onSel, onChanges, 
           {problems.length > 1 && <button type="button" className="cp-t" title="Next problem" aria-label="Next problem" onClick={() => goProblem(pi + 1)}><UiIcon name="down" size={17} /></button>}
           <button type="button" className="cp-t" title="Close" aria-label="Close" onClick={() => setPi(-1)}><UiIcon name="close" size={17} /></button>
         </div>
-      ) : (!seen && !changes && nLines > 1 && <p className="cp-hint tx">Tap a line number to ask Coe about it.</p>)}
+      ) : (!seen && !changes && nLines > 1 && <p className="cp-hint tx">Tap a line number to ask me about it.</p>)}
 
       {!narrow && (
         <div className="cp-grip" role="separator" aria-orientation="vertical" aria-label="Make the code wider or narrower" aria-valuemin={25} aria-valuemax={65} aria-valuenow={Math.round(frac * 100)} tabIndex={0}

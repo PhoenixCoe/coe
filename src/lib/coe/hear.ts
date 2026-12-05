@@ -192,6 +192,6 @@ export async function hearSound(s: CoeSettings, wav: Blob): Promise<Heard> {
   if (s.code.trim()) h['x-coe-code'] = s.code.trim();
   const t = await token(); if (t) h.authorization = `Bearer ${t}`;
   const r = await fetch(s.serverUrl.trim().replace(/\/+$/, '') + '/hear', { method: 'POST', headers: h, body: wav });
-  if (!r.ok) { let j: any = null; try { j = await r.json(); } catch { /* none */ } const e: Error & { code?: string } = new Error(j?.error?.message || 'Coe could not listen to that just now.'); e.code = j?.error?.code; throw e; }
+  if (!r.ok) { let j: any = null; try { j = await r.json(); } catch { /* none */ } const e: Error & { code?: string } = new Error(j?.error?.message || 'I could not listen to that just now.'); e.code = j?.error?.code; throw e; }
   return ((await r.json()).heard ?? {}) as Heard;
 }

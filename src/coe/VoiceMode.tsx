@@ -115,7 +115,7 @@ export function VoiceMode({ settings, busy, reply, onSay, onStopChat, onSettings
         {heard && <p className="tx cx-voice-you"><span>You</span>{heard}</p>}
         {said && <p className="tx cx-voice-coe"><span>Coe</span>{said}</p>}
         {err && <p className="cx-voice-err" role="alert">{err}</p>}
-        {prefs.browser && <p className="tx cx-voice-note">Using your browser&apos;s own voice. <button type="button" className="cx-act" onClick={() => set({ browser: false })}>Use Coe&apos;s voices</button></p>}
+        {prefs.browser && <p className="tx cx-voice-note">Using your browser&apos;s own voice. <button type="button" className="cx-act" onClick={() => set({ browser: false })}>Use my voices</button></p>}
       </div>
     </div>
   );

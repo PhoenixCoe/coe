@@ -48,7 +48,7 @@ export function Progress({ info, conv, busy, onClose, onDoc, onFiles, onZoom, on
               </li>
             ))}
           </ol>
-        ) : <p className="pg-empty tx">Steps show here when Coe works on something bigger.</p>}
+        ) : <p className="pg-empty tx">Steps show here when I work on something bigger.</p>}
 
         {hasOut && (
           <section className="pg-sec" aria-label="Outputs">

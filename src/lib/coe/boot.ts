@@ -52,7 +52,7 @@ function failed(why){
  // First problem in a while: quietly clear old files and try once more. After that, say what is wrong.
  if(!offline&&(!t||Date.now()-t>300000)){wipe();return}
  var old=/SyntaxError|Invalid regular|Unexpected token|group specifier|lookbehind/i.test(why);
- show(offline?'You are offline':'Coe could not open',offline?'Your phone has no connection right now. Turn Wi-Fi or mobile data back on, then press Reload.':old?'This browser looks too old for part of Coe. Updating iOS, Android or your browser usually fixes it. You can also press Fix and reload.':'Part of Coe did not arrive, often because the connection dropped. Press Reload. If it keeps happening, press Fix and reload.',why)
+ show(offline?'You are offline':'Sorry, I couldn’t open',offline?'Your phone has no connection right now. Turn Wi-Fi or mobile data back on, then press Reload.':old?'This browser looks too old for part of Coe. Updating iOS, Android or your browser usually fixes it. You can also press Fix and reload.':'Part of Coe did not arrive, often because the connection dropped. Press Reload. If it keeps happening, press Fix and reload.',why)
 }
 w.addEventListener('error',function(ev){
  try{var t=ev.target;
@@ -79,8 +79,8 @@ function stalled(){try{var offline=false;try{offline=navigator.onLine===false}ca
  if(Date.now()-rt>ms*1.25||Date.now()-started>ms*5)wipe();else setTimeout(stalled,3000)
  }catch(e){}}
 setTimeout(stalled,Math.round(ms*1.6));
-setTimeout(function(){if(up())show('Coe is taking a while','This is slower than usual, so your connection may be weak. It is still trying. You can wait, press Reload, or Fix and reload.',last)},ms);
-setTimeout(function(){if(up()&&shown)show('Coe is still not open','Something is holding it up. Press Fix and reload to clear the old saved files and start fresh.',last)},ms*2.5);
+setTimeout(function(){if(up())show('I’m taking a little while','This is slower than usual, so your connection may be weak. I am still trying. You can wait, press Reload, or Fix and reload.',last)},ms);
+setTimeout(function(){if(up()&&shown)show('I’m still getting ready','Something is holding it up. Press Fix and reload to clear the old saved files and start fresh.',last)},ms*2.5);
 var seenErr=0;
 var tk=setInterval(function(){
  try{

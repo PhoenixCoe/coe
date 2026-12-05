@@ -14,10 +14,10 @@ export function VoiceFields() {
   const set = (patch: Partial<VoicePrefs>) => { const n = { ...p, ...patch }; setP(n); savePrefs(n); };
   return (
     <div className="set-list">
-      <Row label="I speak" icon="language" hint="Helps Coe hear you correctly when you dictate with the microphone button.">
+      <Row label="I speak" icon="language" hint="Helps me hear you correctly when you dictate with the microphone button.">
         <Select label="Language I speak" value={p.lang} onChange={(lang) => set({ lang })} options={LANGS.map(([value, label]) => ({ value, label }))} />
       </Row>
-      <Switch icon="globe" label="Use my browser's listening" hint="Free and unlimited, but less accurate. Used automatically if Coe's listening can't be reached." on={p.browser} onChange={(browser) => set({ browser })} />
+      <Switch icon="globe" label="Use my browser's listening" hint="Free and unlimited, but less accurate. Used automatically if my listening can't be reached." on={p.browser} onChange={(browser) => set({ browser })} />
     </div>
   );
 }

@@ -86,7 +86,7 @@ export function QuestionsBlock({ code, closed, id, ask, redo }: { code: string; 
           {done && !isOk(it) && <span className="qz-done d"><UiIcon name="check" size={13} strokeWidth={3.6} />Done</span>}
         </div>
         {it.options.length > 0 && !it.answer && <div className="qz-o">{it.options.map((o) => <span key={o} className={`qz-p${it.answer && o.trim().toLowerCase() === it.answer.trim().toLowerCase() ? ' right' : ''}`}><Inline text={o} /></span>)}</div>}
-        {has(s.wrong, it.n) && <div className="qz-r hmm tx"><b className="d">Second try</b><div>Sorry, I got that one wrong. I have asked Coe to work it out again, and it is free.</div></div>}
+        {has(s.wrong, it.n) && <div className="qz-r hmm tx"><b className="d">Second try</b><div>Sorry, I got that one wrong. I am working it out again, and it is free.</div></div>}
         {it.answer && (
           <div className="qz-ans">
             <div className="qz-top">
@@ -113,7 +113,7 @@ export function QuestionsBlock({ code, closed, id, ask, redo }: { code: string; 
             {has(s.right, it.n) ? <span className="qz-ok"><UiIcon name="check" size={13} strokeWidth={3.6} /> Marked right</span> : <>
               <span>Was it right?</span>
               <button type="button" className="btn small" onClick={() => { save({ ...s, done: has(s.done, it.n) ? s.done : [...s.done, it.n], right: [...s.right, it.n], wrong: s.wrong.filter((x) => x !== it.n) }); go(i + 1); }}>Right</button>
-              <button type="button" className="btn small" title="Coe says sorry and works it out again, for free" onClick={() => { save({ ...s, done: s.done.filter((x) => x !== it.n), wrong: [...s.wrong, it.n] }); redo?.(`The student says question ${it.n} ("${it.q.slice(0, 80)}") was marked wrong. Work that one out again, look for the mistake, and show how you get the answer.`); }}>Wrong</button>
+              <button type="button" className="btn small" title="I say sorry and work it out again, for free" onClick={() => { save({ ...s, done: s.done.filter((x) => x !== it.n), wrong: [...s.wrong, it.n] }); redo?.(`The student says question ${it.n} ("${it.q.slice(0, 80)}") was marked wrong. Work that one out again, look for the mistake, and show how you get the answer.`); }}>Wrong</button>
             </>}
           </div>
         )}

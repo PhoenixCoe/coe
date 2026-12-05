@@ -16,12 +16,12 @@ export const DEFAULT_MODEL_IDS: Record<ModelKey, string> = { swift: 'gpt-6-luna'
 
 export interface Plan { key: PlanKey; name: string; monthly: number; yearly: number; perDay: number; images: number; points: string[] }
 export const PLANS: Plan[] = [
-  { key: 'free', name: 'Free', monthly: 0, yearly: 0, perDay: 1000000, images: 3, points: [
-    '1,000,000 tokens a day: about 150 chats', 'Coe Swift and Coe Core', 'Step-by-step study help and Code check', 'Charts, diagrams and live page previews',
-    'A taste of the big stuff each day: 1 Deep Work run, 3 web searches, 2 made pictures, 5 PMC App runs', '3 pictures in each message'] },
-  { key: 'pro', name: 'Pro', monthly: 10, yearly: 110, perDay: 4000000, images: 10, points: [
-    '4,000,000 tokens a day: about 600 chats', 'Coe Deep, the biggest model (counts double)', 'Deep Work: long jobs planned, checked and finished in steps', 'Much longer replies',
-    'Search the web (100 a day)', 'Make pictures (40 a day)', 'Every PMC App inside the chat, with no daily limit',
+  { key: 'free', name: 'Free', monthly: 0, yearly: 0, perDay: 2000000, images: 3, points: [
+    '2,000,000 tokens a day: about 2,000 replies', 'Coe Swift and Coe Core', 'Step-by-step study help and Code check', 'Charts, diagrams and live page previews',
+    'A taste of the big stuff each day: 2 Deep Work runs, 25 web searches, 16 made pictures, 10 PMC App runs', '3 pictures in each message'] },
+  { key: 'pro', name: 'Pro', monthly: 10, yearly: 110, perDay: 15000000, images: 10, points: [
+    '15,000,000 tokens a day: about 15,000 replies', 'Coe Deep, the biggest model (counts double)', 'Deep Work: long jobs planned, checked and finished in steps', 'Much longer replies',
+    'Search the web (1,500 a day)', 'Make pictures (450 a day)', 'Every PMC App inside the chat, with no daily limit',
     'Big files in: PDF, Word, Excel, PowerPoint, zip and whole code folders', '10 pictures in each message', 'Use your own AI key: OpenAI, Anthropic, Google and more', 'Everything in Free'] },
 ];
 /** Tokens in a short form people can read: 950, 12.4k, 3.2M. */
@@ -42,11 +42,11 @@ export const canUse = (plan: PlanKey, model: ModelKey) => PLANS.findIndex((p) =>
 /** Things with a small daily taste on Free. The server counts them for real; these numbers are what the screen shows when it has not heard yet. */
 export type QuotaKey = 'work' | 'search' | 'image' | 'app' | 'voice';
 export const QUOTAS: Record<QuotaKey, { free: number; pro: number; name: string; unit: string }> = {
-  work: { free: 1, pro: 200, name: 'Deep Work', unit: 'Deep Work runs' },
-  search: { free: 3, pro: 100, name: 'Web search', unit: 'web searches' },
-  image: { free: 2, pro: 40, name: 'Pictures', unit: 'pictures' },
-  app: { free: 5, pro: Infinity, name: 'PMC Apps', unit: 'PMC App runs' },
-  voice: { free: 24, pro: 3000, name: 'Voice', unit: 'voice turns' },
+  work: { free: 2, pro: 400, name: 'Deep Work', unit: 'Deep Work runs' },
+  search: { free: 25, pro: 1500, name: 'Web search', unit: 'web searches' },
+  image: { free: 16, pro: 450, name: 'Pictures', unit: 'pictures' },
+  app: { free: 10, pro: Infinity, name: 'PMC Apps', unit: 'PMC App runs' },
+  voice: { free: 50, pro: 10000, name: 'Voice', unit: 'voice turns' },
 };
 /** The biggest file text Coe will read in, by plan (characters). */
 export const FILE_TEXT: Record<PlanKey, number> = { free: 30000, pro: 400000 };

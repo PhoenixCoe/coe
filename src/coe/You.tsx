@@ -16,8 +16,8 @@ export function You({ pro, signedIn }: { pro: boolean; signedIn: boolean }) {
     <div className="cx-form cx-you">
 
       <section className="cx-sec">
-        <h3 className="d">What Coe remembers</h3>
-        <p className="tx cx-small">Short notes Coe keeps about you so you do not repeat yourself. {signedIn ? 'They follow your account to other devices.' : 'They stay in this browser. Sign in to have them follow you.'} Say “remember that…” in a chat to add one.</p>
+        <h3 className="d">What I remember</h3>
+        <p className="tx cx-small">Short notes I keep about you so you do not repeat yourself. {signedIn ? 'They follow your account to other devices.' : 'They stay in this browser. Sign in to have them follow you.'} Say “remember that…” in a chat to add one.</p>
         {notes.length === 0 && <p className="tx cx-small"><i>Nothing yet.</i></p>}
         <ul className="cx-notes">
           {notes.map((n, i) => (

@@ -8,9 +8,13 @@ import { AGE_OPTIONS, ROLE_OPTIONS, levelWords } from '@/lib/coe/profile';
 import { deviceScale, markMet, type CoeSettings } from '@/lib/coe/settings';
 import { cloudOn, noteAccountMet, session, startAccountSignIn } from '@/lib/coe/cloud';
 import { ACCENTS, LEADS, THEMES, fitAccent, loadAccent, loadLead, setAccent, setTheme } from '@/lib/coe/look';
+import { spot, unspot } from '@/lib/coe/spot';
+import { TOUR_AGAIN } from '@/lib/coe/tour';
+import { TourCan, TourStudy, TourUi } from './Tour';
 
-type Step = 'hi' | 'name' | 'age' | 'role' | 'about' | 'look' | 'feel' | 'style' | 'done';
-const STEPS: Step[] = ['hi', 'name', 'age', 'role', 'about', 'look', 'feel', 'style', 'done'];
+type Step = 'hi' | 'name' | 'age' | 'role' | 'about' | 'look' | 'feel' | 'style' | 'tour1' | 'tour2' | 'tour3' | 'done';
+const STEPS: Step[] = ['hi', 'name', 'age', 'role', 'about', 'look', 'feel', 'style', 'tour1', 'tour2', 'tour3', 'done'];
+const TOURS: Step[] = ['tour1', 'tour2', 'tour3'];
 const ASKS = 7;
 /** "Normal" is the size that suits this device (smaller on a phone or tablet); Large and Extra large are steps up from it. */
 const sizes = (): [number, string][] => { const n = deviceScale(), up = (k: number) => Math.round((n * k) / 5) * 5; return [[n, 'Normal'], [up(1.15), 'Large'], [up(1.3), 'Extra large']]; };
@@ -77,27 +81,39 @@ export function Setup({ s, save, onClose }: { s: CoeSettings; save: (patch: Part
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', key); };
   }, []);
 
+  // On the last screen the dim and the rings of dots close in on the one button to press.
+  useEffect(() => {
+    const host = root.current; if (step !== 'done' || !host) return;
+    const t = window.setTimeout(() => spot(host, host.querySelector<HTMLElement>('.su-next')), 900);
+    return () => { window.clearTimeout(t); unspot(host); };
+  }, [step]);
+
   const signed = !!session(), askAcct = cloudOn && !signed;   // nobody signed in and sign-in is switched on: the first screen is the account
   useEffect(() => { if (!askAcct) return; let on = true; void loadPmc().then(() => { if (on) setOthers((window.PmcAccount?.others('') ?? []).filter((a) => a.email).slice(0, 2)); }).catch(() => undefined); return () => { on = false; }; }, [askAcct]);
   const filled = step === 'name' ? !!name.trim() : step === 'age' ? !!ageBand : step === 'role' ? !!role : step === 'about' ? !!(yearOrJob.trim() || subjects.trim()) : true;   // the look, feel and style screens always have a choice on them
-  const label = step === 'hi' ? (askAcct ? 'Continue as guest' : 'Let’s go') : step === 'done' ? 'Start chatting' : filled ? 'Next' : 'Skip this one';
+  const tour = TOURS.indexOf(step);   // 0..2 on the three tour screens, -1 everywhere else
+  const label = step === 'hi' ? (askAcct ? 'Continue as guest' : 'Let’s go') : step === 'done' ? 'Start chatting' : step === 'tour3' ? 'Finish the tour' : filled ? 'Next' : 'Skip this one';
   const enter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); next(); } };
   const ageLabel = AGE_OPTIONS.find((o) => o.value === ageBand)?.label, roleLabel = ROLE_OPTIONS.find((o) => o.value === role)?.label;
   const mark = [name.trim(), ageBand ? ageLabel : '', role ? roleLabel : '', yearOrJob.trim(), subjects.trim()].filter(Boolean);
   const q = i - 1;   // 0..3 for the four questions
 
   return (
-    <div ref={root} className="su" role="dialog" aria-modal="true" aria-label="Set up Coe">
+    <div ref={root} className="su" role="dialog" aria-modal="true" aria-label="Set me up">
       <i className="ht" aria-hidden><i /><i /><i /></i>
       <header className="su-isl">
         <span className="isl-b isl-t d"><CoeStar size={22} /></span>
-        <h2 className="isl-title d">Setup</h2>
+        <h2 className="isl-title d">{tour >= 0 ? 'Tour' : 'Setup'}</h2>
         {q >= 0 && q < ASKS && <span className="isl-b isl-t d" aria-live="polite">{q + 1} of {ASKS}</span>}
-        {step !== 'done' && <button type="button" className="isl-b isl-t d" onClick={finish} title="Leave setup for now. Enter setup in Settings, under Profile, brings it back.">Do this later</button>}
+        {tour >= 0 && <span className="isl-b isl-t d" aria-live="polite">{tour + 1} of {TOURS.length}</span>}
+        {tour >= 0 && <button type="button" className="isl-b isl-t d" onClick={() => go(STEPS.length - 1, 'fwd')} title="Leave the tour. Enter setup in Settings, under Profile, brings it back.">Skip tour</button>}
+        {step !== 'done' && tour < 0 && <button type="button" className="isl-b isl-t d" onClick={finish} title="Leave setup for now. Enter setup in Settings, under Profile, brings it back.">Do this later</button>}
       </header>
-      <ol className="su-prog" aria-hidden style={{ width: `min(${ASKS * 56}px, 100%)` }}>{Array.from({ length: ASKS }, (_, n) => <li key={n} className={n < q ? 'done' : n === q ? 'now' : ''} />)}</ol>
+      {tour >= 0
+        ? <ol className="su-prog" aria-hidden style={{ width: `min(${TOURS.length * 56}px, 100%)` }}>{TOURS.map((t, n) => <li key={t} className={n < tour ? 'done' : n === tour ? 'now' : ''} />)}</ol>
+        : <ol className="su-prog" aria-hidden style={{ width: `min(${ASKS * 56}px, 100%)` }}>{Array.from({ length: ASKS }, (_, n) => <li key={n} className={n < q ? 'done' : n === q ? 'now' : ''} />)}</ol>}
 
-      <main className={`su-main ${dir}`} key={step}>
+      <main className={`su-main ${dir}${tour >= 0 ? ' tr' : ''}`} key={step}>
         {step === 'hi' && <>
           <div className="su-star"><CoeStar size={150} spin /></div>
           <h1 className="su-h d">Hi. I’m Coe.</h1>
@@ -174,6 +190,9 @@ export function Setup({ s, save, onClose }: { s: CoeSettings; save: (patch: Part
           <div className="su-grp"><span className="su-gl d">I sound</span>
             <div className="su-grid sm" role="radiogroup" aria-label="Tone">{TONES.map(([v, l]) => <Tile key={v} on={tone === v} onPick={() => setTone(v)}>{l}</Tile>)}</div></div>
         </>}
+        {step === 'tour1' && <TourUi />}
+        {step === 'tour2' && <TourCan />}
+        {step === 'tour3' && <TourStudy host={root} />}
         {step === 'done' && <>
           <div className="su-star"><CoeStar size={120} /></div>
           <h1 className="su-h d">{name.trim() ? `Nice to meet you, ${name.trim()}.` : 'All set.'}</h1>
@@ -181,12 +200,13 @@ export function Setup({ s, save, onClose }: { s: CoeSettings; save: (patch: Part
             ? <ul className="su-chips" aria-label="What you told me">{mark.map((m, n) => <li key={n} className="d" style={{ animationDelay: `${0.1 + n * 0.07}s` }}>{m}</li>)}</ul>
             : <p className="su-p tx">You skipped it all, and that is fine. You can add it any time in Settings, under About you, or run setup again from Profile.</p>}
           <p className="pn-info tx"><span className="pn-i" aria-hidden><UiIcon name="tip" size={15} strokeWidth={3.2} /></span><span>{signed ? 'Saved to your account, so your other devices and Coe Mini already know this.' : cloudOn ? 'Sign in any time to keep this on every device and in Coe Mini.' : 'Saved on this device.'}</span></p>
+          <p className="pn-info tx"><span className="pn-i" aria-hidden><UiIcon name="tip" size={15} strokeWidth={3.2} /></span><span>{TOUR_AGAIN}</span></p>
         </>}
       </main>
 
       <footer className="su-nav">
         {i > 0 ? <button type="button" className="btn su-back" onClick={back}><UiIcon name="left" size={18} />Back</button> : <span />}
-        <button type="button" data-first={(step === 'hi' && !askAcct) || step === 'done' ? '' : undefined} className={`btn primary su-next${step !== 'hi' && step !== 'done' && !filled ? ' quiet' : ''}`} onClick={next}>{label}<UiIcon name="right" size={18} /></button>
+        <button type="button" data-first={(step === 'hi' && !askAcct) || step === 'done' || tour >= 0 ? '' : undefined} className={`btn primary su-next${step !== 'hi' && step !== 'done' && !filled ? ' quiet' : ''}`} onClick={next}>{label}<UiIcon name="right" size={18} /></button>
       </footer>
     </div>
   );

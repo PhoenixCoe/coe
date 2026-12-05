@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice page: four quick questions</title>
+<style>
+@font-face{font-family:'Page Sym L2';src:url(/fonts/PMCSymbolsL2.woff2) format("woff2");unicode-range:U+0022,U+0023,U+0024,U+0025,U+0026,U+0027,U+002A,U+003C,U+003E,U+003F,U+0040,U+005B,U+005D,U+005E,U+005F,U+0060,U+007B,U+007C,U+007D,U+007E,U+00A1,U+00A3,U+00A9,U+00AB,U+00AE,U+00B0,U+00B1,U+00B7,U+00BB,U+00BF,U+00D7,U+00F7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+2190,U+2191,U+2192,U+2193,U+2212,U+2713}
+@font-face{font-family:'Page Sym L4';src:url(/fonts/PMCSymbolsL4Upright.woff2) format("woff2");unicode-range:U+0022,U+0023,U+0024,U+0025,U+0026,U+0027,U+002A,U+003C,U+003E,U+003F,U+0040,U+005B,U+005D,U+005E,U+005F,U+0060,U+007B,U+007C,U+007D,U+007E,U+00A1,U+00A3,U+00A9,U+00AB,U+00AE,U+00B0,U+00B1,U+00B7,U+00BB,U+00BF,U+00D7,U+00F7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+2190,U+2191,U+2192,U+2193,U+2212,U+2713}
+@font-face{font-family:'PMC Header';src:url(/fonts/PMCHeader.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'PMC Font';src:url(/fonts/PMCFontUpright.woff2) format('woff2');font-display:swap}
+:root{--ink:#171717;--paper:#FBF6EC;--cream:#F2E4CE;--gold:#B49A57;--g1:#337957;--g2:#1A4934;--tint:#D5E8DC;--bad:#A33A2B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.1rem/1.55 'PMC Font','Courier New',monospace}
+.d,h1,h2,button{font-family:'Page Sym L2','PMC Header','Arial Narrow',Impact,sans-serif;text-transform:uppercase;font-weight:400}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px;counter-reset:q}
+.q{counter-increment:q}
+.tag{display:inline-block;padding:4px 10px 2px;background:var(--gold);border:3px solid var(--ink);font-size:1.1rem;letter-spacing:.03em}
+h1{font-size:clamp(2.6rem,8vw,4.4rem);line-height:.9;margin:16px 0 10px}
+.lead{max-width:56ch;margin:0 0 26px}
+.q{margin:0 0 22px;padding:16px 18px 18px;background:var(--paper);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--g2)}
+.q h2,.q legend{font-size:1.5rem;line-height:1.05;margin:0 0 10px;display:flex;gap:12px;align-items:flex-start;padding:0;float:left;width:100%}
+.q legend+*{clear:both}
+fieldset.q{margin-inline:0;min-width:0}
+.q h2::before,.q legend::before{content:counter(q);flex:none;display:grid;place-items:center;width:34px;height:34px;background:var(--ink);color:var(--cream);font-weight:400;padding-top:3px}
+.opt{display:flex;align-items:center;gap:12px;margin:8px 0;padding:8px 12px;border:3px solid var(--ink);background:var(--paper);cursor:pointer}
+.opt:hover{background:var(--tint)}
+.opt input{width:20px;height:20px;accent-color:var(--g1);margin:0}
+input[type=text]{width:100%;max-width:340px;height:48px;padding:0 12px;font:inherit;font-size:1.2rem;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--g2);border-radius:0}
+input[type=text]:focus{outline:none;background:var(--tint)}
+.go{margin-top:6px;min-height:52px;padding:6px 22px 2px;font-size:1.5rem;color:var(--cream);background:var(--ink);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--g2);cursor:pointer;border-radius:0}
+.go:hover{background:var(--g1);border-color:var(--g1)}.go:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--g2)}
+.mark{display:none;margin-top:10px;padding:6px 10px;font-size:1.05rem;border-left:6px solid var(--g1);background:var(--tint)}
+.mark.no{border-color:var(--bad);background:#F1D9D4}.mark.on{display:block}
+.score{display:none;margin-top:20px;font-size:2rem}.score.on{display:block}
+.fine{margin-top:34px;font-size:.95rem;opacity:.75;max-width:60ch}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag d">Practice page</span>
+  <h1>Four quick questions</h1>
+  <p class="lead">Answer these yourself, or open Coe Mini and press <b>Answer the questions</b>. It reads this page, works each one out, and fills in the boxes.</p>
+  <form id="f" autocomplete="off">
+    <fieldset class="q" data-a="7/8"><legend class="d">What is 3/4 + 1/8?</legend>
+      <label class="opt"><input type="radio" name="q1" value="5/8">5/8</label>
+      <label class="opt"><input type="radio" name="q1" value="7/8">7/8</label>
+      <label class="opt"><input type="radio" name="q1" value="1">1</label>
+      <p class="mark"></p></fieldset>
+    <fieldset class="q" data-a="11"><legend class="d">Which of these is a prime number?</legend>
+      <label class="opt"><input type="radio" name="q2" value="9">9</label>
+      <label class="opt"><input type="radio" name="q2" value="11">11</label>
+      <label class="opt"><input type="radio" name="q2" value="15">15</label>
+      <label class="opt"><input type="radio" name="q2" value="21">21</label>
+      <p class="mark"></p></fieldset>
+    <section class="q" data-a="paris"><h2>What is the capital of France?</h2>
+      <input type="text" name="q3" aria-label="Answer to question 3" placeholder="Type the answer">
+      <p class="mark"></p></section>
+    <section class="q" data-a="32"><h2>What number comes next? 2, 4, 8, 16, …</h2>
+      <input type="text" name="q4" aria-label="Answer to question 4" placeholder="Type the number">
+      <p class="mark"></p></section>
+    <button class="go" type="button" id="check">Check my answers</button>
+    <p class="score d" id="score" role="status"></p>
+  </form>
+  <p class="fine">This page only exists so you can try Coe Mini on something with real questions. Nothing you type here is saved or sent anywhere.</p>
+</main>
+<script>
+document.getElementById('check').onclick = function () {
+  var got = 0, qs = document.querySelectorAll('.q');
+  qs.forEach(function (q, i) {
+    var want = q.dataset.a, n = 'q' + (i + 1), v = '';
+    var r = q.querySelector('input[type=radio]:checked'); if (r) v = r.value; var t = q.querySelector('input[type=text]'); if (t) v = t.value;
+    var ok = v.trim().toLowerCase() === want, m = q.querySelector('.mark');
+    m.className = 'mark on' + (ok ? '' : ' no'); m.textContent = ok ? 'Right.' : (v.trim() ? 'Not quite.' : 'Not answered yet.'); if (ok) got++;
+  });
+  var s = document.getElementById('score'); s.className = 'score d on'; s.textContent = got + ' of ' + qs.length;
+};
+</script>
+</body>
+</html>

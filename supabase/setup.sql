@@ -225,3 +225,33 @@ $$;
 revoke all on function owner_find_user(text) from public, anon, authenticated;
 grant execute on function owner_find_user(text) to service_role;
 
+-- 8. One-time gifts (owner only): tokens given once. They are only spent after the day's limit is used up, and they stay until they are used.
+--    Run this once if you already ran the gifts SQL above. The Worker reads and writes it with the service key; nobody signed in can touch it from the site.
+create table if not exists topups (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  tokens bigint not null default 0,            -- what is left to spend
+  last_amount bigint not null default 0,       -- the most recent gift, for the banner
+  given_by text,
+  given_at timestamptz not null default now(), -- when the most recent gift was given
+  updated_at timestamptz not null default now()
+);
+alter table topups enable row level security;
+revoke all on topups from anon, authenticated;
+create or replace function topup_add(p_user uuid, p_n bigint, p_by text) returns bigint
+  language sql security definer set search_path = public as $$
+  insert into topups (user_id, tokens, last_amount, given_by, given_at, updated_at) values (p_user, p_n, p_n, p_by, now(), now())
+  on conflict (user_id) do update set tokens = topups.tokens + excluded.tokens, last_amount = excluded.last_amount, given_by = excluded.given_by, given_at = now(), updated_at = now()
+  returning tokens
+$$;
+create or replace function topup_take(p_user uuid, p_n bigint) returns bigint
+  language plpgsql security definer set search_path = public as $$
+declare have bigint; took bigint;
+begin
+  select tokens into have from topups where user_id = p_user for update;
+  if have is null or have <= 0 then return 0; end if;
+  took := least(have, p_n);
+  update topups set tokens = tokens - took, updated_at = now() where user_id = p_user;
+  return took;
+end $$;
+revoke all on function topup_add(uuid, bigint, text) from public, anon, authenticated;
+revoke all on function topup_take(uuid, bigint) from public, anon, authenticated;

@@ -53,7 +53,7 @@ export function Sketch({ onDone, onClose }: { onDone: (f: File) => void; onClose
           <button type="button" className="btn small" onClick={clear} disabled={blank}><UiIcon name="trash" size={14} />Clear</button>
         </div>
         <canvas ref={cv} width={W} height={H} className="sk-cv" aria-label="Drawing area" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} />
-        <p className="tx sk-tip">Draw a diagram, a maths problem or a screen layout. Then ask Coe to explain it, solve it or build it.</p>
+        <p className="tx sk-tip">Draw a diagram, a maths problem or a screen layout. Then ask me to explain it, solve it or build it.</p>
         <div className="cap-bar"><span className="cx-grow" /><button type="button" className="btn small" onClick={onClose}>Cancel</button><button type="button" className="btn gold" disabled={blank} onClick={done}><UiIcon name="send" size={16} />Add to message</button></div>
       </div>
     </Modal>

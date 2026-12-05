@@ -4,8 +4,8 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.4.12.T';
-export const COE_DATE = '4 December 2026';
+export const COE_VERSION = 'RC-2026.5.12.U';
+export const COE_DATE = '5 December 2026';
 export const COE_BETA = true;
 
 /** 1 is a, 26 is z, 27 is za, 52 is zz, 53 is zza: each extra z in front is another 26. */
@@ -29,6 +29,29 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'Coe now talks about itself as \u201cI\u201d and \u201cme\u201d, in a friendlier way. Error messages are kinder and clearer about what to do next, and their titles can have an emoji.' },
+      { where: 'mini', text: 'When you enter a wrong answer by accident, Coe Mini shows a bigger, friendlier note (\u201COops, small slip!\u201D), says what you put and what it got, and does not tell you to press Wrong when it can see what you entered. The note goes away once the right answer is in.' },
+      { where: 'mini', text: 'Coe Mini no longer reads a sign-in page or the front page of a homework site (home, dashboard) by itself. Press Find the questions if you want it to look.' },
+      { where: 'mini', text: 'If a video-help or similar pop-up is in the way of a question, Coe Mini closes it with its own cursor. It never closes cookie boxes, \u201Care you sure\u201D boxes or pop-ups that ask you something.' },
+      { where: 'mini', text: 'Jobs: you can add more steps to a job while it is running, and after it has finished, stopped or failed.' },
+      { where: 'mini', text: 'Sparx Science, and every other site Coe Mini answers on: after the questions are read, answering one no longer makes Coe Mini read them all again. A new set is still read.' },
+      { where: 'mini', text: 'Sparx Science answers use only letters, numbers, spaces and ordinary punctuation. Signs like = and \u00D7 are written as words.' },
+      { where: 'mini', text: 'The bar at the bottom of Coe Mini shows your PMC ID name, not your email.' },
+      { where: 'both', text: 'Setup now ends with a short first-time tour: where things are, what Coe can do, and quizzes and flashcards that work like the real ones. Coe Mini adds asking about a page and giving a job. Run it again from Profile.' },
+      { where: 'mini', text: 'On Coe Mini’s tour, Try it opens a practice page on the website in a new tab by itself. Dots gather round the one button to press, and Back to the tour carries on where you were.' },
+      { where: 'both', text: 'Gifts come in three kinds: a one-time amount, extra tokens every day until a date, or no limit (∞) until a date. A one-time gift stays until it is used, so what is left is still there tomorrow and does not reset with your daily tokens.' },
+      { where: 'both', text: 'Your Usage tab now lists your gifts and how much of a one-time gift is left. A gift arrives with a short reveal that you can skip, or switch off in Settings under Gift animation.' },
+      { where: 'both', text: 'Tokens are counted more honestly: a message costs what is new in it plus what comes back, so a short “hi” costs a few tokens. The daily limits are 500,000 Anonymous, 2,000,000 Free and 15,000,000 Pro, with more searches, pictures, voice, redos and checks. ∞ lifts every limit.' },
+      { where: 'both', text: 'A little extra time once you reach the daily limit (10%, never under 20,000 tokens), so a job can finish and you can make last changes.' },
+      { where: 'mini', text: 'The + opens a menu: add a file, add a link, the maths keyboard and, on a page, a job, look at the screen, highlight key points and explain a selection.' },
+      { where: 'both', text: 'Add a link in the + menu starts a message with “Read this link:”. Any link you give is read with web search before the answer.' },
+      { where: 'mini', text: 'Type what you want done on the page, like “press the buy button”, and Coe Mini does it as a job after you say yes. Questions and writing stay a normal chat.' },
+      { where: 'mini', text: 'The spinning logo no longer makes the page jump, and the buttons in setup stay in view on long screens.' },
+    ], before: ['Coe Mini read sign-in pages and the front pages of homework sites by itself, and left video pop-ups sitting over the questions.', 'On Sparx Science, answering one question made Coe Mini read the whole set again, and answers could contain signs like = and \u00D7.', 'You could not add steps to a job once it had started, and the bottom bar of Coe Mini showed your email instead of your PMC ID name.', 'Error messages and notes were short and a bit blunt, and Coe sometimes spoke about itself as \u201CCoe\u201D.', 'A simple \u201Chi\u201D could cost thousands of tokens, a gift could not be told apart from your daily tokens, and the + only added a file.'],
+  },
+  {
+    v: 'RC-2026.4.12.T', date: '4 December 2026',
     items: [
       { where: 'both', text: 'Coe no longer starts an answer and then writes it again from scratch. It checks quietly, and only the big Deep Work jobs are held back to be checked. Everything else is written once.' },
       { where: 'both', text: 'Maths is always drawn in the maths font now, even a short one like x squared, and even when the AI forgets to wrap it properly.' },

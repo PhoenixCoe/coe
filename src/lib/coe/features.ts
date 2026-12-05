@@ -136,7 +136,11 @@ const R: Row[] = [
   ['account', 'bolt', 'Your own AI key', 'Plug in OpenAI, Anthropic, Google, Groq, Mistral and more, or a model on your own computer.', 'pro'],
   ['account', 'backup', 'Backup and restore', 'Save everything as a file and open it again anywhere.', 'free'],
   ['account', 'shield', 'Delete everything', 'Remove every chat and forget every saved key in two taps.', 'free'],
-  ['account', 'medal', 'More with Pro', 'Four times the tokens a day (4,000,000), the Deep model and the big tools.', 'pro'],
+  ['account', 'medal', 'More with Pro', 'Seven and a half times the tokens a day (15,000,000), far more searches and pictures, the Deep model and the big tools.', 'pro'],
+  ['world', 'link', 'Add a link', 'Choose Add a link in the + menu, paste an address and ask. I read the page with web search before I answer.', 'both'],
+  ['chat', 'edit', 'Say the job', 'In Coe Mini, type what to do on the page, such as \u201cpress the buy button\u201d, and I do it as a job after you say yes.', 'free'],
+  ['feel', 'sparkle', 'A first-time tour', 'After setup comes a short tour with practice pages to try. Run it again any time from Profile.', 'free'],
+  ['account', 'star', 'A reveal for gifts', 'When you are given tokens, a short animation shows what you got. You can skip it, or switch it off in Settings.', 'free'],
 ];
 
 export const FEATURES: Feature[] = R.map(([group, icon, title, text, plan, wow]) => ({ group, icon, title, text, plan, wow: !!wow }));

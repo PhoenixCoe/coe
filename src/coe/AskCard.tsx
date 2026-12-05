@@ -32,7 +32,7 @@ export function AskCard({ code, closed, id, send }: { code: string; closed: bool
   const [done, setDone] = useState<string | null>(() => { try { return localStorage.getItem(keyOf(id)); } catch { return null; } });
   const timer = useRef<number | null>(null);
   useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
-  if (!closed) return <div className="ask ask-wait tx"><UiIcon name="chat" size={18} />Coe has a question…</div>;
+  if (!closed) return <div className="ask ask-wait tx"><UiIcon name="chat" size={18} />I have a question…</div>;
   if (!qs) return null;
   const get = (q: Q): A => (q.id in ans ? ans[q.id] : q.type === 'slider' ? q.def : q.type === 'multi' ? [] : null);
   const set = (q: Q, v: A) => setAns((o) => ({ ...o, [q.id]: v }));
@@ -44,7 +44,7 @@ export function AskCard({ code, closed, id, send }: { code: string; closed: bool
 
   if (done) return (
     <div className="ask done" role="status"><span className="ask-dn d"><UiIcon name="check" size={16} />Answered</span>
-      <p className="tx ask-sum">{done.startsWith('My answers:') ? done.replace('My answers:\n', '').split('\n').map((l) => l.replace(/^- /, '')).join(' · ') : 'Left it to Coe.'}</p></div>
+      <p className="tx ask-sum">{done.startsWith('My answers:') ? done.replace('My answers:\n', '').split('\n').map((l) => l.replace(/^- /, '')).join(' · ') : 'You left it to me.'}</p></div>
   );
 
   const q = qs[Math.min(at, qs.length - 1)], v = get(q), last = at >= qs.length - 1, many = qs.length > 1;
@@ -63,10 +63,10 @@ export function AskCard({ code, closed, id, send }: { code: string; closed: bool
     else set(q, on ? (v as string[]).filter((x) => x !== o) : [...(Array.isArray(v) ? v : []), o]);
   };
   return (
-    <form className="ask" aria-label="Coe has a question" onSubmit={(e) => { e.preventDefault(); next(); }}
+    <form className="ask" aria-label="I have a question" onSubmit={(e) => { e.preventDefault(); next(); }}
       onKeyDown={(e) => { if ((e.target as HTMLElement).tagName === 'INPUT') return; const n = Number(e.key); if (n >= 1 && n <= opts.length) { e.preventDefault(); choose(opts[n - 1]); } }}>
       {many && <div className="ask-prog" role="progressbar" aria-valuemin={1} aria-valuemax={qs.length} aria-valuenow={at + 1} aria-label={`Question ${at + 1} of ${qs.length}`}>{qs.map((x, k) => <i key={x.id} className={k < at ? 'done' : k === at ? 'now' : ''} />)}</div>}
-      <div className="ask-top d"><span>Coe asks</span>{many && <span className="ask-of">{at + 1} / {qs.length}</span>}</div>
+      <div className="ask-top d"><span>I’d like to ask</span>{many && <span className="ask-of">{at + 1} / {qs.length}</span>}</div>
       <fieldset className="ask-q" key={q.id}>
         <legend className="ask-l d">{q.question}</legend>
         {(q.type === 'choice' || q.type === 'multi' || q.type === 'yesno') && (
@@ -83,7 +83,7 @@ export function AskCard({ code, closed, id, send }: { code: string; closed: bool
       </fieldset>
       <div className="ask-acts">
         {at > 0 && <button type="button" className="ask-b" aria-label="Back" title="Back" onClick={() => setAt((n) => Math.max(0, n - 1))}><UiIcon name="left" size={18} /></button>}
-        <button type="button" className="ask-skip tx" disabled={!send} onClick={() => finish('Choose sensible answers yourself and carry on.')}>Let Coe decide</button>
+        <button type="button" className="ask-skip tx" disabled={!send} onClick={() => finish('Choose sensible answers yourself and carry on.')}>Choose for me</button>
         <span className="cx-grow" />
         <button type="submit" className="btn gold ask-go" disabled={!send}>{last ? 'Send' : 'Next'}<UiIcon name={last ? 'send' : 'right'} size={16} /></button>
       </div>

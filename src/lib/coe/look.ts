@@ -6,7 +6,7 @@ export const LEADS: { id: Lead; name: string; blurb: string; page: string; edge:
   { id: 'gold', name: 'Gold', blurb: 'Warm', page: '#B49A57', edge: '#171717' },
   { id: 'green', name: 'Theme', blurb: '', page: '#1A4934', edge: '#F2E4CE' },   // the page takes the accent colour, so it is not always green
 ];
-const LEAD = 'pmc:coe:lead', SFX = 'pmc:coe:sfx', PING = 'pmc:coe:ping', LOOKAT = 'pmc:coe:look-at';
+const LEAD = 'pmc:coe:lead', SFX = 'pmc:coe:sfx', PING = 'pmc:coe:ping', LOOKAT = 'pmc:coe:look-at', GIFTFX = 'pmc:coe:gift-fx';
 /** When the page colour or accent was last changed on this device. Coe Mini compares it, so the newest choice wins in both. */
 const stampLook = (at?: number) => { try { localStorage.setItem(LOOKAT, String(at ?? Date.now())); } catch { /* storage blocked */ } };
 export function loadLead(): Lead { try { const v = localStorage.getItem(LEAD); return LEADS.some((l) => l.id === v) ? (v as Lead) : 'cream'; } catch { return 'cream'; } }
@@ -75,6 +75,9 @@ export const sfxOn = () => { try { return localStorage.getItem(SFX) === '1'; } c
 /** Tell me when a reply is ready (a soft chime and a mark in the tab title, only while this tab is not on screen). On unless switched off. */
 export const pingOn = () => { try { return localStorage.getItem(PING) !== '0'; } catch { return true; } };
 export function setPing(v: boolean) { try { localStorage.setItem(PING, v ? '1' : '0'); } catch { /* storage blocked */ } try { window.dispatchEvent(new CustomEvent('pmc:coe-look')); } catch { /* no window */ } }
+/** The little celebration when I give you tokens. On unless you turn it off. */
+export const giftFxOn = () => { try { return localStorage.getItem(GIFTFX) !== '0'; } catch { return true; } };
+export function setGiftFx(v: boolean) { try { localStorage.setItem(GIFTFX, v ? '1' : '0'); } catch { /* storage blocked */ } try { window.dispatchEvent(new CustomEvent('pmc:coe-look')); } catch { /* no window */ } }
 let baseTitle = '';
 /** The tab title: the chat you are on, then " - PMC Coe"; just "PMC Coe" when no chat is open. A "Reply ready" dot in the title is kept while it shows. */
 export function setPageTitle(t: string) {
@@ -104,7 +107,7 @@ export async function setNotify(v: boolean): Promise<'on' | 'off' | 'blocked' | 
   if (p === 'default') { try { p = await Notification.requestPermission(); } catch { p = 'denied'; } }
   if (p !== 'granted') { try { localStorage.setItem(NOTE, '0'); } catch { /* storage blocked */ } tell(); return 'blocked'; }
   try { localStorage.setItem(NOTE, '1'); } catch { /* storage blocked */ }
-  tell(); void showNote('Coe', 'Notifications are on. Coe will tell you here when a reply is ready.'); return 'on';
+  tell(); void showNote('Coe', 'Notifications are on. I will tell you here when a reply is ready.'); return 'on';
 }
 /** A reply finished while the person was on another tab: a notification if they asked for one, a chime, and a dot in the tab title until they come back. */
 export function replyReady() {

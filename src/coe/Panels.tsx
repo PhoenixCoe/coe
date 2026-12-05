@@ -113,7 +113,7 @@ export function SettingsPanel({ owner, onClearFiles, settings, set, tab: tabIn, 
 
       {tab === 'connect' && (
         <div className="cx-form">
-          <p className="tx cx-small">This is Coe&apos;s own server, the one everyone uses by default. Only you see this tab.</p>
+          <p className="tx cx-small">This is my own server, the one everyone uses by default. Only you see this tab.</p>
           <div className="cx-fr"><label className="label" htmlFor="cx-url">Server address</label>
             <input id="cx-url" className="cx-in" value={settings.serverUrl} placeholder="https://coe-ai.your-name.workers.dev" spellCheck={false} autoComplete="off" onChange={(e) => up({ serverUrl: e.target.value })} /></div>
           <div className="cx-fr"><label className="label" htmlFor="cx-code">Access code (if you set one)</label>
@@ -127,8 +127,8 @@ export function SettingsPanel({ owner, onClearFiles, settings, set, tab: tabIn, 
 
       {tab === 'ai' && (
         <div className="cx-form">
-          <div className="cx-fr"><span className="label" id="cx-use">Which AI does Coe use?</span>
-            <Seg labelledBy="cx-use" value={pro ? settings.mode : 'server'} onChange={(mode) => { if (!pro && mode === 'key') return; up({ mode }); setTest({ state: 'idle', text: '' }); }} options={[{ value: 'server', label: 'Coe\u2019s AI' }, { value: 'key', label: pro ? 'My own key' : 'My own key (Pro)' }]} /></div>
+          <div className="cx-fr"><span className="label" id="cx-use">Which AI do I use?</span>
+            <Seg labelledBy="cx-use" value={pro ? settings.mode : 'server'} onChange={(mode) => { if (!pro && mode === 'key') return; up({ mode }); setTest({ state: 'idle', text: '' }); }} options={[{ value: 'server', label: 'Built-in AI' }, { value: 'key', label: pro ? 'My own key' : 'My own key (Pro)' }]} /></div>
           {!pro ? (
             <div className="cx-lock">
               <b className="d">Your own key is part of Pro.</b>
@@ -139,7 +139,7 @@ export function SettingsPanel({ owner, onClearFiles, settings, set, tab: tabIn, 
               </div>
             </div>
           ) : settings.mode !== 'key' ? (
-            <p className="tx">Coe is using its own AI, so there is nothing to set up. Switch to <b>My own key</b> above to use a key of your own.</p>
+            <p className="tx">I am using my own AI, so there is nothing to set up. Switch to <b>My own key</b> above to use a key of your own.</p>
           ) : (
             <>
               <div className="cx-fr"><label className="label" htmlFor="cx-prov">Company</label>
@@ -153,13 +153,13 @@ export function SettingsPanel({ owner, onClearFiles, settings, set, tab: tabIn, 
                 <summary>Address and model names</summary>
                 <div className="cx-fr"><label className="label" htmlFor="cx-base">API address</label>
                   <input id="cx-base" className="cx-in" value={settings.bases[o.p.id] ?? ''} placeholder={o.p.base || 'https://api.example.com/v1'} spellCheck={false} autoComplete="off" onChange={(e) => setBase(e.target.value)} /></div>
-                <p className="tx cx-small">Which model sits behind each Coe model. Leave empty for the usual ones.</p>
+                <p className="tx cx-small">Which model sits behind each of my models. Leave empty for the usual ones.</p>
                 {COE_MODELS.map((m) => (
                   <div key={m.key} className="cx-fr"><label className="label" htmlFor={`cx-m-${m.key}`}>{m.name}</label>
                     <input id={`cx-m-${m.key}`} className="cx-in" value={settings.models[o.p.id]?.[m.key] ?? ''} spellCheck={false} placeholder={o.p.models[m.key] || 'model name'} onChange={(e) => setModel(m.key, e.target.value)} /></div>
                 ))}
               </details>
-              <p className="cx-warn tx"><b className="d">Only on your own device.</b> The key is saved in this browser and sent straight to {who}, not through Coe. Anyone who can open this browser can use it, so never do this on a shared or school computer. Some companies do not allow this from a web page. If the test says it cannot reach them, that is why.</p>
+              <p className="cx-warn tx"><b className="d">Only on your own device.</b> The key is saved in this browser and sent straight to {who}, not through me. Anyone who can open this browser can use it, so never do this on a shared or school computer. Some companies do not allow this from a web page. If the test says it cannot reach them, that is why.</p>
               <div className="cx-actions">
                 <button type="button" className="btn gold" disabled={!ck.ok || test.state === 'busy'} onClick={() => run('key')}>{test.state === 'busy' ? 'Testing' : 'Test my key'}</button>
                 <button type="button" className="btn" disabled={!o.key} onClick={() => { setKey(''); setTest({ state: 'idle', text: '' }); }}>Forget this key</button>

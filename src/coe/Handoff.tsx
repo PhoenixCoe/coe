@@ -57,9 +57,9 @@ export function SwitchNote({ code, closed, ask }: { code: string; closed: boolea
   if (!closed) return null;
   const j = parse(code), text = String(j.text ?? '').slice(0, 2000).trim();
   return (
-    <div className="mini-need" role="group" aria-label="This needs Coe">
-      <b className="d">This one is for Coe</b>
-      <p className="tx">Coe Mini could not do this, but Coe can. You are in Coe now.</p>
+    <div className="mini-need" role="group" aria-label="This needs me">
+      <b className="d">This one is for me</b>
+      <p className="tx">Coe Mini could not do this, but I can. You are on the website now.</p>
       {text && ask && <div className="cm-act"><button type="button" className="btn primary" onClick={() => ask(text)}>Do it here</button></div>}
     </div>
   );

@@ -23,7 +23,7 @@ export function Timers({ timing }: { timing: Timing }) {
   const [, tick] = useState(0);
   useEffect(() => { const t = window.setInterval(() => tick((n) => n + 1), 500); return () => window.clearInterval(t); }, []);
   return (
-    <div className="tm" role="timer" aria-live="off" aria-label="How long Coe has been working">
+    <div className="tm" role="timer" aria-live="off" aria-label="How long I have been working">
       <span className="tm-c tot"><b className="d">Total</b><i>{clock(total(timing))}</i></span>
     </div>
   );

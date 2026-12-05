@@ -92,10 +92,10 @@ async function explain(res: Response): Promise<CoeError> {
   if (res.status === 402 || code === 'credits') return new CoeError('credits', message);
   if (code === 'plan') return new CoeError('plan', message);
   if (res.status === 401 && code === 'signin') return new CoeError('signin', message);
-  if (res.status === 401 || res.status === 403) return new CoeError('refused', message || 'The server turned that down. Check the key or the access code in Settings.');
-  if (res.status === 429) return new CoeError('limit', message || 'Too many requests just now. Wait a moment and try again.');
-  if (res.status === 400 || res.status === 404 || res.status === 413) return new CoeError('bad', message || 'The server could not use that. Check the model name in Settings, or send less.');
-  return new CoeError('server', message || `The server had a problem (${res.status}). Try again in a moment.`);
+  if (res.status === 401 || res.status === 403) return new CoeError('refused', message || 'The server turned that down, so I couldn’t get in. Please check the key or the access code in Settings.');
+  if (res.status === 429) return new CoeError('limit', message || 'That was a lot of requests at once. Please wait a moment and try again.');
+  if (res.status === 400 || res.status === 404 || res.status === 413) return new CoeError('bad', message || 'The server couldn’t use that. Please check the model name in Settings, or send a little less.');
+  return new CoeError('server', message || `The server had a problem (${res.status}). Please try again in a moment.`);
 }
 
 /** The owner's TRIGGER-NAME messages: a ready-made reply, written out like a real one. Nothing is sent to the AI and no tokens are used; tool blocks in it still run for real. For anyone but the owner this returns null and the message goes through as usual. */
@@ -131,12 +131,12 @@ export async function stream(s: CoeSettings, r: Request, onText?: (soFar: string
   try { if (pretend === 'offline') throw new TypeError('Failed to fetch'); res = await fetch(url, { method: 'POST', headers, body: body(s, r), signal: r.signal }); }
   catch (e) {
     if ((e as Error).name === 'AbortError') return { text: '', stopped: true, cut: false };
-    throw new CoeError('network', 'Could not reach the server. Check its address in Settings, and that it allows this site.');
+    throw new CoeError('network', 'I couldn’t reach the server. Please check its address in Settings, and that it allows this site.');
   }
   if (!res.ok) throw await explain(res);
   const hu = res.headers.get('x-coe-used'), hl = res.headers.get('x-coe-limit');
   let credits: Reply['credits'] = hu !== null && hl !== null ? { used: Number(hu), limit: Number(hl), plan: res.headers.get('x-coe-plan') || 'free' } : undefined;
-  if (!res.body) throw new CoeError('server', 'The server sent nothing back.');
+  if (!res.body) throw new CoeError('server', 'The server sent nothing back, so I have nothing to show. Please try again.');
 
   let text = '', inTokens: number | undefined, outTokens: number | undefined, cut = false;
   try {
@@ -148,18 +148,18 @@ export async function stream(s: CoeSettings, r: Request, onText?: (soFar: string
         if (j.type === 'content_block_delta' && j.delta?.type === 'text_delta') { text += j.delta.text; onText?.(text); }
         else if (j.type === 'message_start') inTokens = j.message?.usage?.input_tokens;
         else if (j.type === 'message_delta') { outTokens = j.usage?.output_tokens ?? outTokens; if (j.delta?.stop_reason === 'max_tokens') cut = true; }
-        else if (j.type === 'error') throw new CoeError('server', j.error?.message || 'The model stopped with an error.');
+        else if (j.type === 'error') throw new CoeError('server', j.error?.message || 'The model stopped with an error. Please try again.');
       } else {
         const t = j.choices?.[0]?.delta?.content; if (t) { text += t; onText?.(text); }
         if (j.choices?.[0]?.finish_reason === 'length') cut = true;
         if (j.usage) { inTokens = j.usage.prompt_tokens; outTokens = j.usage.completion_tokens; }
-        if (j.error) throw new CoeError('server', j.error.message || 'The model stopped with an error.');
+        if (j.error) throw new CoeError('server', j.error.message || 'The model stopped with an error. Please try again.');
       }
     }
   } catch (e) {
     if ((e as Error).name === 'AbortError') return { text, inTokens, outTokens, stopped: true, cut, credits };
     if (e instanceof CoeError) throw e;
-    if (!text) throw new CoeError('network', 'The connection dropped before a reply came back.');
+    if (!text) throw new CoeError('network', 'The connection dropped before I could finish. Please try again.');
   }
   return { text, inTokens, outTokens, stopped: false, cut, credits };
 }

@@ -112,11 +112,11 @@ export function Workspace({ files, convTitle, messages, tab: tabIn, onChange, on
       </header>
       <div className="fl-tabs seg" role="tablist" aria-label="Files">
         <button type="button" role="tab" aria-selected={tab === 'sent'} aria-pressed={tab === 'sent'} onClick={() => setTab('sent')}>You sent{sent.length ? <em>{sent.length}</em> : null}</button>
-        <button type="button" role="tab" aria-selected={tab === 'made'} aria-pressed={tab === 'made'} onClick={() => setTab('made')}>Coe sent{made.length ? <em>{made.length}</em> : null}</button>
+        <button type="button" role="tab" aria-selected={tab === 'made'} aria-pressed={tab === 'made'} onClick={() => setTab('made')}>I sent{made.length ? <em>{made.length}</em> : null}</button>
         <button type="button" role="tab" aria-selected={tab === 'project'} aria-pressed={tab === 'project'} onClick={() => setTab('project')}>Project{real.length ? <em>{real.length}</em> : null}</button>
       </div>
       {tab === 'sent' && <div className="fl-body">{list(sent, 'Nothing sent yet. Pictures and files you add to a message show up here.')}</div>}
-      {tab === 'made' && <div className="fl-body">{list(made, 'Nothing yet. Pictures and files Coe makes show up here.')}</div>}
+      {tab === 'made' && <div className="fl-body">{list(made, 'Nothing yet. Pictures and files I make show up here.')}</div>}
       {tab === 'project' && (
         <>
           <div className="fl-bar">
@@ -128,7 +128,7 @@ export function Workspace({ files, convTitle, messages, tab: tabIn, onChange, on
           <div className="cx-ws-body">
             <nav className="cx-ws-list" aria-label="Project files">
               <ul role="tree" className="fl-tree">{tree.map((n) => row(n, 0))}</ul>
-              {!real.length && <p className="tx cx-small">Nothing here yet. Ask Coe to build something, and its files and folders show up here.</p>}
+              {!real.length && <p className="tx cx-small">Nothing here yet. Ask me to build something, and the files and folders show up here.</p>}
             </nav>
             <div className="cx-ws-main">
               {sel && sel in files ? <>
