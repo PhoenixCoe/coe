@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.5.12.V';
+export const COE_VERSION = 'RC-2026.5.12.W';
 export const COE_DATE = '5 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,12 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'The square rings are gone from the gift reveal. When the box pops, only the ripple of little dots spreads out.' },
+    ], before: ['The gift reveal had square rings as well as the dot ripple.'],
+  },
+  {
+    v: 'RC-2026.5.12.V', date: '5 December 2026',
     items: [
       { where: 'both', text: 'The gift reveal is much smoother. The box, the lid, the confetti and the counting number all move without stuttering, and a ripple of little dots spreads out from the box.' },
       { where: 'both', text: 'A gift now waits for you instead of popping open on its own. The banner shows a shut gift box with an Open your gift button, and the reveal plays when you press it.' },

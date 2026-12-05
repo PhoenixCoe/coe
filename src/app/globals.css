@@ -3734,8 +3734,6 @@ html[data-motion='off'] .gift-bn, html[data-motion='off'] .gift-bn-i { animation
 .gfx-crate.pop .gfx-lid { animation: gfx-lid calc(0.95s * var(--k)) cubic-bezier(0.12, 0.75, 0.3, 1) forwards; }
 @keyframes gfx-release { from { scale: 1.09 0.84; } }
 @keyframes gfx-lid { 0% { opacity: 1; } 65% { opacity: 1; } 100% { translate: 36px -250px; rotate: 28deg; opacity: 0; } }
-.gfx-pulse { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border: 8px solid var(--cream); opacity: 0; will-change: transform, opacity; } .gfx-pulse.go { animation: gfx-pulse calc(0.8s * var(--k)) cubic-bezier(0.1, 0.7, 0.2, 1) forwards; } .gfx-pulse.b { border-color: var(--gold); animation-delay: calc(0.12s * var(--k)); }
-@keyframes gfx-pulse { 0% { scale: 0.3; opacity: 1; } 100% { scale: 5; opacity: 0; } }
 .gfx-rp { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .gfx-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .gfx-card { position: relative; z-index: 4; width: min(420px, calc(100% - 36px)); padding: 40px 20px 20px; display: grid; justify-items: center; gap: 12px; text-align: center; background: var(--cream); color: var(--ink); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--g2); will-change: transform, opacity; animation: gfx-slam calc(0.7s * var(--k)) var(--spring) backwards; }

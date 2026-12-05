@@ -13,7 +13,7 @@ const Star = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="406 8 780 780" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" clipRule="evenodd" d={STAR} /></svg>
 );
 
-/** The little celebration when tokens are given: a crate drops and bounces, shakes, winds up and pops, flat confetti flies, and a card says how much and for how long. Skip, Esc or Awesome! closes it. The same one is in Coe Mini. */
+/** The little celebration when tokens are given: a crate drops and bounces, shakes, winds up and pops, flat confetti flies and a ripple of dots spreads out, and a card says how much and for how long. Skip, Esc or Awesome! closes it. The same one is in Coe Mini. */
 export function GiftCelebration({ kind, amount, chip, onClose }: { kind: GiftKind; amount: number; chip: string; onClose: () => void }) {
   const motion = typeof document === 'undefined' ? 'full' : document.documentElement.dataset.motion || 'full';
   const still = motion === 'off', slow = motion === 'calm' ? 1.5 : 1;
@@ -48,7 +48,6 @@ export function GiftCelebration({ kind, amount, chip, onClose }: { kind: GiftKin
       <button type="button" className="gfx-skip" onClick={onClose}>Skip</button>
       {stage < 4 && (
         <div className="gfx-stage" aria-hidden="true">
-          <div className={`gfx-pulse${stage >= 3 ? ' go' : ''}`} /><div className={`gfx-pulse b${stage >= 3 ? ' go' : ''}`} />
           <div className={`gfx-crate${stage === 1 ? ' shake' : ''}${stage === 2 ? ' wind' : ''}${stage >= 3 ? ' pop' : ''}`}><div className="gfx-box" /><div className="gfx-lid"><i><Star size={42} /></i></div></div>
         </div>
       )}
