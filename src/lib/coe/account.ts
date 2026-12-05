@@ -55,10 +55,10 @@ export const onStatus = (fn: () => void) => { window.addEventListener('pmc:coe-s
 
 // ---------------------------------------------------------------- the small daily allowances (Deep Work, searches, pictures, PMC App runs)
 const QKEY = 'pmc:coe:quota';
-interface Local { day: string; work: number; search: number; image: number; app: number; voice: number }
+interface Local { day: string; work: number; search: number; image: number; app: number; voice: number; mini: number }
 const today = () => new Date().toISOString().slice(0, 10);
 function local(): Local {
-  const z: Local = { day: today(), work: 0, search: 0, image: 0, app: 0, voice: 0 };
+  const z: Local = { day: today(), work: 0, search: 0, image: 0, app: 0, voice: 0, mini: 0 };
   try { const r = JSON.parse(localStorage.getItem(QKEY) || 'null'); if (r && r.day === z.day) return { ...z, ...r }; } catch { /* none */ }
   return z;
 }
