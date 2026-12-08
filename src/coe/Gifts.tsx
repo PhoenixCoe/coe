@@ -100,9 +100,9 @@ export function GiftBanner() {
     <>
     {playing === it.key && <GiftCelebration key={`fx-${it.key}`} kind={it.fx.kind} amount={it.fx.amount} chip={it.fx.chip} onClose={endFx} />}
     <div className={`gift-bn${waiting ? ' wait' : ''}`} role="status" key={it.key}>
-      <span className="gift-bn-i" aria-hidden>🎁</span>
+      <span className="gift-bn-i" aria-hidden><UiIcon name="sparkle" size={28} /></span>
       <div className="gift-bn-t">
-        <b className="d gift-bn-h">You’ve been given a gift! 🎉</b>
+        <b className="d gift-bn-h">You’ve been given a gift</b>
         {waiting ? <p className="tx">Open it to see what is inside.</p> : <p className="tx"><b>{it.bold}</b>{it.rest}</p>}
       </div>
       {waiting && <button type="button" className="btn small gift-bn-open" onClick={() => setPlaying(it.key)}>Open your gift</button>}

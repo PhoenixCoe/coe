@@ -1495,7 +1495,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
                     {settings.timers && !live && m.role === 'assistant' && turnEnd && !m.error && (() => { const tk = [...parts].reverse().find((x) => x.took)?.took; return tk ? <TookLine took={tk} /> : null; })()}
                     {m.role === 'assistant' && turnEnd && parts.some((x) => x.refund) && <p className="cx-refund tx"><UiIcon name="refresh" size={14} /><span>{fmtTok(parts.reduce((n, x) => n + (x.refund ?? 0), 0))} tokens given back.</span><button type="button" className="cx-link" onClick={() => { setTab('usage'); setPanel('settings'); }}>See refunds</button></p>}
                     {m.role === 'assistant' && (m.stopped || m.cut) && !m.error && <p className="cx-flag tx">{m.stopped ? 'You stopped this reply.' : 'This reply reached its length limit. Say “continue” to carry on.'}</p>}
-                    {!live && (
+                    {!live && !(m.role === 'assistant' && m.error && !agg.text) && (
                       <div className="cx-acts">
                         {(m.role === 'assistant' ? agg.text : m.text) && <button type="button" className="cx-act" title="Copy" aria-label="Copy" onClick={() => copyMsg(m.role === 'assistant' ? agg : m)}><UiIcon name="copy" size={14} />Copy</button>}
                         {m.role === 'assistant' && m.checked && <CheckChip kind={m.checked} fix={m.fix} />}
@@ -1651,7 +1651,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
               <span className="cx-grow" />
               <button type="button" className="btn small cd-x" aria-label="Close Code check" onClick={() => setTool(false)}><UiIcon name="close" size={18} />Close</button>
             </header>
-            <p className="cd-explain tx">Paste some code and I find the mistakes and shows how to fix them. Nothing is sent until you ask. Press <b>Back to chat</b> (or Esc) when you are done. Your code is kept.</p>
+            <p className="cd-explain tx">Paste some code and I will find the mistakes and show how to fix them. Nothing is sent until you ask. Press <b>Back to chat</b> (or Esc) when you are done. Your code is kept.</p>
             <Suspense fallback={<p className="tx" role="status">Opening Code check…</p>}><Check key={checkKey} settings={settings} onUsed={() => setUse(usage())} onSettings={() => { setTool(false); openSetup(); }} onUpgrade={setUpgrade} say={say} /></Suspense>
             <div className="cd-foot"><button type="button" className="btn gold" onClick={() => setTool(false)}><UiIcon name="left" size={18} />Back to chat</button></div>
           </div>

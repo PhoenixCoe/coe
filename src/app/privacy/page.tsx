@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteFooter } from '@/ui/SiteFooter';
+import { UiIcon } from '@/ui/icons';
 
 export const metadata: Metadata = { title: 'Privacy', description: 'What Coe and Coe Mini keep, why, who sees it, and how you stay in charge. For everyone, wherever you live.' };
 
@@ -98,7 +99,13 @@ const GROUPS: Group[] = [
 
 export default function Page() {
   return (
-    <main className="pv">
+    <main className="pn">
+      <i className="ht" aria-hidden><i /><i /><i /></i>
+      <header className="pn-isl">
+        <Link className="isl-b" href="/" aria-label="Back to Coe" title="Back to Coe"><UiIcon name="left" size={22} /></Link>
+        <h2 className="isl-title d">Privacy</h2>
+      </header>
+      <div className="pn-in pv">
       <h1 className="d">Privacy</h1>
       <p className="tx pv-lead">Coe and Coe Mini, in plain words. Updated {UPDATED}.</p>
       {GROUPS.map((g) => (
@@ -112,6 +119,7 @@ export default function Page() {
       <p className="tx pv-end">Questions: contact@pmcstudios.uk</p>
       <Link className="btn gold" href="/">Back to Coe</Link>
       <SiteFooter />
+      </div>
     </main>
   );
 }

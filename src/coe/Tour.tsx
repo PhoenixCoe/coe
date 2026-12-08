@@ -132,13 +132,17 @@ export function TourStudy({ host, kind }: { host: RefObject<HTMLElement | null>;
   }, [host, quiz]);
   return (
     <>
-      <h1 className="su-h d">{quiz ? TOUR_QUIZ_H : TOUR_CARD_H}</h1>
-      <div className="tr-study one" ref={stage} onPointerDownCapture={touched} onKeyDownCapture={touched}>
-        <div className={quiz ? 'tr-qzfig' : 'tr-fcfig'} key={`${kind}${round}`}><StudyBlock lang={quiz ? 'quiz' : 'flashcards'} code={quiz ? TOUR_QUIZ : TOUR_CARDS} closed /></div>
-        <svg ref={cur} className="tr-cur" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M5 3l13 8-6 2-2 6z" fill="#171717" stroke="#F2E4CE" strokeWidth="1.6" strokeLinejoin="miter" /></svg>
+      <div className="tr-duo">
+        <div className="tr-copy">
+          <h1 className="su-h d">{quiz ? TOUR_QUIZ_H : TOUR_CARD_H}</h1>
+          <ul className="tr-lines">{(quiz ? TOUR_QUIZ_PTS : TOUR_CARD_PTS).map((p) => <li key={p} className="tx">{p}</li>)}</ul>
+          <p className={`tr-try tx${hint ? ' t-on' : ''}`}><span className="pn-i" aria-hidden="true"><UiIcon name="info" size={14} strokeWidth={3} /></span><span>{quiz ? TOUR_QUIZ_TRY : TOUR_CARD_TRY}</span></p>
+        </div>
+        <div className="tr-study one" ref={stage} onPointerDownCapture={touched} onKeyDownCapture={touched}>
+          <div className={quiz ? 'tr-qzfig' : 'tr-fcfig'} key={`${kind}${round}`}><StudyBlock lang={quiz ? 'quiz' : 'flashcards'} code={quiz ? TOUR_QUIZ : TOUR_CARDS} closed /></div>
+          <svg ref={cur} className="tr-cur" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M5 3l13 8-6 2-2 6z" fill="#171717" stroke="#F2E4CE" strokeWidth="1.6" strokeLinejoin="miter" /></svg>
+        </div>
       </div>
-      <p className={`tr-try tx${hint ? ' t-on' : ''}`}><span className="pn-i" aria-hidden="true"><UiIcon name="info" size={14} strokeWidth={3} /></span><span>{quiz ? TOUR_QUIZ_TRY : TOUR_CARD_TRY}</span></p>
-      <ul className="tr-lines">{(quiz ? TOUR_QUIZ_PTS : TOUR_CARD_PTS).map((p) => <li key={p} className="tx">{p}</li>)}</ul>
     </>
   );
 }

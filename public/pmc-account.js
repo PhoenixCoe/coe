@@ -133,7 +133,7 @@
     + '.pa-manage.pa-solid{justify-content:center;min-height:46px;padding:6px 14px;background:#171717;color:#F2E4CE;border:3px solid #171717;font-family:var(--d,"PMC Header","Shoulders","Arial Narrow",Impact,sans-serif);text-transform:uppercase;font-size:1.3rem;letter-spacing:.03em;line-height:1}'
     + '.pa-manage.pa-solid:hover,.pa-manage.pa-solid:focus-visible{background:#F2E4CE;color:#171717}'
     + '.pa-hd .pa-manage.pa-solid{flex:1 1 100%;width:auto}'
-    + '.pa-foot{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 2px;font-size:.78rem}'
+    + '.pa-foot{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 2px;font-size:.88rem}'
     + '.pa-foot a{color:#171717;text-decoration:underline;text-underline-offset:3px}'
     + '.pa-foot a:hover,.pa-foot a:focus-visible{background:#171717;color:#F2E4CE;text-decoration:none;outline:none}'
     + '.pa-scrim{position:fixed;inset:0;z-index:2147482999;overflow:hidden;background:rgba(23,23,23,.46);opacity:0;transition:opacity .3s cubic-bezier(.7,0,.2,1)}'

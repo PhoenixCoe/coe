@@ -142,7 +142,7 @@ export function Setup({ s, save, onClose }: { s: CoeSettings; save: (patch: Part
                     </button></li>
                   ))}
                   <li><button type="button" className="su-row add d" disabled={busy} onClick={() => toPmc('signin')}>Use another account</button></li>
-                </ul> : <button type="button" data-first className="btn primary su-btn1" disabled={busy} onClick={() => toPmc('signin')}>{busy ? 'Opening' : 'Sign in'}</button>}
+                </ul> : <button type="button" data-first className="btn su-btn1" disabled={busy} onClick={() => toPmc('signin')}>{busy ? 'Opening' : 'Sign in'}</button>}
                 <button type="button" className="su-lk tx" disabled={busy} onClick={() => toPmc('create')}>Create an account</button>
               </div>
             </div>
@@ -211,7 +211,7 @@ export function Setup({ s, save, onClose }: { s: CoeSettings; save: (patch: Part
         </>}
       </main>
 
-      <footer className="su-nav">
+      <footer className={`su-nav${i === 0 ? ' solo' : ''}${tour >= 0 ? ' wide' : ''}`}>
         {i > 0 ? <button type="button" className="btn su-back" onClick={back}><UiIcon name="left" size={18} />Back</button> : <span />}
         <button type="button" data-first={(step === 'hi' && !askAcct) || step === 'done' || tour >= 0 ? '' : undefined} className={`btn primary su-next${step !== 'hi' && step !== 'done' && !filled ? ' quiet' : ''}`} onClick={next}>{label}<UiIcon name="right" size={18} /></button>
       </footer>

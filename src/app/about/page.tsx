@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteFooter } from '@/ui/SiteFooter';
+import { UiIcon } from '@/ui/icons';
 import { COE_VERSION } from '@/lib/coe/changelog';
 
 export const metadata: Metadata = { title: 'About and Credits', description: 'Who makes Coe, what it is built with, and who owns what.' };
@@ -17,7 +18,13 @@ const ROWS: [string, string][] = [
 
 export default function Page() {
   return (
-    <main className="pv">
+    <main className="pn">
+      <i className="ht" aria-hidden><i /><i /><i /></i>
+      <header className="pn-isl">
+        <Link className="isl-b" href="/" aria-label="Back to Coe" title="Back to Coe"><UiIcon name="left" size={22} /></Link>
+        <h2 className="isl-title d">About</h2>
+      </header>
+      <div className="pn-in pv">
       <h1 className="d">About and credits</h1>
       <p className="tx pv-lead">The small print, in plain words.</p>
       <dl>
@@ -26,6 +33,7 @@ export default function Page() {
       <p className="tx pv-end"><Link href="/privacy/">Read the privacy page</Link></p>
       <Link className="btn gold" href="/">Back to Coe</Link>
       <SiteFooter />
+      </div>
     </main>
   );
 }
