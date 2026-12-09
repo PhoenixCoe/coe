@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.9.12.ZD';
+export const COE_VERSION = 'RC-2026.9.12.ZE';
 export const COE_DATE = '9 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,17 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'Setup and the tour now begin by themselves the first time you open me. They are one long page that scrolls smoothly: one question or one idea at a time, in big writing, with a bar to jump between parts and Skip always in view. Signing in (or carrying on as a guest) is the first part of it, so there is one sign-in screen, not two. If you skip setup you still get the tour, and you can skip that too. I ask each question once.' },
+      { where: 'both', text: 'The first stop of the tour, where things are, is now a short labelled list with an icon for each: the box, the +, your chats and the ⋯ menu (in Coe Mini, the gold button too). It was a small picture with pins that were hard to read.' },
+      { where: 'both', text: 'However I am set to talk, and whatever standing instructions you give me, I keep to a few things. I write the way a person talks, with no empty openers or flattery. I work out what you are really after and say why a suggestion works. I name the strongest case against my own advice, and I say plainly when I am not sure. If a request is unclear I ask one or two short questions (never more than two), or I answer and say what I assumed. Each working style bends these to its own job.' },
+      { where: 'both', text: 'Before you set a picture, your account shows the PMC default picture, not a letter or a question mark. If the PMC ID page cannot open, the sign-in screen says so and what to try, instead of just failing.' },
+      { where: 'mini', text: 'When you press Answer the questions, I check first that I can see pictures. If screenshots are not allowed yet, or I have not been let onto the site, I ask there and then (Allow screenshots, or Read the text only) before I start, so I do not guess at graphs and diagrams I cannot see. Read the text only is remembered for that site while the panel stays open.' },
+      { where: 'mini', text: 'Read again is bigger, with the redo arrow from the PMC icons, and it has a line to itself. Explain this page, Summarise and Look at the screen sit together on the line under it, all the same size, even on the narrowest panel. The button for your chats in the bottom bar is a chat icon, so it is clear what it opens.' },
+    ], before: ['Setup, the tour and signing in could come at different times and on two different screens, in small, crowded writing.', 'The where-things-are stop was a drawing with pins. Answering questions on a page could start without any warning that I could not see its pictures.', 'Read again was a small button without an icon, and the chats button in Coe Mini did not look like a chat.'],
+  },
+  {
+    v: 'RC-2026.9.12.ZD', date: '9 December 2026',
     items: [
       { where: 'both', text: 'When something goes wrong, the title is now the biggest text in the message, the whole sentence sits under it, and the button comes after. On a phone the button is under the sentence. The tops of the screens (the title of a chat, of Code check) are one step bigger too, so you can see at once where you are.' },
       { where: 'web', text: 'The introduction on Code check reads in a normal column again. It had been squeezed into one word per line. Chat names and the search box in the side list are the same size as the words in the chat.' },

@@ -125,7 +125,7 @@ const R: Row[] = [
   ['account', 'user', 'Sign in with PMC', 'One PMC ID (an email and a password you choose) for Coe and Coe Mini. A one-time emailed code only checks a new address or resets a forgotten password.', 'free'],
   ['account', 'lock', 'Sign-in stays private', 'The PMC ID page keeps nothing in your browser and loads nothing from other sites. A link can never sign you in, and the key that travels back is swapped for a new one at once.', 'free'],
   ['account', 'user', 'Your PMC ID page', 'id.pmcstudios.uk is one page: your name and picture, password, apps and sites, devices, your data (download or delete it) and a Sign in with PMC page for developers.', 'free'],
-  ['account', 'wand', 'Setup', 'Setup is a short run of full screens. The first has a Sign in with PMC box (or carry on as a guest). Skip any question, Do this later, or Enter setup in Settings, Profile.', 'free'],
+  ['account', 'wand', 'Setup', 'On first use I ask a few quick questions, one at a time, on one page that scrolls smoothly. Skip any question, or press Skip setup. Enter setup in Settings, under Profile, runs it again.', 'free'],
   ['account', 'user', 'Account menu', 'Press your picture for your name, Manage your PMC ID, your other accounts, Settings and Sign out. The page behind it dims with a soft halftone dot glow.', 'free'],
   ['account', 'user', 'Other accounts on this device', 'Accounts used here are remembered by name, email and picture only. Switching signs you out safely and fills in the email; you type the password.', 'free'],
   ['account', 'link', 'By PMC', 'A button next to your picture opens a grid of every PMC site. It, the account menu and the help menu open out of their button like a scroll with a halftone dot edge.', 'free'],
@@ -139,7 +139,7 @@ const R: Row[] = [
   ['account', 'medal', 'More with Pro', 'More than six times the tokens a day (12,500,000), far more searches and pictures, the Deep model and the big tools.', 'pro'],
   ['world', 'link', 'Add a link', 'Choose Add a link in the + menu, paste an address and ask. I read the page with web search before I answer.', 'both'],
   ['chat', 'edit', 'Say the job', 'In Coe Mini, type what to do on the page, such as \u201cpress the buy button\u201d, and I do it as a job after you say yes.', 'free'],
-  ['feel', 'sparkle', 'A first-time tour', 'After setup comes a short tour with practice pages to try. Run it again any time from Profile.', 'free'],
+  ['feel', 'sparkle', 'A first-time tour', 'A short tour of where things are and what I can do, one idea at a time, with a picture or a demo. Everyone gets it, even after skipping sign-in and setup, and it has its own Skip tour.', 'free'],
   ['chat', 'edit', 'Slash commands', 'Type / in the message box to see commands like /quiz, /flashcards and /graph. Pick one and finish the message, or type the command with your words after it and I do it on those words.', 'free'],
   ['account', 'star', 'A reveal for gifts', 'When you are given tokens, a short animation shows what you got. You can skip it, or switch it off in Settings.', 'free'],
 ];

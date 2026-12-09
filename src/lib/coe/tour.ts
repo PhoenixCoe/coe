@@ -12,18 +12,19 @@ export const TOUR_CAN: [UiName, string, string][] = [
 export const TOUR_CAN_H = 'Here’s what I can do.';
 export const TOUR_CAN_P = 'Ask in your own words. There are no special commands.';
 export const TOUR_UI_H = 'Here’s where things are.';
-/** The real parts of the screen the first tour screen points at (sel finds each one), with what to say about it. */
-export const TOUR_UI: { sel: string; name: string; text: string }[] = [
-  { sel: '.cx-side', name: 'Your chats', text: 'They’re on the left. I keep every one, so you can carry on any time.' },
-  { sel: '.isl-b[aria-label="More"]', name: 'The ⋯ menu', text: 'Settings, Study, Code check, Find and more.' },
-  { sel: '.cx-box', name: 'The box', text: 'Type and press Enter. Speak instead with the mic.' },
-  { sel: '.tb-plus', name: 'The +', text: 'Adds a picture, a file, a link, a drawing or a sound.' },
-  { sel: '.cx-meter', name: 'The bar', text: 'Shows today’s tokens. A short message costs very few.' },
+/** The real controls, one row each: its icon, its name, and what it does and where it is. Read from the top, nothing to tap. */
+export const TOUR_UI: { icon: 'send' | 'plus' | 'chat' | 'more'; name: string; text: string }[] = [
+  { icon: 'send', name: 'The box', text: 'It’s at the bottom. Type and press Enter, or speak instead with the mic.' },
+  { icon: 'plus', name: 'The +', text: 'It’s in the box. It adds a picture, a file, a link, a drawing or a sound.' },
+  { icon: 'chat', name: 'Your chats', text: 'They’re on the left, and I keep every one. A bar under them shows today’s tokens.' },
+  { icon: 'more', name: 'The ⋯ menu', text: 'It’s at the top, beside the chat’s name. Settings, Study, Code check, Find and more.' },
 ];
 export const TOUR_QUIZ_H = 'Quizzes.';
+export const TOUR_QUIZ_LEDE = 'Ask me for a quiz on any topic. I tell you straight away if you’re right, and why.';
 export const TOUR_QUIZ_PTS = ['Ask me for a quiz on any topic, or from something you add.', 'I tell you straight away if you’re right, and why.', 'You can save a quiz to Study and do it again later.'];
 export const TOUR_QUIZ_TRY = 'Your turn. Pick an answer. It works just like in a chat.';
 export const TOUR_CARD_H = 'Flashcards.';
+export const TOUR_CARD_LEDE = 'Ask me for flashcards on any topic. Tap a card to flip it, then say if you knew it.';
 export const TOUR_CARD_PTS = ['Ask me for flashcards on any topic, or from something you add.', 'Tap a card to flip it, and say if you knew it.', 'Study keeps your decks and shows what’s due.'];
 export const TOUR_CARD_TRY = 'Your turn. Tap the card to flip it, then say if you knew it.';
 export const TOUR_AGAIN = 'Want to see this again? Enter setup in Settings, under Profile, brings it back.';

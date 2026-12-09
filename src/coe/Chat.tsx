@@ -4,7 +4,7 @@ import { CoeStar, CoeWordmark, type Phase } from '@/ui/Mark';
 import { PHASES, Generating, TookLine, phaseOfTool } from './Working';
 import { newTiming, enter as tmEnter, finish as tmFinish, took as tmTook, type Timing } from '@/lib/coe/timing';
 import { Activity, describeRun, turnSteps } from './Activity';
-import { UiIcon } from '@/ui/icons';
+import { DefaultPic, UiIcon } from '@/ui/icons';
 import { downloadText } from '@/ui/copy';
 import { CoeError, ask as askModel, stream, type ChatMsg } from '@/lib/coe/client';
 import { couldNot, honest } from '@/lib/coe/honest';
@@ -14,7 +14,7 @@ import { applyCredits, bumpQuota, forgetStatus, countReply, counted, creditsNow,
 import { explain as describeErr, APPEAL_EMAIL, type ErrAct } from '@/lib/coe/errors';
 import { ErrorBox, Notice } from './ErrorBox';
 import { isOwner } from '@/lib/coe/owner';
-import { modeOf, connection, loadSettings, saveSettings, withAbout, isMet, markMet, type CoeSettings } from '@/lib/coe/settings';
+import { modeOf, connection, loadSettings, saveSettings, withAbout, isMet, isToured, markMet, settleToured, type CoeSettings } from '@/lib/coe/settings';
 import { toImg } from './images';
 import { Dock, Rich, RichContext, SourceRow, dockTarget, followupsOf, wordsOf, type RichCtx } from './Blocks';
 import { GiftBanner } from './Gifts';
@@ -55,7 +55,7 @@ import { accountDone, noteAccountMet, profileSeen, pushProfile, cloudOn, put as 
 import { knowledgeFor } from './knowledge';
 import { COE_VERSION } from '@/lib/coe/changelog';
 import { attachBy, loadPmc, type PmcMenu } from '@/lib/coe/pmcmenu';
-import { BASE_COE, CHECK_SYSTEM, REDO_NOTE, STARTERS, greeting, picsNote, pastedMathsNote, commandsNote, todayLine, preferencesPrompt, worthChecking, holdForCheck } from './prompts';
+import { ALWAYS_COE, BASE_COE, CHECK_SYSTEM, REDO_NOTE, STARTERS, greeting, picsNote, pastedMathsNote, commandsNote, todayLine, preferencesPrompt, worthChecking, holdForCheck } from './prompts';
 import { Halftone } from '@/ui/Halftone';
 import { Modal, SettingsPanel, Upgrade, type Tab } from './Panels';
 import { Select } from '@/ui/Controls';
@@ -676,6 +676,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
         preferencesPrompt(s),
         picsNote(imagesOf(work)),
         s.system.trim() && `The person asked for these standing instructions:\n${s.system.trim()}`,
+        ALWAYS_COE,
         todayLine(now),
       ].filter(Boolean).join('\n\n');
 
@@ -720,7 +721,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
             phaseA('check');
             try {
               const rm: ModelKey = model === 'deep' && pn !== 'pro' ? 'core' : model;
-              const sys2 = [BASE_COE, SHOW_PROMPT, personaOf(loadPersona()).prompt && `Working style the person chose (${personaOf(loadPersona()).name}): ${personaOf(loadPersona()).prompt}`, preferencesPrompt(s), picsNote(imagesOf(work)), `Today is ${now.toDateString()}.`].filter(Boolean).join('\n\n');
+              const sys2 = [BASE_COE, SHOW_PROMPT, personaOf(loadPersona()).prompt && `Working style the person chose (${personaOf(loadPersona()).name}): ${personaOf(loadPersona()).prompt}`, preferencesPrompt(s), picsNote(imagesOf(work)), ALWAYS_COE, `Today is ${now.toDateString()}.`].filter(Boolean).join('\n\n');
               const msgs2: ChatMsg[] = [...sent, { role: 'assistant', text }, { role: 'user', text: '[Checking step. This is not from the person.]\n' + CHECK_SYSTEM }];
               const rv = await stream(s, { model: rm, system: sys2, messages: msgs2, maxTokens: opts.work ? MAX_WORK : MAX_REPLY[pn], signal: ctl.signal, check: true }, () => {});
               if (rv.credits) applyCredits(rv.credits);
@@ -1005,25 +1006,31 @@ export function Chat({ initialList, initialConv }: ChatProps) {
   useEffect(() => onExtLook((l) => takeLookFrom(l)), []);
   useEffect(() => onExtMet(() => { const u = cloudOn ? session()?.uid : undefined; markMet(u || '1'); if (u) noteAccountMet(); }), []);   // setup was done in Coe Mini (for this same account)
   // The very first time: a few short, optional questions about you.
-  // Setup is asked once per person, not once per device: the account remembers it, and Coe Mini hears about it too.
-  const [meet, setMeet] = useState(false);
+  // First use runs by itself, as soon as Coe opens: sign in (or carry on as a guest), the questions, then a short tour.
+  // The questions are asked once per person, not once per device: the account remembers them, and Coe Mini hears about it too. The tour is about this screen, so each device shows it once.
+  // Both can be skipped. Enter setup in Settings, under Profile, runs everything again.
+  const [meet, setMeet] = useState<{ ask: boolean; tour: boolean } | null>(null);
   useEffect(() => {
     if (fromMini.current) return;
     let t = 0;
-    // Signed in: setup belongs to the ACCOUNT, so it is asked once for each account and never again on any other device.
+    settleToured();   // a device that finished setup before the tour existed counts as having seen it
+    // Signed in: the questions belong to the ACCOUNT, so they are asked once for each account and never again on any other device.
     // Signed out: once for this device. A new account, or a deleted one made again, is asked once.
-    const due = (): boolean | null => {
-      if (cloudOn && session()) return profileSeen() ? !accountDone() : null;   // null: the account has not answered yet (offline, nothing is shown)
-      if (isMet()) return false;
-      if (loadSettings().name) { markMet(); return false; }
-      return true;
+    const due = (): { ask: boolean; tour: boolean } | null => {
+      let ask: boolean;
+      if (cloudOn && session()) { if (!profileSeen()) return null; ask = !accountDone(); }   // null: the account has not answered yet (offline, nothing is shown)
+      else if (isMet()) ask = false;
+      else if (loadSettings().name) { markMet(); ask = false; }
+      else ask = true;
+      const tour = !isToured();
+      return ask || tour ? { ask, tour } : null;
     };
     const decide = () => {
       window.clearTimeout(t);
-      if (due() !== true) return;
-      t = window.setTimeout(() => { if (due() === true) setMeet(true); }, 1400);
+      if (!due()) return;
+      t = window.setTimeout(() => { const d = due(); if (d) setMeet((was) => was ?? d); }, 300);
     };
-    const done = () => { window.clearTimeout(t); setMeet(false); };
+    const done = () => { window.clearTimeout(t); if (!due()) setMeet(null); };   // setup finished here or on another device: close it, unless the tour is still due
     decide();
     window.addEventListener('pmc:coe-profile', decide); window.addEventListener('pmc:coe-met', done);
     return () => { window.clearTimeout(t); window.removeEventListener('pmc:coe-profile', decide); window.removeEventListener('pmc:coe-met', done); };
@@ -1361,7 +1368,7 @@ export function Chat({ initialList, initialConv }: ChatProps) {
         <div className="cx-side-foot">
           <div className="cx-me-row">
             <button type="button" className="cx-me" title={me ? 'Your account' : 'Sign in'} aria-haspopup="dialog" onClick={(e) => { const b = e.currentTarget, key = e.detail === 0, old = () => { if (me) { setTab('account'); setPanel('settings'); } else setAcct(true); }; if (!cloudOn) { old(); return; } void loadPmc().then(() => window.PmcAccount?.toggle(b, accMenu, key)).catch(old); }}>
-              <span className="cx-av d" aria-hidden>{avPic ? <img src={avPic} alt="" /> : me ? me.slice(0, 1).toUpperCase() : <UiIcon name="user" size={18} />}</span>
+              <span className={`cx-av d${avPic ? '' : ' nopic'}`} aria-hidden>{avPic ? <img src={avPic} alt="" /> : <DefaultPic />}</span>
               <span className="cx-me-t"><b className="d">{me ? (settings.name?.trim() || me.split('@')[0]) : 'Sign in'}</b><small className="tx">{keyOn ? 'No daily limit' : me && status().unlimited ? '∞ left today' : me && usedNow >= perDay && (status().grace ?? 0) > 0 ? `Extra time: ${fmtTok(Math.max(0, perDay + (status().grace ?? 0) - usedNow))} left` : `${fmtTok(Math.max(0, perDay - usedNow))} left today`}</small></span>
             </button>
             <button type="button" className="cx-fb cx-by" ref={attachBy} aria-label="More by PMC" />
@@ -1693,8 +1700,8 @@ export function Chat({ initialList, initialConv }: ChatProps) {
 
       {acct && <Account onClose={() => setAcct(false)} say={say} onChange={(inn) => { setMe(inn ? session()?.email ?? null : null); if (inn) { say('Signed in.'); void doSync(); } else void refreshList(); }} />}
       {upgrade && <Upgrade note={upgrade} onClose={() => setUpgrade('')} />}
-      {meet && !panel && !acct && !upgrade && <Setup s={settings} save={(p) => setSettings({ ...loadSettings(), ...p })} onClose={() => { setMeet(false); if (session()) void pushProfile().catch(() => {}); }} />}
-      {panel === 'settings' && <SettingsPanel owner={owner} onClearFiles={() => { const next = { ...convRef.current, files: {} }; setConv(next); void persist(next); }} settings={settings} set={setSettings} tab={tab} setTab={setTab} convCount={list.length} used={usedNow} limit={perDay} onSignIn={() => setAcct(true)} onSetup={() => { setPanel(null); setMeet(true); }} onAccountChange={(inn) => { setMe(inn ? session()?.email ?? null : null); if (inn) { say('Signed in.'); void doSync(); } else void refreshList(); }} onExport={exportEvery} onImport={importFile} onDeleteAll={wipe} onClose={() => setPanel(null)} />}
+      {meet && !panel && !acct && !upgrade && <Setup s={settings} ask={meet.ask} tour={meet.tour} save={(p) => setSettings({ ...loadSettings(), ...p })} onClose={() => { setMeet(null); if (session()) void pushProfile().catch(() => {}); }} />}
+      {panel === 'settings' && <SettingsPanel owner={owner} onClearFiles={() => { const next = { ...convRef.current, files: {} }; setConv(next); void persist(next); }} settings={settings} set={setSettings} tab={tab} setTab={setTab} convCount={list.length} used={usedNow} limit={perDay} onSignIn={() => setAcct(true)} onSetup={() => { setPanel(null); setMeet({ ask: true, tour: true }); }} onAccountChange={(inn) => { setMe(inn ? session()?.email ?? null : null); if (inn) { say('Signed in.'); void doSync(); } else void refreshList(); }} onExport={exportEvery} onImport={importFile} onDeleteAll={wipe} onClose={() => setPanel(null)} />}
       {peek && <AttPeek a={peek} onClose={() => setPeek(null)} />}
       {big && <Modal title={big.name} onClose={() => setBig(null)} wide><img className="cx-big" src={dataUrl(big)} alt={big.name} /></Modal>}
     </div>

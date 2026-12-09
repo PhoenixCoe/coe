@@ -162,3 +162,12 @@ export function UiIcon({ name, size = 20, className, strokeWidth = 2.4 }: { name
     </svg>
   );
 }
+
+/** The picture everyone starts with, the same on every PMC site: a square head over square shoulders. It sits on gold (see .cx-av.nopic). */
+export function DefaultPic() {
+  return (
+    <svg className="dpfp" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="miter" strokeLinecap="square" aria-hidden focusable="false">
+      <rect x="8" y="3" width="8" height="8" /><path d="M3 21v-6h18v6" />
+    </svg>
+  );
+}

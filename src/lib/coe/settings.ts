@@ -139,6 +139,12 @@ export const MET = 'pmc:coe:met';
 export const isMet = () => { try { return !!localStorage.getItem(MET); } catch { return false; } };
 export const metBy = () => { try { return localStorage.getItem(MET) ?? ''; } catch { return ''; } };
 export function markMet(by = '1') { try { const had = localStorage.getItem(MET); if (had === by || (had && by === '1')) return; localStorage.setItem(MET, by); window.dispatchEvent(new Event('pmc:coe-met')); } catch { /* storage blocked */ } }
+/** The first-use tour has been seen (or skipped) on this device. Setup follows the account, but the tour is about this screen, so each device shows it once.
+ *  A device that had already finished setup before the tour existed counts as having seen it. */
+export const TOURED = 'pmc:coe:toured';
+export const isToured = () => { try { return !!localStorage.getItem(TOURED); } catch { return true; } };   // storage blocked: never ask again and again
+export function markToured() { try { localStorage.setItem(TOURED, '1'); } catch { /* storage blocked */ } }
+export function settleToured() { try { if (!localStorage.getItem('pmc:coe:tv')) { localStorage.setItem('pmc:coe:tv', '1'); if (isMet()) markToured(); } } catch { /* storage blocked */ } }
 export function saveSettings(s: CoeSettings) {
   // When About you changes, remember when, so this site and the Coe Mini sidebar can tell which copy is newer.
   try { const prev = JSON.parse(localStorage.getItem(KEY) || 'null') as Partial<CoeSettings> | null; if (prev && s.profileAt === (prev.profileAt ?? 0) && PROFILE_KEYS.some((k) => (prev[k] ?? DEFAULTS[k]) !== s[k])) s = { ...s, profileAt: Date.now() }; } catch { /* nothing before */ }

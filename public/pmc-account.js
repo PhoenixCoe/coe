@@ -81,6 +81,8 @@
     + '.pa-btn:hover,.pa-btn[aria-expanded="true"]{box-shadow:var(--pa-shadow-hover,3px 3px 0 var(--pa-ring,#171717))}'
     + '.pa-btn:focus-visible{outline:4px solid #337957;outline-offset:3px}'
     + '.pa-btn img,.pa-i img{width:100%;height:100%;object-fit:cover;display:block}'
+    + '.pa-i.pa-np{background:#B49A57;color:#171717}'
+    + '.dpfp{width:62%;height:62%;width:round(down,62%,2px);height:round(down,62%,2px);display:block}.pa-av .dpfp{stroke-width:2}'
     + '.pa-pop{position:fixed;z-index:2147483000;width:min(364px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:12px;background:#F2E4CE;color:#171717;border:3px solid #171717;box-shadow:8px 8px 0 #1A4934;font-family:var(--t,"PMC Font","Plex","Courier New",monospace);font-synthesis:none;-webkit-font-smoothing:antialiased;line-height:1.25}'
     + '.pa-pop[hidden]{display:none}'
     + '.pa-d{font-family:var(--d,"PMC Header","Shoulders","Arial Narrow",Impact,sans-serif);text-transform:uppercase;font-weight:400;letter-spacing:.03em;line-height:.95}'
@@ -153,8 +155,9 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function css() { if (document.getElementById('pmc-account-css') || document.querySelector('link[data-pmc-menus]')) return; var s = document.createElement('style'); s.id = 'pmc-account-css'; s.textContent = CSS; document.head.appendChild(s); }
   function safeImg(v) { return typeof v === 'string' && (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v)) ? v : ''; }
-  function letter(u) { var t = (u && (u.name || u.email)) || ''; var c = String(t).trim().charAt(0); return c ? c.toUpperCase() : ''; }
-  function pic(u, cls) { var im = safeImg(u && u.img); return im ? '<img src="' + esc(im) + '" alt="">' : (letter(u) ? esc(letter(u)) : ICON.user); }
+  /** The picture everyone starts with, the same on every PMC site: a square head over square shoulders, on gold. */
+  var DPFP = '<svg class="dpfp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="miter" stroke-linecap="square" aria-hidden="true"><rect x="8" y="3" width="8" height="8"/><path d="M3 21v-6h18v6"/></svg>';
+  function pic(u, cls) { var im = safeImg(u && u.img); return im ? '<img src="' + esc(im) + '" alt="">' : DPFP; }
   /* The colour of a picture: the main colour becomes the background, text is ink or white (whichever reads better), dots are a shade of it. No picture: PMC gold. */
   var GOLD = '#B49A57', domCache = {};
   function hex(c) { return '#' + c.map(function (v) { return ('0' + Math.round(Math.max(0, Math.min(255, v))).toString(16)).slice(-2); }).join(''); }
@@ -262,7 +265,7 @@
         + '</div>';
     } else {
       h += '<div class="pa-card pa-hd pa-out">' + dots
-        + '<span class="pa-avw"><span class="pa-av pa-d">' + ICON.user.replace('width="24" height="24"', 'width="34" height="34"') + '</span></span>'
+        + '<span class="pa-avw"><span class="pa-av pa-d">' + DPFP + '</span></span>'
         + '<span class="pa-who"><span class="pa-sub">One PMC ID for every PMC site.</span></span>'
         + (op.onSignIn ? '<button type="button" class="pa-manage pa-solid" data-pa="signin">Sign in</button>' : '<a class="pa-manage pa-solid" data-pa="manage" href="' + manage + '"' + TGT + '>Sign in</a>')
         + '</div>';
@@ -270,13 +273,13 @@
     var rows = [], i, a;
     for (i = 0; i < others.length; i++) {
       a = others[i];
-      rows.push('<div class="pa-rw"><button type="button" class="pa-row" data-pa="switch" data-i="' + i + '"><span class="pa-i pa-d">' + pic(a) + '</span><span class="pa-t"><b class="pa-d">' + esc(first(a)) + '</b><span>' + esc(a.email || '') + '</span></span></button>'
+      rows.push('<div class="pa-rw"><button type="button" class="pa-row" data-pa="switch" data-i="' + i + '"><span class="pa-i pa-d' + (safeImg(a && a.img) ? '' : ' pa-np') + '">' + pic(a) + '</span><span class="pa-t"><b class="pa-d">' + esc(first(a)) + '</b><span>' + esc(a.email || '') + '</span></span></button>'
         + '<button type="button" class="pa-x" data-pa="forget" data-i="' + i + '" aria-label="Remove ' + esc(a.email || first(a)) + ' from this device" title="Remove from this device">' + ICON.x + '</button></div>');
     }
     if (u && op.onAddAccount) rows.push('<button type="button" class="pa-row" data-pa="add"><span class="pa-i pa-ic">' + ICON.plus + '</span><span class="pa-t"><b class="pa-d">Add another account</b></span></button>');
     if (u && op.onSignOut) rows.push('<button type="button" class="pa-row pa-red" data-pa="out"><span class="pa-i pa-ic">' + ICON.out + '</span><span class="pa-t"><b class="pa-d">Sign out</b></span></button>');
     if (rows.length) h += '<div class="pa-card pa-acc"><ul class="pa-list">' + rows.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul></div>';
-    if (u) h += '<div class="pa-card"><a class="pa-manage" data-pa="manage" href="' + manage + '"' + TGT + '><span class="pa-i pa-ic">' + ICON.user.replace('width="24" height="24"', 'width="22" height="22"') + '</span><span class="pa-t"><b class="pa-d">Manage your PMC ID</b></span></a></div>';
+    if (u) h += '<div class="pa-card"><a class="pa-manage" data-pa="manage" href="' + manage + '"' + TGT + '><span class="pa-i pa-ic">' + ICON.pen.replace('width="14" height="14"', 'width="22" height="22"') + '</span><span class="pa-t"><b class="pa-d">Manage your PMC ID</b></span></a></div>';
     if (op.onSettings) h += '<div class="pa-card"><button type="button" class="pa-row" data-pa="settings"><span class="pa-i pa-ic">' + ICON.gear + '</span><span class="pa-t"><b class="pa-d">Settings</b></span></button></div>';
     h += '<div class="pa-foot"><span class="pa-fk"><a href="' + esc(op.privacy || 'https://pmcstudios.uk/privacy') + '"' + TGT + ' data-pa="privacy">Privacy Policy</a> · <a href="' + esc(op.terms || 'https://pmcstudios.uk/terms') + '"' + TGT + ' data-pa="privacy">Terms of Service</a></span></div>';
     return h;
