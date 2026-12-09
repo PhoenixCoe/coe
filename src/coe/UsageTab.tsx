@@ -30,7 +30,7 @@ export function UsageTab({ usedLocal, limitLocal }: { usedLocal: number; limitLo
         <p className="tx cx-bonus">A message costs what is new in it (your words, and any page or file you add) plus what I write back. My own instructions and the chat so far are not counted again, so a short “hi” costs only a few tokens. In a very long chat I also count a small share of what I have to read again.</p>
         {me && st.billing && st.fbBonus ? <p className="tx cx-bonus">{st.fbDone ? `Thanks for your feedback. You got +${fmtTok(st.fbBonus)} extra tokens today.` : `Send feedback (Settings > Feedback) and get +${fmtTok(st.fbBonus)} extra tokens, once a day.`}</p> : null}</section>
       {me && st.billing && (st.gift || (st.topup && st.topup.tokens > 0)) && (
-        <section className="acc-card"><h3 className="d">Gifts</h3>
+        <section className="acc-card"><h3 className="d">Gifts 🎁</h3>
           {st.topup && st.topup.tokens > 0 && <p className="tx"><b>{fmtTok(st.topup.tokens)} tokens left</b>{st.topup.last >= st.topup.tokens ? ` of the ${fmtTok(st.topup.last)} you were given` : ' from one-time gifts'}. They stay in your account until you use them, so they are still here tomorrow and they do not reset each day. I use today’s tokens first, then these.</p>}
           {st.gift && <p className="tx"><b>{st.gift.unlimited ? '∞ tokens, searches, pictures and voice' : `${fmtTok(st.gift.amount ?? 0)} extra tokens every day`}</b>, until {giftDate(st.gift.until)}.</p>}
         </section>

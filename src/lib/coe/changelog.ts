@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.9.12.ZB';
+export const COE_VERSION = 'RC-2026.9.12.ZC';
 export const COE_DATE = '9 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,14 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'The gift reveal is new. The box is drawn bigger on big screens, it drops, shakes and pops, and the card with your tokens comes out of the box. The Awesome button is there after about two seconds, not four. When it closes, the line with your tokens blinks once so you can see where they went.' },
+      { where: 'both', text: 'The gift reveal works with a keyboard: focus moves into it, Tab stays inside it, and Esc or Skip closes it. If Animations is Off, or your device asks for reduced motion, there is no box to open and the banner just says what you got.' },
+      { where: 'both', text: 'Emoji are back in my messages and titles, because they are friendly. Exclamation marks stay out.' },
+    ], before: ['The gift card appeared out of nowhere after about four seconds, and Tab went to the page behind it.', 'My messages had no emoji.'],
+  },
+  {
+    v: 'RC-2026.9.12.ZB', date: '9 December 2026',
     items: [
       { where: 'both', text: 'When something goes wrong, the message now always shows its whole explanation under the title, with the button beside it. Before, the sentence was cut short or hidden until you tapped it. Every message is framed in black like the rest of Coe.' },
       { where: 'both', text: 'Every screen was checked for how it reads, how it is spaced and whether it matches the others. Titles, buttons, menus and spacing now look the same in Coe and in Coe Mini, and pressing Tab shows one clear lift on whatever you are on.' },

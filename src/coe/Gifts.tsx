@@ -6,7 +6,7 @@ import { Select } from '@/ui/Controls';
 import { ownerCmd } from '@/lib/coe/billing';
 import type { CoeSettings } from '@/lib/coe/settings';
 import { giftFxOn } from '@/lib/coe/look';
-import { GiftCelebration, type GiftKind } from './GiftFx';
+import { GiftCelebration, markTokens, motionStill, type GiftKind } from './GiftFx';
 
 export type GiftUser = { email: string; plan: string; given?: boolean; used: number; limit: number; left: number; base: number; bonus: number; grace?: number; topup?: number; unlimited: boolean; gift: { unlimited: boolean; amount: number | null; until: string } | null };
 type Kind = 'once' | 'daily' | 'unlimited';
@@ -74,7 +74,7 @@ const SEEN = 'pmc:coe:gift-seen', FXSEEN = 'pmc:coe:gift-fx-seen';
 const untilChip = (until: string) => { const d = Math.max(1, Math.ceil((Date.parse(until) - Date.now()) / 86400000)); return `Until ${giftDate(until)} · ${d} ${d === 1 ? 'day' : 'days'}`; };
 /** What the banner says for one gift, as lines of [bold, rest]. The same words are used in Coe Mini. */
 export function giftLine(g: { unlimited: boolean; amount: number | null; until: string }): [string, string] {
-  return g.unlimited ? ['∞ tokens, searches, pictures and voice', ` until ${giftDate(g.until)}. Enjoy!`] : [`${n(g.amount ?? 0)} extra tokens every day`, ` until ${giftDate(g.until)}. Enjoy!`];
+  return g.unlimited ? ['∞ tokens, searches, pictures and voice', ` until ${giftDate(g.until)}.`] : [`${n(g.amount ?? 0)} extra tokens every day`, ` until ${giftDate(g.until)}.`];
 }
 /**
  * "You’ve got a gift!" shows at the top of the chat while a gift lasts. It is big and gold so it is not missed. Closing it remembers that gift, so it only comes back for a new one.
@@ -90,19 +90,19 @@ export function GiftBanner() {
   const seenKeys = seen.split(',');
   const items: { key: string; bold: string; rest: string; fx: { kind: GiftKind; amount: number; chip: string } }[] = [];
   if (st.gift) { const [bold, rest] = giftLine(st.gift); items.push({ key: `${st.gift.unlimited ? 'all' : st.gift.amount}|${st.gift.until}`, bold, rest, fx: { kind: st.gift.unlimited ? 'inf' : 'daily', amount: st.gift.amount ?? 0, chip: untilChip(st.gift.until) } }); }
-  if (st.topup && st.topup.tokens > 0) items.push({ key: `once|${st.topup.at || st.topup.last}`, bold: `${n(st.topup.last || st.topup.tokens)} tokens`, rest: ', one time. They stay in your account until you use them. Enjoy!', fx: { kind: 'once', amount: st.topup.last || st.topup.tokens, chip: 'Stays until used' } });
+  if (st.topup && st.topup.tokens > 0) items.push({ key: `once|${st.topup.at || st.topup.last}`, bold: `${n(st.topup.last || st.topup.tokens)} tokens`, rest: ', one time. They stay in your account until you use them.', fx: { kind: 'once', amount: st.topup.last || st.topup.tokens, chip: 'Stays until used' } });
   const it = items.find((x) => !seenKeys.includes(x.key) && gone !== x.key);
   if (!it) return null;
   let fxSeen = ''; try { fxSeen = localStorage.getItem(FXSEEN) || ''; } catch { /* storage blocked */ }
-  const waiting = it.fx.kind !== 'once' && giftFxOn() && document.documentElement.dataset.motion !== 'off' && fxGone !== it.key && !fxSeen.split(',').includes(it.key);   // the gift box is still shut
-  const endFx = () => { try { localStorage.setItem(FXSEEN, [...fxSeen.split(',').filter(Boolean), it.key].slice(-6).join(',')); } catch { /* storage blocked */ } setFxGone(it.key); setPlaying(''); };
+  const waiting = it.fx.kind !== 'once' && giftFxOn() && !motionStill() && fxGone !== it.key && !fxSeen.split(',').includes(it.key);   // the gift box is still shut
+  const endFx = () => { try { localStorage.setItem(FXSEEN, [...fxSeen.split(',').filter(Boolean), it.key].slice(-6).join(',')); } catch { /* storage blocked */ } setFxGone(it.key); setPlaying(''); window.setTimeout(markTokens, 120); };
   return (
     <>
     {playing === it.key && <GiftCelebration key={`fx-${it.key}`} kind={it.fx.kind} amount={it.fx.amount} chip={it.fx.chip} onClose={endFx} />}
     <div className={`gift-bn${waiting ? ' wait' : ''}`} role="status" key={it.key}>
-      <span className="gift-bn-i" aria-hidden><UiIcon name="sparkle" size={28} /></span>
+      <span className="gift-bn-i" aria-hidden>🎁</span>
       <div className="gift-bn-t">
-        <b className="d gift-bn-h">You’ve been given a gift</b>
+        <h3 className="d gift-bn-h">You’ve been given a gift 🎉</h3>
         {waiting ? <p className="tx">Open it to see what is inside.</p> : <p className="tx"><b>{it.bold}</b>{it.rest}</p>}
       </div>
       {waiting && <button type="button" className="btn small gift-bn-open" onClick={() => setPlaying(it.key)}>Open your gift</button>}

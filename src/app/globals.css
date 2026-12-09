@@ -3631,8 +3631,8 @@ html[data-motion='off'] .cm-starbox.cm-spin, html[data-motion='calm'] .cm-starbo
 .gift-bn { display: flex; align-items: center; gap: 16px; margin: 12px 12px 0; padding: 12px 12px 12px 12px; background: var(--gold); color: var(--ink); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); position: relative; z-index: 2; animation: gift-pop 0.38s var(--x) both; }
 .gift-bn-i { flex: none; display: grid; place-items: center; width: 54px; height: 54px; font-size: 32px; line-height: 1; background: var(--cream); border: 3px solid var(--ink); animation: gift-wob 1.4s var(--x) 0.4s 2; }
 .gift-bn-t { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.gift-bn-h { font-size: 1.25rem; line-height: 1.15; text-transform: uppercase; }
-.gift-bn p { margin: 0; font-size: 1rem; line-height: 1.35; } .gift-bn b { font-weight: 700; }
+.gift-bn-h { margin: 0; font-size: 1.55rem; line-height: 1.1; font-weight: 400; text-transform: uppercase; text-wrap: balance; }
+.gift-bn p { margin: 0; font-size: 1rem; line-height: 1.35; } .gift-bn p b { font-weight: 400; text-decoration: underline 3px var(--g2); text-underline-offset: 4px; }
 .gift-bn-x { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 3px solid var(--ink); background: var(--cream); color: var(--ink); cursor: pointer; transition: transform 0.12s var(--x), box-shadow 0.12s var(--x), background 0.12s var(--x), color 0.12s var(--x); box-shadow: 3px 3px 0 var(--ink); }
 .gift-bn-x:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); } .gift-bn-x:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
 @keyframes gift-pop { from { opacity: 0; transform: translateY(-10px) scale(0.94); } }
@@ -3655,7 +3655,7 @@ html[data-motion='off'] .gift-bn, html[data-motion='off'] .gift-bn-i { animation
 .gift-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; } .gift-form .gift-num { width: 170px; min-height: 44px; } .gift-form > .btn { min-height: 44px; padding-inline: 16px; } .gift-date { width: auto; min-width: 160px; flex: none; }
 
 /* ---------------------------------------------------------------- the gift celebration */
-.gfx { --k: 1; --spring: cubic-bezier(0.34, 1.45, 0.5, 1); --spring-soft: cubic-bezier(0.3, 1.25, 0.5, 1); --bounce: cubic-bezier(0.3, 0.9, 0.4, 1); position: fixed; inset: 0; z-index: 200; overflow: hidden; display: grid; place-items: center; background: rgba(23, 23, 23, 0.93); animation: gfx-in calc(0.3s * var(--k)) ease-out backwards; }
+.gfx { --k: 1; --spring: cubic-bezier(0.34, 1.45, 0.5, 1); --spring-soft: cubic-bezier(0.3, 1.25, 0.5, 1); --bounce: cubic-bezier(0.3, 0.9, 0.4, 1); position: fixed; inset: 0; z-index: 200; overflow: hidden; display: grid; place-items: center; padding-bottom: 8vh; background: rgba(23, 23, 23, 0.93); animation: gfx-in calc(0.2s * var(--k)) ease-out backwards; }
 @supports (animation-timing-function: linear(0, 1)) { .gfx { --spring: linear(0, 0.015, 0.057, 0.119, 0.198, 0.286, 0.382, 0.48, 0.577, 0.67, 0.758, 0.839, 0.911, 0.974, 1.027, 1.071, 1.105, 1.131, 1.149, 1.159, 1.163, 1.161, 1.155, 1.146, 1.134, 1.119, 1.104, 1.088, 1.072, 1.057, 1.042, 1.029, 1.017, 1.006, 0.997, 0.99, 0.984, 0.979, 0.976, 0.974, 0.973, 0.974, 0.974, 0.976, 0.978, 0.98, 0.983, 0.985, 0.988, 0.99, 0.993, 0.995, 0.997, 0.999, 1, 1.001, 1); --spring-soft: linear(0, 0.013, 0.05, 0.104, 0.172, 0.248, 0.329, 0.412, 0.495, 0.575, 0.651, 0.722, 0.786, 0.844, 0.895, 0.939, 0.976, 1.006, 1.031, 1.05, 1.065, 1.074, 1.08, 1.083, 1.083, 1.081, 1.077, 1.072, 1.066, 1.06, 1.053, 1.046, 1.039, 1.032, 1.026, 1.021, 1.016, 1.011, 1.007, 1.004, 1.001, 0.998, 0.997, 0.995, 0.994, 0.994, 0.993, 0.993, 1); --bounce: linear(0, 0.001, 0.004, 0.01, 0.017, 0.027, 0.039, 0.053, 0.069, 0.088, 0.108, 0.131, 0.156, 0.183, 0.212, 0.244, 0.277, 0.313, 0.351, 0.391, 0.433, 0.478, 0.524, 0.573, 0.624, 0.677, 0.732, 0.789, 0.849, 0.911, 0.975, 0.986, 0.965, 0.945, 0.929, 0.914, 0.901, 0.891, 0.882, 0.876, 0.872, 0.871, 0.871, 0.873, 0.878, 0.885, 0.894, 0.905, 0.919, 0.934, 0.952, 0.972, 0.994, 0.994, 0.988, 0.985, 0.983, 0.984, 0.987, 0.992, 0.999, 0.998, 0.998, 1, 1); } }
 @keyframes gfx-in { from { opacity: 0; } }
 .gfx-orb { --s: min(104vmax, 860px); position: absolute; left: 50%; top: 46%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); pointer-events: none; animation: gfx-orb calc(0.7s * var(--k)) var(--x) backwards; will-change: transform, opacity; }
@@ -3666,12 +3666,15 @@ html[data-motion='off'] .gift-bn, html[data-motion='off'] .gift-bn-i { animation
 .gfx-orb i:nth-child(3) { color: #6FB894; background: radial-gradient(circle at center, currentColor 0 2.3px, transparent 2.6px) 0 0 / 14px 14px; -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 17%, #000 28%, transparent 42%); mask-image: radial-gradient(circle closest-side, transparent 0 17%, #000 28%, transparent 42%); }
 .gfx-orb i:nth-child(4) { color: #6FB894; background: radial-gradient(circle at center, currentColor 0 1.5px, transparent 1.8px) 0 0 / 14px 14px; -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 28%, #000 40%, transparent 56%); mask-image: radial-gradient(circle closest-side, transparent 0 28%, #000 40%, transparent 56%); }
 .gfx-orb i:nth-child(5) { color: #6FB894; background: radial-gradient(circle at center, currentColor 0 0.9px, transparent 1.2px) 0 0 / 14px 14px; -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 40%, #000 52%, transparent 74%); mask-image: radial-gradient(circle closest-side, transparent 0 40%, #000 52%, transparent 74%); }
-.gfx-skip { position: absolute; top: 12px; right: 12px; z-index: 6; padding: 8px 12px 4px; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--g2); font: 400 1.1rem/1 var(--d); text-transform: uppercase; cursor: pointer; }
+.gfx-skip { position: absolute; top: 12px; right: 12px; z-index: 6; min-height: 34px; padding: 8px 16px 4px; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--g2); font: 400 1.1rem/1 var(--d); text-transform: uppercase; cursor: pointer; }
 .gfx-skip:hover { background: var(--gold); } .gfx-skip:active { translate: 2px 2px; box-shadow: 2px 2px 0 var(--g2); }
-.gfx-stage { position: absolute; left: 50%; top: 46%; width: 0; height: 0; pointer-events: none; }
-.gfx-crate { position: absolute; left: -80px; top: -70px; width: 160px; height: 140px; transform-origin: 50% 100%; will-change: transform; animation: gfx-drop calc(0.95s * var(--k)) var(--bounce) backwards, gfx-land calc(0.95s * var(--k)) linear backwards; }
-.gfx-crate.shake { animation: gfx-shake calc(0.55s * var(--k)) ease-in-out both; }
-.gfx-crate.wind { animation: gfx-wind calc(0.15s * var(--k)) ease-in forwards; }
+/* The gift is drawn at 160 px and scaled up on big screens (--gs is 1 on a phone, up to 1.7 on a big monitor). It drops, shakes, winds up, and pops; the card then comes out of the box. */
+.gfx-stage { position: absolute; left: 50%; top: 46%; width: 0; height: 0; pointer-events: none; scale: var(--gs, 1); }
+.gfx-stage.give { animation: gfx-sink calc(0.35s * var(--k)) calc(0.1s * var(--k)) cubic-bezier(0.5, 0, 1, 0.6) both; }
+@keyframes gfx-sink { to { translate: 0 130px; opacity: 0; } }
+.gfx-crate { position: absolute; left: -80px; top: -70px; width: 160px; height: 140px; transform-origin: 50% 100%; will-change: transform; animation: gfx-drop calc(0.6s * var(--k)) var(--bounce) backwards, gfx-land calc(0.6s * var(--k)) linear backwards; }
+.gfx-crate.shake { animation: gfx-shake calc(0.45s * var(--k)) ease-in-out both; }
+.gfx-crate.wind { animation: gfx-wind calc(0.12s * var(--k)) ease-in forwards; }
 @keyframes gfx-drop { from { translate: 0 -420px; } }
 @keyframes gfx-land { 0%, 46% { scale: 1 1; } 49% { scale: 1.14 0.82; } 56% { scale: 0.97 1.05; } 63%, 80% { scale: 1 1; } 83% { scale: 1.05 0.94; } 90%, 100% { scale: 1 1; } }
 @keyframes gfx-shake { 0%, 100% { rotate: 0deg; translate: 0 0; } 12% { rotate: -6deg; translate: -5px 0; } 28% { rotate: 5deg; translate: 4px 0; } 44% { rotate: -4deg; translate: -3px 0; } 60% { rotate: 3deg; translate: 2px 0; } 76% { rotate: -1.5deg; translate: -1px 0; } }
@@ -3680,22 +3683,33 @@ html[data-motion='off'] .gift-bn, html[data-motion='off'] .gift-bn-i { animation
 .gfx-box::before, .gfx-lid::before { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 28px; margin-left: -14px; background: var(--g1); border: 4px solid var(--ink); border-top: 0; border-bottom: 0; }
 .gfx-lid { position: absolute; left: 0; top: 0; width: 160px; height: 50px; background: #E9D58E; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--g2); will-change: transform, opacity; }
 .gfx-lid i { position: absolute; left: 50%; top: -34px; margin-left: -21px; color: var(--cream); filter: drop-shadow(3px 3px 0 var(--ink)); } .gfx-lid i svg { display: block; width: 42px; height: 42px; }
-.gfx-crate.pop { animation: gfx-release calc(0.55s * var(--k)) var(--spring) both; }
-.gfx-crate.pop .gfx-lid { animation: gfx-lid calc(0.95s * var(--k)) cubic-bezier(0.12, 0.75, 0.3, 1) forwards; }
+.gfx-crate.pop { animation: gfx-release calc(0.5s * var(--k)) var(--spring) both; }
+.gfx-crate.pop .gfx-lid { animation: gfx-lid calc(0.8s * var(--k)) cubic-bezier(0.12, 0.75, 0.3, 1) forwards; }
 @keyframes gfx-release { from { scale: 1.09 0.84; } }
 @keyframes gfx-lid { 0% { opacity: 1; } 65% { opacity: 1; } 100% { translate: 36px -250px; rotate: 28deg; opacity: 0; } }
 .gfx-rp { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .gfx-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
-.gfx-card { position: relative; z-index: 4; width: min(420px, calc(100% - 36px)); padding: 40px 20px 20px; display: grid; justify-items: center; gap: 12px; text-align: center; background: var(--cream); color: var(--ink); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--g2); will-change: transform, opacity; animation: gfx-slam calc(0.7s * var(--k)) var(--spring) backwards; }
-@keyframes gfx-slam { from { scale: 0.55; opacity: 0; translate: 0 18px; } }
+/* The card comes out of the box: it starts as small as the box, at the box, and springs up to full size while the box sinks away. */
+.gfx-card { position: relative; z-index: 4; width: min(420px, calc(100% - 36px)); padding: 40px 20px 20px; display: grid; justify-items: center; gap: 12px; text-align: center; background: var(--cream); color: var(--ink); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--g2); will-change: transform, opacity; animation: gfx-emerge calc(0.65s * var(--k)) calc(0.06s * var(--k)) var(--spring) backwards, gfx-fade calc(0.15s * var(--k)) calc(0.06s * var(--k)) ease-out backwards; }
+@keyframes gfx-emerge { from { scale: calc(var(--gs, 1) * 0.38); translate: 0 24px; } }
+@keyframes gfx-fade { from { opacity: 0; } }
 @keyframes gfx-up { from { opacity: 0; translate: 0 12px; } }
-.gfx-tab { position: absolute; left: 50%; top: -24px; translate: -50% 0; padding: 8px 16px 4px; background: var(--ink); color: var(--g3); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--g1); font-size: 1.6rem; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+@keyframes gfx-tab-in { from { opacity: 0; translate: -50% 12px; } }
+.gfx-tab { position: absolute; left: 50%; top: -24px; translate: -50% 0; padding: 8px 16px 4px; background: var(--ink); color: var(--g3); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--g1); font-size: 1.6rem; line-height: 1; text-transform: uppercase; white-space: nowrap; animation: gfx-tab-in calc(0.4s * var(--k)) calc(0.3s * var(--k)) var(--spring-soft) backwards; }
 .gfx-amt { font-size: clamp(3.4rem, 14vw, 5.2rem); line-height: 0.86; color: var(--g1); text-shadow: 4px 4px 0 var(--ink); letter-spacing: 0.01em; }
 .gfx-amt.inf { font-size: clamp(6rem, 24vw, 9rem); line-height: 0.7; padding: 16px 0 8px; }
-.gfx-sub { font-size: 1.35rem; line-height: 1.1; text-transform: uppercase; }
-.gfx-chip { display: inline-block; padding: 8px 12px 3px; background: var(--gold); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-size: 1.2rem; line-height: 1.05; text-transform: uppercase; animation: gfx-up calc(0.45s * var(--k)) var(--spring-soft) backwards; }
-.gfx-card .gfx-go.btn { margin-top: 4px; background: var(--gold); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); font-size: 1.4rem; padding: 12px 20px 8px; animation: gfx-up calc(0.45s * var(--k)) calc(0.12s * var(--k)) var(--spring-soft) backwards; }
-html[data-motion='off'] .gfx, html[data-motion='off'] .gfx * { animation: none !important; }
+.gfx-sub { font-size: 1.35rem; line-height: 1.1; text-transform: uppercase; animation: gfx-up calc(0.4s * var(--k)) calc(0.45s * var(--k)) var(--spring-soft) backwards; }
+.gfx-chip { display: inline-block; padding: 8px 12px 3px; background: var(--gold); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-size: 1.2rem; line-height: 1.05; text-transform: uppercase; animation: gfx-up calc(0.4s * var(--k)) var(--spring-soft) backwards; }
+.gfx-card .gfx-go.btn { margin-top: 4px; background: var(--gold); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); font-size: 1.4rem; padding: 12px 20px 8px; animation: gfx-up calc(0.4s * var(--k)) calc(0.1s * var(--k)) var(--spring-soft) backwards; }
+/* Closing: everything fades out quickly, then the tokens line in the sidebar blinks so you can see where they went. */
+.gfx.out { pointer-events: none; animation: gfx-leave calc(0.22s * var(--k)) ease-in forwards; }
+@keyframes gfx-leave { to { opacity: 0; } }
+.gift-hit { animation: gift-hit 1.2s steps(1, end) 1; }
+@keyframes gift-hit { 0%, 33%, 66%, 100% { background: transparent; color: inherit; box-shadow: none; } 17%, 50%, 83% { background: var(--gold); color: var(--ink); box-shadow: 0 0 0 4px var(--gold); } }
+.gift-bn .gift-hit { animation-name: gift-hit-ink; }
+@keyframes gift-hit-ink { 0%, 33%, 66%, 100% { background: transparent; color: inherit; box-shadow: none; } 17%, 50%, 83% { background: var(--ink); color: var(--cream); box-shadow: 0 0 0 4px var(--ink); } }
+html[data-motion='off'] .gfx, html[data-motion='off'] .gfx *, html[data-motion='off'] .gift-hit { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gfx, .gfx *, .gift-hit { animation: none !important; } }
 
 /* ---------------------------------------------------------------- the first-time tour (in setup) */
 .su-main.tr { width: min(1040px, 100%); gap: clamp(14px, 2.4vh, 22px); padding: 8px 20px 20px; }
@@ -3904,8 +3918,16 @@ b, strong, th { font-weight: 400; }
 .cx .cx-compose { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 
 /* the words in answers and notes stay in a column you can read: 66 characters, the same as every page */
-.cx .cx-md p, .cx .cx-md li, .cd-explain { max-width: 25.5em; }
+.cx .cx-md p, .cx .cx-md li, .cx p.cd-explain { max-width: 25.5em; }
 
 /* the PMC font has no italic, so nothing is slanted: emphasis in an answer is a green underline (bold is a gold one) */
 .cx i, .cx cite, .cx address, .cx dfn { font-style: normal; }
 .cx .cx-md em { font-style: normal; text-decoration: underline; text-decoration-color: var(--g1); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* errors: the title stands out from the words, the words stay in a readable column, and the box is plain PMC white with an ink frame */
+.cx .cx-err h4, .cx .cx-err.sm h4 { font-size: 1.45rem; line-height: 1.1; }
+.cx .cx-err p, .cx .cx-err.sm p { max-width: 25.5em; }
+.cx .cx-err, .cx .cx-err.sm { background: var(--paper); }
+/* the button in an error is the same button as everywhere else: same size, same hard shadow */
+.cx .cx-err .btn, .cx .cx-err .btn.gold, .cx .cx-err.sm .btn.small { font-size: 1.1rem; padding: 8px 16px; min-height: 34px; box-shadow: 3px 3px 0 var(--ink); }
+.cx .cx-err .btn:hover:not(:disabled), .cx .cx-err .btn.gold:hover:not(:disabled) { box-shadow: 4px 4px 0 var(--er); }
