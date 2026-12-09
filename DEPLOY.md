@@ -166,8 +166,8 @@ Chrome and Edge only install extensions from their own stores (Chrome on Windows
 3. Optional: to change where Coe is not offered, add the Variable `BLOCKED_COUNTRIES` with two-letter codes like `CN, RU`. Set it to `NONE` to block nowhere. Reason: without it the Worker uses its built-in list (Belarus, Brazil, China, Cuba, Hong Kong, Iran, North Korea, Macao, Russia, Syria, Venezuela, and Crimea, Donetsk and Luhansk). The owner is never blocked, so you can test from anywhere.
 4. Chrome Web Store > your Coe Mini item > Package > upload `Coe-Mini-Chrome-Web-Store-upload.zip` (the one without a `key`) and submit it for review. Reason: Chrome only gives people the new Coe Mini once the store has approved the new zip. `Coe-Mini-Chrome-and-Edge.zip` is for loading by hand and has a `key`, so the store would refuse it.
 
-## Updating to RC-2026.9.12.ZC (owner steps, each with its reason; this covers ZB too)
-1. Nothing to run in Supabase and nothing to change in Cloudflare. Reason: ZB and ZC only change how Coe and Coe Mini look and read (error messages, spacing, the About, Privacy, Plans and Share pages, the gift reveal, emoji). The Worker and the database are the same as for ZA.
+## Updating to RC-2026.9.12.ZD (owner steps, each with its reason; this covers ZB and ZC too)
+1. Nothing to run in Supabase and nothing to change in Cloudflare. Reason: ZB, ZC and ZD only change how Coe and Coe Mini look and read (error messages, titles, buttons, spacing, the About, Privacy, Plans and Share pages, the gift reveal, emoji) and how Coe Mini follows a question page that changes to another set. The Worker and the database are the same as for ZA.
 2. Chrome Web Store > your Coe Mini item > Package > upload `Coe-Mini-Chrome-Web-Store-upload.zip` (the one without a `key`) and submit it for review. Reason: Chrome only gives people the new Coe Mini once the store has approved the new zip. `Coe-Mini-Chrome-and-Edge.zip` is for loading by hand and has a `key`, so the store would refuse it. The Edge and Firefox zips go to their own stores the same way.
 
 ## Handy switches (Worker variables, all optional)

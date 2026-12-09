@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.9.12.ZC';
+export const COE_VERSION = 'RC-2026.9.12.ZD';
 export const COE_DATE = '9 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,15 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'When something goes wrong, the title is now the biggest text in the message, the whole sentence sits under it, and the button comes after. On a phone the button is under the sentence. The tops of the screens (the title of a chat, of Code check) are one step bigger too, so you can see at once where you are.' },
+      { where: 'web', text: 'The introduction on Code check reads in a normal column again. It had been squeezed into one word per line. Chat names and the search box in the side list are the same size as the words in the chat.' },
+      { where: 'mini', text: 'Coe Mini\u2019s buttons now come in the same three sizes as Coe\u2019s, with the same frame and lift, and the gold ones have the green lift. Titles, the \u22EF icon, the spacing between a label and its box and the thickness of every icon match Coe too.' },
+      { where: 'mini', text: 'If you take a page to a different set of questions while I am still working on the old one, I stop the old set and read the new one. Before, I could finish the old set first, or put the new question into the old row of tabs.' },
+    ], before: ['An error put its sentence beside the button, and the Code check introduction could be squeezed into a column one word wide.', 'Some of Coe Mini\u2019s buttons, titles and icons were a different size or thickness from Coe\u2019s.', 'Moving a page to a different set of questions in the middle of a job could mix the two sets in one row of tabs.'],
+  },
+  {
+    v: 'RC-2026.9.12.ZC', date: '9 December 2026',
     items: [
       { where: 'both', text: 'The gift reveal is new. The box is drawn bigger on big screens, it drops, shakes and pops, and the card with your tokens comes out of the box. The Awesome button is there after about two seconds, not four. When it closes, the line with your tokens blinks once so you can see where they went.' },
       { where: 'both', text: 'The gift reveal works with a keyboard: focus moves into it, Tab stays inside it, and Esc or Skip closes it. If Animations is Off, or your device asks for reduced motion, there is no box to open and the banner just says what you got.' },
