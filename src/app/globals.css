@@ -419,7 +419,7 @@ button.cx-acct:hover { color: var(--g1); }
 .cd-over { position: absolute; inset: 0; z-index: 60; background: var(--paper); display: flex; flex-direction: column; }
 [hidden].cd-over { display: none; }
 .cd-over-head { position: sticky; top: 0; z-index: 2; background: var(--paper); flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-height: 58px; border-bottom: 3px solid var(--ink); }
-.cd-over-head h2 { margin: 0; font-size: 1.5rem; line-height: 1; font-weight: 400; }
+.cd-over-head h2 { margin: 0; font-size: 1.7rem; line-height: 1; font-weight: 400; }
 @keyframes cmspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cm-star { animation: none; } }
 
@@ -2272,7 +2272,7 @@ body.si-open { overflow: hidden; }
 .cx .cx-isl .isl-b:active { background: var(--gold); color: var(--ink); }
 .cx .cx-isl .isl-b.on, .cx .cx-isl .isl-b[aria-pressed='true'] { background: var(--g1); color: #fff; }
 .cx .cx-isl .isl-b[aria-pressed='true']:hover { background: var(--cream); color: var(--ink); }
-.cx .cx-isl .isl-title { font-size: 1.3rem; letter-spacing: 0.02em; }
+.cx .cx-isl .isl-title { font-size: 1.6rem; letter-spacing: 0.02em; }
 .cx .cx-isl .isl-n { background: var(--gold); color: var(--ink); }
 .cx .cx-isl .cx-title-in, .cx .cx-isl .cx-rename { background: var(--paper); color: var(--ink); }
 
