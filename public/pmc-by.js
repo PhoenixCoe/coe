@@ -88,17 +88,17 @@
     + '.pb-pop{--bi:var(--pb-ink,#171717);--bp:var(--pb-paper,#FBF6EC);--bs:var(--pb-shadow,#1A4934);--ba:var(--pb-accent,#337957);--bh:var(--pb-head,' + HEAD + ');--bf:var(--pb-font,' + BODY + ');'
     + 'position:fixed;z-index:2147483000;width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--bp);color:var(--bi);border:3px solid var(--bi);box-shadow:8px 8px 0 var(--bs);font:400 14px/1.35 var(--bf);font-synthesis:none;-webkit-font-smoothing:antialiased;text-transform:none;letter-spacing:0}'
     + '.pb-pop[hidden]{display:none}.pb-pop :focus-visible{outline:none}.pb-pop *{box-sizing:border-box}'
-    + '.pb-in{padding:10px}'
+    + '.pb-in{padding:12px}'
     /* the grid: a bordered group like the account menu's, cells divided by the same 3px line */
     + '.pb-grp{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:3px;margin:0;padding:0;list-style:none;border:3px solid var(--bi);background:var(--bi);overflow:hidden}'
     + '.pb-grp>li{display:grid;background:var(--bp);min-width:0}'
-    + '.pb-t{display:grid;justify-items:center;align-content:start;gap:10px;padding:16px 4px 14px;color:inherit;text-decoration:none;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+    + '.pb-t{display:grid;justify-items:center;align-content:start;gap:8px;padding:16px 4px 12px;color:inherit;text-decoration:none;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}'
     + '.pb-t:hover,.pb-t:focus-visible{background:var(--bi);color:var(--bp)}'
     + '.pb-t[aria-current="true"]{background:#D5E8DC}.pb-t[aria-current="true"]:hover,.pb-t[aria-current="true"]:focus-visible{background:var(--bi)}'
     + '.pb-i{display:grid;place-items:center;width:56px;height:56px;border:3px solid var(--bi);transition:border-color .1s}'
     + '.pb-t:hover .pb-i,.pb-t:focus-visible .pb-i{border-color:var(--bp)}'
     + '.pb-name{font:400 22px/.95 var(--bh);text-transform:uppercase;letter-spacing:.03em}'
-    + '.pb-here{display:block;margin-top:-4px;font-size:11.5px;line-height:1.2;font-weight:700;color:var(--ba)}.pb-t:hover .pb-here,.pb-t:focus-visible .pb-here{color:#6FB894}'
+    + '.pb-here{display:block;margin-top:-4px;font-size:12px;line-height:1.2;font-weight:400;color:var(--ba)}.pb-t:hover .pb-here,.pb-t:focus-visible .pb-here{color:#6FB894}'
     /* the empty cell is filled with the halftone dots the account card has, so the grid ends square */
     + '.pb-fill{position:relative;overflow:hidden;background:var(--bp);color:#A9CDB9}'
     + '.pb-ht{position:absolute;inset:0;pointer-events:none}.pb-ht i{position:absolute;inset:0}'
@@ -106,8 +106,8 @@
     + '.pb-ht i:nth-child(2){background:radial-gradient(circle at center,currentColor 0 2.2px,transparent 2.4px) 0 0/11px 11px;-webkit-mask-image:radial-gradient(circle farthest-corner at 100% 0,transparent 0 14%,#000 36%,transparent 64%);mask-image:radial-gradient(circle farthest-corner at 100% 0,transparent 0 14%,#000 36%,transparent 64%)}'
     + '.pb-ht i:nth-child(3){background:radial-gradient(circle at center,currentColor 0 1.2px,transparent 1.4px) 0 0/11px 11px;-webkit-mask-image:radial-gradient(circle farthest-corner at 100% 0,transparent 0 36%,#000 56%,transparent 90%);mask-image:radial-gradient(circle farthest-corner at 100% 0,transparent 0 36%,#000 56%,transparent 90%)}'
     /* footer, like the account menu's */
-    + '.pb-foot{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px;padding:2px 0 0;font-size:11.5px;line-height:1.4}'
-    + '.pb-fk{display:flex;gap:6px}'
+    + '.pb-foot{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px;padding:4px 0 0;font-size:12px;line-height:1.4}'
+    + '.pb-fk{display:flex;gap:4px}'
     + '.pb-foot a{color:inherit;text-decoration:none;opacity:.85}.pb-foot a:hover{text-decoration:underline;opacity:1}.pb-foot a:focus-visible{background:var(--ba);color:#FBF6EC;opacity:1}'
     + SCROLL_CSS;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

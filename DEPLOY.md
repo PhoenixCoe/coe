@@ -166,6 +166,10 @@ Chrome and Edge only install extensions from their own stores (Chrome on Windows
 3. Optional: to change where Coe is not offered, add the Variable `BLOCKED_COUNTRIES` with two-letter codes like `CN, RU`. Set it to `NONE` to block nowhere. Reason: without it the Worker uses its built-in list (Belarus, Brazil, China, Cuba, Hong Kong, Iran, North Korea, Macao, Russia, Syria, Venezuela, and Crimea, Donetsk and Luhansk). The owner is never blocked, so you can test from anywhere.
 4. Chrome Web Store > your Coe Mini item > Package > upload `Coe-Mini-Chrome-Web-Store-upload.zip` (the one without a `key`) and submit it for review. Reason: Chrome only gives people the new Coe Mini once the store has approved the new zip. `Coe-Mini-Chrome-and-Edge.zip` is for loading by hand and has a `key`, so the store would refuse it.
 
+## Updating to RC-2026.9.12.ZB (owner steps, each with its reason)
+1. Nothing to run in Supabase and nothing to change in Cloudflare. Reason: ZB only changes how Coe and Coe Mini look and read (error messages, spacing, the About, Privacy, Plans and Share pages). The Worker and the database are the same as for ZA.
+2. Chrome Web Store > your Coe Mini item > Package > upload `Coe-Mini-Chrome-Web-Store-upload.zip` (the one without a `key`) and submit it for review. Reason: Chrome only gives people the new Coe Mini once the store has approved the new zip. `Coe-Mini-Chrome-and-Edge.zip` is for loading by hand and has a `key`, so the store would refuse it. The Edge and Firefox zips go to their own stores the same way.
+
 ## Handy switches (Worker variables, all optional)
 - `PRO_EMAILS`: emails that get Pro without paying, comma separated. For you and testers. Put your own email here: Pro is what unlocks "My own key" in Settings > Your AI.
 - `FREE_DAILY_TOKENS` (2000000), `PRO_DAILY_TOKENS` (12500000): tokens a day for a signed-in person. A message costs what is new in it plus what comes back, so a short chat answer is a few thousand tokens and Free is thousands of chats a month. A smaller number set in Cloudflare is ignored, so a limit can never drop below these.

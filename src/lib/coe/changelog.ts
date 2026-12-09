@@ -4,8 +4,8 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.5.12.ZA';
-export const COE_DATE = '5 December 2026';
+export const COE_VERSION = 'RC-2026.9.12.ZB';
+export const COE_DATE = '9 December 2026';
 export const COE_BETA = true;
 
 /** 1 is a, 26 is z, 27 is za, 52 is zz, 53 is zza: each extra z in front is another 26. */
@@ -29,6 +29,15 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'When something goes wrong, the message now always shows its whole explanation under the title, with the button beside it. Before, the sentence was cut short or hidden until you tapped it. Every message is framed in black like the rest of Coe.' },
+      { where: 'both', text: 'Every screen was checked for how it reads, how it is spaced and whether it matches the others. Titles, buttons, menus and spacing now look the same in Coe and in Coe Mini, and pressing Tab shows one clear lift on whatever you are on.' },
+      { where: 'web', text: 'About, Privacy, Plans and Share use the same header and spacing as the rest of Coe. Buttons on a phone are at least 34 pixels tall, so they are easier to press. Bold in my answers is a gold underline, because the PMC font has no bold.' },
+      { where: 'both', text: 'Coe\u2019s own words no longer use emoji or exclamation marks.' },
+    ], before: ['An error could show only half its sentence, or none of it on a phone.', 'Some screens spaced things differently from others, and the buttons on a phone were small.', 'Some of Coe\u2019s own words used emoji and exclamation marks.'],
+  },
+  {
+    v: 'RC-2026.5.12.ZA', date: '5 December 2026',
     items: [
       { where: 'both', text: 'The first-time tour is new, on Coe and on Coe Mini. Its first screen points at the real screen (your chats, the \u22EF menu, the box, the + and the bar) instead of showing a picture, and quizzes and flashcards each have a screen of their own, where you can try them.' },
       { where: 'mini', text: 'Coe Mini\u2019s tour now has a real practice page with ten questions. You answer the first five. When I see you have, I take it from here and fill in the other five with my cursor. Then you give me a job and watch me do it.' },
