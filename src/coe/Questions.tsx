@@ -35,18 +35,26 @@ export function plainAnswer(raw: string): string {
   for (let i = 0; i < 3; i++) t = t.replace(/\\(?:text|mathrm|mathbf|textbf|operatorname)\s*\{([^{}]*)\}/g, '$1').replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_m, a: string, b: string) => fr(a, b)).replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)');
   return t.replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\pm/g, '±').replace(/\\cdot/g, '·').replace(/\\pi/g, 'π').replace(/\\theta/g, 'θ').replace(/\\degree|\^\{?\\circ\}?/g, '°').replace(/\\leq?\b/g, '≤').replace(/\\geq?\b/g, '≥').replace(/\\approx/g, '≈').replace(/\\%/g, '%').replace(/\\[,;: !]/g, ' ').replace(/\\(?:left|right)/g, '')
     .replace(/\^\{([^{}]*)\}/g, '^$1').replace(/_\{([^{}]*)\}/g, '_$1').replace(/[{}]/g, '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]*)`/g, '$1')
-    .split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+    .split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n').replace(/^[A-Ha-h]\s*[).:]\s+(?=\S)(?![^\n]*\n)(?!.*,\s*[A-Za-z0-9]{1,2}\s*[).:]\s)/, '');   // one lettered choice copies without its letter
 }
-/** The answer laid out to be read at a glance, the same as Coe Mini: one short answer large; an answer with parts (A) B) C), 1. 2. 3.) one line per part. */
+/** An answer that is only numbers, units and symbols (12 cm², x = 4, £12.50, 3/4) is drawn in the maths font whether or not it came in dollar signs, so a set of cards never swaps between two fonts. The same as Coe Mini. */
+const looksMaths = (x: string) => { const t = x.trim(); return t.length > 0 && t.length <= 48 && /\d/.test(t) && !/[$\\`*_]/.test(t) && (t.match(/[A-Za-z]{2,}/g) || []).length <= 2 && /^(?:[\d£€(−–+-]|[A-Za-z]\s*[=<>≤≥(])/.test(t) && /^[\d\s.,=+\-−–×÷*/^()%£€°²³¼½¾√π≈≤≥<>±:A-Za-z]+$/.test(t) && !/[.!?]\s+[A-Z]/.test(t) && !/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(t); };
+function plainToTex(s: string): string {
+  return s.split(/(\s*[A-Za-z]{2,})/).map((seg, i) => (i % 2 ? `\\text{${seg}}` : (i && /^\s/.test(seg) ? '\\ ' : '') + seg
+    .replace(/[−–]/g, '-').replace(/×/g, '\\times ').replace(/÷/g, '\\div ').replace(/²/g, '^{2}').replace(/³/g, '^{3}').replace(/°/g, '^{\\circ}').replace(/π/g, '\\pi ').replace(/√\s*(\d+(?:\.\d+)?)/g, '\\sqrt{$1}')
+    .replace(/≤/g, '\\le ').replace(/≥/g, '\\ge ').replace(/≈/g, '\\approx ').replace(/±/g, '\\pm ').replace(/%/g, '\\%').replace(/[£€]/g, (c) => `\\text{${c}}`).replace(/(\d),(?=\d{3})/g, '$1{,}').replace(/(\d+)\s*\/\s*(\d+)/g, '\\frac{$1}{$2}'))).join('');
+}
+const maths = (x: string) => (looksMaths(x) ? `\\(${plainToTex(x)}\\)` : x);   // \( \) not $ $, because the page reads $7$ as money
+/** The answer laid out to be read at a glance, the same as Coe Mini: one short answer large; an answer with parts (A) B) C), 1. 2. 3.), or one lettered choice, gets a letter box and one line per part. */
 function Ans({ text }: { text: string }) {
   const t = String(text || '').replace(/\r/g, '').trim();
   const parts = t.split(/\n+|;\s*|,\s*(?=[A-Za-z0-9]{1,2}\s*[).:]\s)|\s+(?=\d{1,2}\s*[.)]\s+\S)/).map((x) => x.trim()).filter(Boolean);
   const lab = (x: string) => /^(?:[A-Za-z]|\d{1,2})\s*[).:]\s*\S/.test(x);
-  if (parts.length >= 2 && parts.length <= 12 && parts.filter(lab).length >= Math.ceil(parts.length / 2)) {
-    return <div className="ans ans-l">{parts.map((x, k) => { const m = /^([A-Za-z]|\d{1,2})\s*[).:]\s*(.*)$/.exec(x); return <div className="ans-r" key={k}><b>{m ? m[1] : ''}</b><span><Inline text={m ? m[2] : x} /></span></div>; })}</div>;
+  if ((parts.length >= 2 && parts.length <= 12 && parts.filter(lab).length >= Math.ceil(parts.length / 2)) || (parts.length === 1 && /^[A-Ha-h]\s*[).:]\s+\S/.test(parts[0]))) {
+    return <div className="ans ans-l">{parts.map((x, k) => { const m = /^([A-Za-z]|\d{1,2})\s*[).:]\s*(.*)$/.exec(x); return <div className="ans-r" key={k}><b>{m ? m[1] : ''}</b><span><Inline text={maths(m ? m[2] : x)} /></span></div>; })}</div>;
   }
   const n = t.replace(/\s+/g, ' ').length;
-  return <div className={`ans ${n <= 28 ? 'ans-xl' : n <= 90 ? 'ans-lg' : 'ans-md'}`}><Inline text={t} /></div>;
+  return <div className={`ans ${n <= 28 ? 'ans-xl' : n <= 90 ? 'ans-lg' : 'ans-md'}`}><Inline text={maths(t)} /></div>;
 }
 
 export function QuestionsBlock({ code, closed, id, ask, redo }: { code: string; closed: boolean; id: string; ask?: (text: string) => void; redo?: (note?: string) => void }) {

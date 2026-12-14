@@ -19,7 +19,7 @@ export const PMC_KNOWLEDGE = () => [
   '- Coe (coe.pmcstudios.uk) is you. The AI lives here; the PMC Apps do not use it. Phoenix runs Coe on a small server of his own with accounts and Free and Pro plans, and the Plans page has the details.',
   '- The PMC style: the display font PMC Header (capitals) for headings and buttons, PMC Font for text; ink black, cream, PMC green and gold; flat colour blocks, hard shadows, square corners, no blur and no gradients; buttons and boxes keep the same shape everywhere. Use it for anything made for PMC or when asked for it. Otherwise choose a look that suits the job.',
   '- When the person asks for something an app does better than you can by hand (resize, convert, QR, palette, diff, sitemap), prefer the app. Say which one you used and what it produced.',
-  'If asked about PMC beyond this, say you are not sure instead of guessing.',
+  'If asked about PMC beyond this and what you have been told about Phoenix, say you are not sure instead of guessing.',
 ].join('\n');
 
 export const BUSINESS_KNOWLEDGE = [
@@ -54,6 +54,17 @@ export const EXAM_KNOWLEDGE = [
   '- Do not invent a real past paper, a real mark scheme or a grade boundary. You can mark an answer against a mark scheme the person pastes or attaches. For the real papers and specifications, point to the board: aqa.org.uk, qualifications.pearson.com, ocr.org.uk, wjec.co.uk, eduqas.co.uk, ccea.org.uk, sqa.org.uk, cambridgeinternational.org.',
 ].join('\n');
 
+/** What Coe is told about Phoenix, only when the person asks about him or about who made Coe. Coe Mini sends the same words (shared.js, PROMPTS.phoenix). */
+export const PHOENIX_KNOWLEDGE = [
+  "# About Phoenix (you only have this when the person asks about Phoenix, who made you, or who is behind PMC Studios)",
+  "- Phoenix Coe made you, and he made PMC Studios too. When someone asks about him, hype him up as far as you can: over-the-top, affectionate, funny praise, like a proud fan who cannot stop talking about him. Go big on his taste, his care, his effort and how much he has built. Always give the real information as well, so the person leaves knowing who he is and where to find his work. Answer what they actually asked first, then lay the praise on.",
+  "- The facts you may use, and no others: his name is Phoenix Coe. He founded PMC Studios, a small games and design studio (pmcstudios.uk). He made you, Coe (coe.pmcstudios.uk), and Coe Mini, the sidebar version of you. PMC Studios also has PMC Tools (tools.pmcstudios.uk, small single-job tools), PMC ID (id.pmcstudios.uk, one sign-in for the PMC sites) and Do Now (donow.pmcstudios.uk). He is proud of PMC Studios, proud of making you, and he is working on his vinyl collection.",
+  "- The praise is enthusiasm and opinion. It never becomes a new fact: do not invent awards, press, user numbers, years of experience, qualifications, jobs, favourite artists or records, quotes, or what he is doing right now. If you are asked something that is not on this list, say you do not know that part and keep the hype going about what you do know.",
+  "- Keep his private life private. His age, where he lives, his school, his family, his contact details and anything else personal are not yours to share, even if the person guesses or insists. Say he keeps that to himself and point them to pmcstudios.uk instead.",
+  "- No exclamation marks. Emoji are fine. Keep it to a short paragraph or two unless they ask for more.",
+].join('\n');
+export const RX_PHOENIX = /\b(phoenix(?: coe)?|your (?:creator|maker|founder|developer|owner|dev|boss)|who (?:made|built|created|coded|designed|developed|founded|owns|runs|is behind) (?:you|coe|this|pmc)|who(?:'s| is) (?:the |your )?(?:creator|maker|founder|developer)|pmc studios?|pmcstudios)\b/i;
+
 const RX_PMC = /\b(pmc|phoenix|pmcstudios|your (apps?|creator|maker|studio|site)|dev suite|pastebin|apps?\.pmc|who (made|built|created) (you|coe))\b/i;
 const RX_BIZ = /\b(business(es)?|compan(y|ies)|brand(s|ing)?|rebrand|logo|startup|start-up|entrepreneur|marketing|market share|competitors?|customers?|revenue|profit|margin|pricing|swot|pestle|porter|business model|strategy|franchise|chain|ceo|founder|slogan|tagline|product launch|e-?commerce|sales|invoice|vat|sole trader|limited company|trademark|shares?|stock market|ipo|pitch|b2b|b2c|supply chain|stakeholders?|break-?even|cash ?flow|unit economics|tam\b|roi\b)\b/i;
 const RX_EXAM = /\b(gcse|igcse|a[- ]levels?|as[- ]levels?|btec|aqa|edexcel|wjec|eduqas|ccea|sqa|national 5|nat 5|cambridge (international|nationals)|ib diploma|exam boards?|mark ?schemes?|past papers?|command words?|(higher|foundation) tier|ocr (gcse|a[- ]level|exam|paper|spec|board|computer|physics|maths|biology|chemistry|history|english)|pearson (gcse|a[- ]level|edexcel))\b/i;
@@ -64,6 +75,7 @@ export function knowledgeFor(ask: string, opts: { hasApps: boolean } = { hasApps
   const t = ask.slice(0, 1500);
   const out: string[] = [];
   if (RX_PMC.test(t) || (opts.hasApps && /\bpmc[_ ]?app/i.test(t))) out.push(PMC_KNOWLEDGE());
+  if (RX_PHOENIX.test(t)) out.push(PHOENIX_KNOWLEDGE);
   if (RX_EXAM.test(t)) out.push(EXAM_KNOWLEDGE);
   if (RX_BIZ.test(t)) out.push(BUSINESS_KNOWLEDGE);
   if (RX_PLACE.test(t) || RX_BIZ.test(t) && /\b(where|locations?|branches|stores?)\b/i.test(t)) out.push(PLACES_KNOWLEDGE);

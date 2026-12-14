@@ -4,8 +4,8 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.9.12.ZE';
-export const COE_DATE = '9 December 2026';
+export const COE_VERSION = 'RC-2026.14.12.ZF';
+export const COE_DATE = '14 December 2026';
 export const COE_BETA = true;
 
 /** 1 is a, 26 is z, 27 is za, 52 is zz, 53 is zza: each extra z in front is another 26. */
@@ -29,6 +29,20 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'mini', text: 'When Sparx says “This is a new version of the question”, I now treat it as a new question and read it again, even when the words are exactly the same and only the numbers in the picture have changed. Before, I could keep the old picture and the old answer, so my answer was for a question that was no longer there.' },
+      { where: 'mini', text: 'When you press Wrong, I always give a real answer. If I check again and still get the same one, I say so and say what to look at (decimal places, units, a calculator in degrees) instead of replying with a sentence about the marking. A reply that is only a request or an excuse (close the pop-up, send another screenshot) is never shown as an answer any more.' },
+      { where: 'mini', text: 'While I am reading the questions on a page, a click on the page is held back and a message in the middle of the page says I am working and that Cancel in Coe Mini stops me. There is a Cancel button on the progress card and on the first message while I read, and it stops me at once.' },
+      { where: 'mini', text: 'If a pop-up opens over a question while I am reading (a help video, a tip), I close it with its own Close button and look at the question again, so it is never answered with the pop-up in the way.' },
+      { where: 'mini', text: 'If part of a question is hidden or cut off, I ask you on that question’s card (I need your help), you type what it says, and I carry on with just that question. The other questions and the answers already on the panel are not touched.' },
+      { where: 'mini', text: 'Sparx flashcards, in Maths and in Science, keep every card in the page and show one at a time. I now read the whole deck from the page and give an answer for every card, not only the one on the screen. The cards that are hidden have no screenshot, so for those I work from their words, and I ask you if a picture is needed.' },
+      { where: 'both', text: 'A multiple-choice answer always shows its letter in a box (A, B, C), also when it is a single choice, and a lone lettered choice copies without its letter. Numbers, units and symbols in an answer are always drawn in the maths font, also in Sparx Science, where Copy still gives the plain words that the site accepts.' },
+      { where: 'mini', text: 'When you move between pages, the cards on the home screen fade in and glide into place: a card that is new (like Answer the questions on a homework page) fades in, and the ones around it move out of its way, instead of everything popping in at once. With Animations off, nothing moves.' },
+      { where: 'both', text: 'If you ask about Phoenix, or who made me, I tell you who he is and where to find his work (PMC Studios and its sites), and I go all out in praising him, using only things that are true: he made PMC Studios and me, he is proud of both, and he is working on his vinyl collection. I keep his private life private.' },
+    ], before: ['A new version of a Sparx question (new numbers, same words) could be read as the old one, and Wrong could answer with a sentence about the marking.', 'Clicking the page while I was reading the questions could confuse me, there was no Cancel button for a reading, and a pop-up could end up as the answer.', 'A part of a question I could not see ended as a failed card. Flashcard decks were read one card at a time, if at all.', 'A single choice had no letter box, plain numbers sometimes came in the maths font and sometimes did not, and Sparx Science answers never did.', 'The home cards popped in all at once when you changed page.'],
+  },
+  {
+    v: 'RC-2026.9.12.ZE', date: '9 December 2026',
     items: [
       { where: 'both', text: 'Setup and the tour now begin by themselves the first time you open me. They are one long page that scrolls smoothly: one question or one idea at a time, in big writing, with a bar to jump between parts and Skip always in view. Signing in (or carrying on as a guest) is the first part of it, so there is one sign-in screen, not two. If you skip setup you still get the tour, and you can skip that too. I ask each question once.' },
       { where: 'both', text: 'The first stop of the tour, where things are, is now a short labelled list with an icon for each: the box, the +, your chats and the ⋯ menu (in Coe Mini, the gold button too). It was a small picture with pins that were hard to read.' },
