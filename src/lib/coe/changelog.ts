@@ -4,7 +4,7 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.14.12.ZF';
+export const COE_VERSION = 'RC-2026.14.12.ZG';
 export const COE_DATE = '14 December 2026';
 export const COE_BETA = true;
 
@@ -29,6 +29,15 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'mini', text: 'Match and drag questions (match each word to its definition, sort, put in order) no longer start over while you work on them. Every pairing you make changes the page, and I used to take that for a new question and work it out again. Now I only read it again when the words on the page really are a different question, or when the page itself says it is a new version. This is the same in Sparx Maths and Sparx Science.' },
+      { where: 'mini', text: 'A picture changing on its own (a line drawn, a tile moved) is no longer taken for a new version of a Sparx question. I wait for the page to say so.' },
+      { where: 'mini', text: 'The message in the middle of the page while I am reading the questions has a friendlier look, with emojis, in the Coe Mini style.' },
+      { where: 'mini', text: 'If you are on another tab while I am working, a gold card appears in the bottom left of the page you are looking at (not in Coe Mini), with a sound, and its Go back button takes you to the tab I am working on. It goes away by itself when you are back.' },
+    ], before: ['Pairing a word with its definition in a match question could make me work the question out again.', 'The warning that I was working on another tab only showed inside Coe Mini, where it was easy to miss, and made no sound.'],
+  },
+  {
+    v: 'RC-2026.14.12.ZF', date: '14 December 2026',
     items: [
       { where: 'mini', text: 'When Sparx says “This is a new version of the question”, I now treat it as a new question and read it again, even when the words are exactly the same and only the numbers in the picture have changed. Before, I could keep the old picture and the old answer, so my answer was for a question that was no longer there.' },
       { where: 'mini', text: 'When you press Wrong, I always give a real answer. If I check again and still get the same one, I say so and say what to look at (decimal places, units, a calculator in degrees) instead of replying with a sentence about the marking. A reply that is only a request or an excuse (close the pop-up, send another screenshot) is never shown as an answer any more.' },
