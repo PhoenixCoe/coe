@@ -4,9 +4,9 @@
 :root {
   --ink: #171717; --cream: #F2E4CE; --paper: #FBF6EC; --gold: #B49A57; --danger: #A33A2B;
   --g1: #337957; --g2: #1A4934; --g3: #6FB894; --tint: #D5E8DC; --acc: #337957; --acc-d: #1A4934;                /* PMC green; the accent colour in Settings changes these */
-  --d: 'PMC Symbols L2', 'PMC Header', 'Shoulders', 'Arial Narrow', Impact, sans-serif;   /* display: uppercase */
-  --t: 'PMC Symbols L4 Upright', 'PMC Symbols L4', 'PMC Font Upright', 'PMC Font', 'Plex', 'Courier New', monospace;                  /* text */
-  --code: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --d: 'PMC Symbols L2', 'PMC Header', sans-serif;   /* display: uppercase */
+  --t: 'PMC Symbols L4 Upright', 'PMC Symbols L4', 'PMC Font Upright', 'PMC Font', sans-serif;                  /* text */
+  --code: var(--t);
   --e: cubic-bezier(0.7, 0, 0.2, 1); --x: cubic-bezier(0.16, 1, 0.3, 1);
 }
 [data-space='aced'] { --g1: #7473FE; --g2: #5150C2; --tint: #E3E2FF; }   /* ACED's own purple */
@@ -30,7 +30,7 @@ h1 { font-size: clamp(2.6rem, 6.4vw, 6rem); line-height: 0.86; }
 h2 { font-size: clamp(2rem, 3.8vw, 3.4rem); line-height: 0.9; }
 h3 { font-size: 1.7rem; }
 .label { font-size: 1.15rem; letter-spacing: 0.03em; opacity: 0.8; }
-code, pre, kbd, samp, .code { font-family: var(--code); font-variant-ligatures: contextual common-ligatures; font-feature-settings: 'calt' 1, 'liga' 1; font-size: 0.9em; text-transform: none; }
+code, pre, kbd, samp, .code { font-family: var(--code); font-size: 0.9em; text-transform: none; }
 pre { margin: 0; overflow: auto; }
 @keyframes up { from { opacity: 0; transform: translateY(10px); } }
 
@@ -547,7 +547,7 @@ button.cx-acct:hover { color: var(--g1); }
 
 .cx-gdoc-title { font-size: 1.2rem; margin-top: 0; }
 .cx-gpage { background: #fff; border: 2px solid var(--ink); padding: 20px 30px; max-height: 360px; overflow: auto; box-shadow: inset 0 0 0 6px var(--cream); }
-.cx-gpage .cx-md { font-family: Georgia, 'Times New Roman', serif; font-size: 0.98rem; }
+.cx-gpage .cx-md { font-family: var(--t); font-size: 0.98rem; }
 .cx-gsheet { border: 2px solid var(--ink); background: #fff; }
 .cx-gtabs { display: flex; gap: 0; border-bottom: 2px solid var(--ink); background: var(--cream); overflow-x: auto; }
 .cx-gtabs button { padding: 4px 16px; font-family: var(--t); font-size: 0.9rem; border-right: 2px solid var(--ink); } .cx-gtabs button.on { background: #fff; font-weight: 700; }
@@ -1009,7 +1009,7 @@ html[data-lead='gold'] .cx-fine, html[data-lead='gold'] .cx-hint, html[data-lead
 .shr { display: flex; flex-direction: column; gap: 16px; }
 .shr-facts { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .shr-link { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
-.shr-link .cx-in { flex: 1 1 220px; min-width: 0; font-family: var(--m, monospace); font-size: 0.95rem; }
+.shr-link .cx-in { flex: 1 1 220px; min-width: 0; font-family: var(--t); font-size: 0.95rem; }
 .sp .cx-code-btns [data-run] { display: none; }
 .cx-pv-gate { display: grid; gap: 12px; justify-items: start; padding: 20px; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); margin: 16px; box-shadow: 5px 5px 0 var(--g2); }
 /* On a phone the style menu opens across the whole width, above the message box, instead of from its button. */
@@ -3132,7 +3132,9 @@ html[data-motion='off'] .cx-chk-t { transition: none; }
 @media (prefers-reduced-motion: reduce) { .pn-isl, .pn-card, .pn-use { animation: none; } .pn-cta { transition: none; } }
 html[data-motion='off'] :is(.pn-isl, .pn-card, .pn-use) { animation: none; }
 
-/* the PMC logo: only in the loading screen, the sign-in page and About */
+/* the PMC logo in a reply: typing (PMC) shows it, drawn in the colour of the text around it */
+.pmc-in{display:inline-block;width:1.7em;height:.96em;margin:0 .06em;vertical-align:-.1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2582 1454'%3E%3Cpath d='M1264.16 741.211L1516.85 3.66211H1741.7V1190.81H1742.03V1281.33H2527.92V1453.42H1569.94V1190.81H1570.31V395.508L1285.4 1192.38L1263.43 1251.96L1241.46 1192.38L958.008 409.424V1192.38H957.979V1453.42H0V1281.33H785.889V3.66211H1012.94L1264.16 741.211Z'/%3E%3Cpath d='M2221.44 0C2227.29 0 2233.4 0.244141 2239.75 0.732422C2256.84 0.732422 2274.66 1.70898 2293.21 3.66211C2423.1 26.6113 2516.11 118.652 2572.27 279.785L2581.05 323.73L2419.19 367.676C2387.94 279.297 2348.63 220.947 2301.27 192.627C2254.39 163.818 2205.08 163.086 2153.32 190.43C2109.38 217.773 2076.9 259.033 2055.91 314.209C2035.4 368.896 2025.15 458.008 2025.15 581.543C2020.26 659.668 2025.63 737.793 2041.26 815.918C2056.88 894.043 2084.47 949.219 2124.02 981.445C2164.06 1013.18 2216.55 1022.22 2281.49 1008.54C2340.58 985.596 2386.23 926.27 2418.46 830.566L2581.05 878.174C2556.15 977.783 2503.17 1064.94 2422.12 1139.65C2369.87 1177.73 2305.91 1196.78 2230.22 1196.78C2220.95 1197.75 2211.91 1198.24 2203.12 1198.24H2189.21C2073.97 1192.87 1984.86 1129.15 1921.88 1007.08C1876.46 929.443 1852.05 791.504 1848.63 593.262C1848.14 580.078 1847.9 566.895 1847.9 553.711C1848.88 384.766 1875.24 256.104 1927 167.725C1976.81 91.5527 2034.42 43.2129 2099.85 22.7051C2137.94 7.56836 2178.47 0 2221.44 0Z'/%3E%3Cpath d='M292.969 4.39453C387.695 4.39453 466.309 27.5879 528.809 73.9746C627.93 146.729 682.861 242.432 693.604 361.084C695.557 382.568 696.533 403.32 696.533 423.34C696.533 528.32 669.678 611.328 615.967 672.363C540.283 766.602 434.57 819.336 298.828 830.566H174.316V1191.65H0.732422L0 4.39453H292.969ZM437.988 220.459C387.695 181.885 336.426 165.283 284.18 170.654H175.049V656.25H292.236C366.943 657.227 426.758 629.15 471.68 572.021C517.09 514.893 534.912 451.172 525.146 380.859C517.334 312.012 488.281 258.545 437.988 220.459Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2582 1454'%3E%3Cpath d='M1264.16 741.211L1516.85 3.66211H1741.7V1190.81H1742.03V1281.33H2527.92V1453.42H1569.94V1190.81H1570.31V395.508L1285.4 1192.38L1263.43 1251.96L1241.46 1192.38L958.008 409.424V1192.38H957.979V1453.42H0V1281.33H785.889V3.66211H1012.94L1264.16 741.211Z'/%3E%3Cpath d='M2221.44 0C2227.29 0 2233.4 0.244141 2239.75 0.732422C2256.84 0.732422 2274.66 1.70898 2293.21 3.66211C2423.1 26.6113 2516.11 118.652 2572.27 279.785L2581.05 323.73L2419.19 367.676C2387.94 279.297 2348.63 220.947 2301.27 192.627C2254.39 163.818 2205.08 163.086 2153.32 190.43C2109.38 217.773 2076.9 259.033 2055.91 314.209C2035.4 368.896 2025.15 458.008 2025.15 581.543C2020.26 659.668 2025.63 737.793 2041.26 815.918C2056.88 894.043 2084.47 949.219 2124.02 981.445C2164.06 1013.18 2216.55 1022.22 2281.49 1008.54C2340.58 985.596 2386.23 926.27 2418.46 830.566L2581.05 878.174C2556.15 977.783 2503.17 1064.94 2422.12 1139.65C2369.87 1177.73 2305.91 1196.78 2230.22 1196.78C2220.95 1197.75 2211.91 1198.24 2203.12 1198.24H2189.21C2073.97 1192.87 1984.86 1129.15 1921.88 1007.08C1876.46 929.443 1852.05 791.504 1848.63 593.262C1848.14 580.078 1847.9 566.895 1847.9 553.711C1848.88 384.766 1875.24 256.104 1927 167.725C1976.81 91.5527 2034.42 43.2129 2099.85 22.7051C2137.94 7.56836 2178.47 0 2221.44 0Z'/%3E%3Cpath d='M292.969 4.39453C387.695 4.39453 466.309 27.5879 528.809 73.9746C627.93 146.729 682.861 242.432 693.604 361.084C695.557 382.568 696.533 403.32 696.533 423.34C696.533 528.32 669.678 611.328 615.967 672.363C540.283 766.602 434.57 819.336 298.828 830.566H174.316V1191.65H0.732422L0 4.39453H292.969ZM437.988 220.459C387.695 181.885 336.426 165.283 284.18 170.654H175.049V656.25H292.236C366.943 657.227 426.758 629.15 471.68 572.021C517.09 514.893 534.912 451.172 525.146 380.859C517.334 312.012 488.281 258.545 437.988 220.459Z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* the PMC logo: the loading screen, the sign-in page, About, and a reply that has (PMC) in it */
 .ld-by { position: absolute; left: 0; right: 0; bottom: clamp(18px, 4vh, 36px); display: flex; justify-content: center; color: var(--cream); pointer-events: none; }
 .si-copy { display: inline-flex; align-items: center; gap: 12px; }
 .pmc-mark { display: block; flex: none; }
@@ -3918,3 +3920,33 @@ b, strong, th { font-weight: 400; }
 /* errors: the title is the biggest thing in the box; the sentence always sits on its own line under it (its words stay in a 66-character column), and on a phone the button goes under the sentence */
 .cx .cx-err p, .cx .cx-err.sm p { flex: 0 0 100%; max-width: none; padding-right: max(0px, calc(100% - 25.5em)); }
 @media (max-width: 640px) { .cx .cx-err .cx-err-acts, .cx .cx-err.sm .cx-err-acts { order: 6; flex: 0 0 100%; margin: 4px 0 0; } }
+/* how many goes a question took: PMC green for the first, PMC gold for the second, PMC red for three or more */
+html:is([data-lead='ink'], [data-lead='green']) :is(.qz-pill.got.try3, .qz-pill.on.got.try3, .qz-n.got.try3) { color: #171717; }
+.qz-pill.got.try2, .qz-pill.on.got.try2, .qz-n.got.try2 { background: var(--gold); border-color: var(--ink); color: #171717; }
+.qz-pill.got.try3, .qz-pill.on.got.try3, .qz-n.got.try3 { background: var(--danger); border-color: var(--ink); color: #fff; }
+.qz-pill.got.try2:hover:not(.on), .qz-pill.got.try3:hover:not(.on) { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.qz-learn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 0 40px; padding: 8px 10px; border: 2px solid var(--ink); border-left-width: 8px; background: var(--paper); }
+.qz-learn.try2 { border-left-color: var(--gold); } .qz-learn.try3 { border-left-color: var(--danger); }
+.qz-learn .tx { flex: 1 1 auto; min-width: 0; font-weight: 700; }
+@media (max-width: 520px) { .qz-learn { margin-left: 0; } }
+
+/* an answer with several boxes to fill in: a small Copy on each part, and a table answer drawn as a table. The same as Coe Mini. */
+.qz-ab .ans-m { display: grid; gap: 10px; font-size: 1.3rem; font-weight: 400; font-family: var(--t); line-height: 1.2; }
+.qz-ab .ans-m .ans-r { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.qz-ab .ans-m .ans-r.nokey { grid-template-columns: minmax(0, 1fr) auto; } .qz-ab .ans-m .ans-r.nocp { grid-template-columns: auto minmax(0, 1fr); } .qz-ab .ans-m .ans-r.nokey.nocp { grid-template-columns: minmax(0, 1fr); }
+.qz-ab .ans-m .ans-r span { overflow-wrap: anywhere; }
+.ans-k { display: block; font-style: normal; font-family: var(--t); font-size: 0.9rem; line-height: 1.2; color: var(--ink); opacity: 0.7; margin-bottom: 1px; }
+.qz-copy.sm { width: 30px; height: 30px; } .qz-copy.sm svg { width: 14px; height: 14px; } .qz-copy.sm.bad { width: auto; }
+.qg { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--t); color: var(--ink); font-size: 1.05rem; line-height: 1.2; }
+.qg th, .qg td { border: 2px solid var(--ink); padding: 6px 6px 4px; vertical-align: middle; }
+.qg thead th { background: var(--cream); font-family: var(--d); font-weight: 400; font-size: 0.9rem; text-transform: uppercase; text-align: center; line-height: 1.1; overflow-wrap: break-word; }
+.qg thead td { border: 0; background: none; width: 33%; }
+.qg tbody th { text-align: left; font-weight: 400; overflow-wrap: anywhere; }
+.qg td { text-align: center; height: 44px; background: var(--paper); }
+.qg td.on { background: var(--g1); color: #fff; }
+.qg .qg-t { display: grid; place-items: center; } .qg .qg-t svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: square; stroke-linejoin: miter; }
+.qg-list { display: grid; gap: 8px; } .qg-lr { display: grid; gap: 2px; border-left: 6px solid var(--g1); padding: 2px 0 2px 10px; font-size: 1.1rem; line-height: 1.2; } .qg-lr b { font-weight: 400; } .qg-lr span { font-family: var(--d); text-transform: uppercase; font-size: 1rem; }
+
+/* the box round your own message follows the message: it hugs the right edge whether the message is one word or a whole page, and a long one is cut to a sensible height without the box moving */
+.cx .cx-msg.user .cx-clamp { display: flex; flex-direction: column; align-items: flex-end; }
+.cx .cx-msg.user .cx-clamp > .cx-says { flex: none; }

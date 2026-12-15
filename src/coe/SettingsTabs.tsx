@@ -110,7 +110,7 @@ export function ChatTab({ s, up }: { s: CoeSettings; up: Up }) {
         <Select label="Sending while I am busy" value={s.whileBusy} onChange={(whileBusy) => up({ whileBusy })} options={[{ value: 'queue', label: 'Wait in line', hint: 'It is sent when I finish' }, { value: 'interrupt', label: 'Interrupt', hint: 'I stop and read it now' }]} />
       </Row>
       <Switch icon="timer" label="Timer" hint="Shows how long I have been working, and how long a reply took." on={s.timers} onChange={(timers) => up({ timers })} />
-      <Switch icon="text" label="Headings and emphasis" hint="Big headings, centred text and animated words, but only for long writing like essays and plans." on={s.effects} onChange={(effects) => up({ effects })} />
+      <Switch icon="text" label="Headings and emphasis" hint="Highlighted and coloured words, boxes, headings and animated words in my answers, in every reply." on={s.effects} onChange={(effects) => up({ effects })} />
     </div>
   );
 }

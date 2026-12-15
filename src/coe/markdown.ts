@@ -117,12 +117,18 @@ export function withEffects(text: string): string {
   return text.split(/(```[\s\S]*?(?:```|$)|`[^`\n]+`)/g).map((p, i) => (i % 2 ? p : inlineFx(blockFx(p)))).join('');
 }
 
+/** Typing (PMC) in a reply shows the PMC logo, in the colour of the words around it. Only in plain text: code, tags and their attributes are left alone. */
+export function pmcLogo(html: string): string {
+  if (html.indexOf('(PMC)') < 0) return html;
+  return html.split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<[^>]+>)/g).map((p, i) => (i % 2 ? p : p.replace(/\(PMC\)/g, '<span class="pmc-in" role="img" aria-label="PMC"></span>'))).join('');
+}
+
 export function renderMarkdown(text: string, effects = true): string {
   if (!marked || !purify) return esc(text).replace(/\n/g, '<br>');
   try {
     const m = withMath(text);
     const src = effects ? withEffects(m.text) : m.text.replace(/^[ \t]{0,3}:::.*$/gm, '').replace(/\[([^\[\]\n]{1,200}?)\]\{(?:\s*\.[a-z-]+)+\s*\}/g, '$1');
-    return m.put(purify.sanitize(marked.parse(src, { async: false }) as string, { ADD_ATTR: ['data-copy', 'data-run', 'data-pic', 'target', 'aria-hidden'], FORBID_ATTR: ['style'], FORBID_TAGS: ['style', 'form', 'input', 'textarea', 'select', 'button'].filter((t) => t !== 'button') }));
+    return m.put(pmcLogo(purify.sanitize(marked.parse(src, { async: false }) as string, { ADD_ATTR: ['data-copy', 'data-run', 'data-pic', 'target', 'aria-hidden'], FORBID_ATTR: ['style'], FORBID_TAGS: ['style', 'form', 'input', 'textarea', 'select', 'button'].filter((t) => t !== 'button') })));
   }
   catch { return esc(text).replace(/\n/g, '<br>'); }
 }

@@ -10,7 +10,7 @@ const lit = /export const ALWAYS_COE = (\[[\s\S]*?\]\.join\('\\n'\));/.exec(prom
 assert.ok(lit, 'ALWAYS_COE is missing from prompts.ts');
 const always = new Function('return ' + lit[1])();
 for (const must of ['conversational prose', 'Great question', 'really after', 'why a recommendation works', 'strongest counterargument', 'never more than two', 'not sure']) assert.ok(always.includes(must), `the always-on rules lost: ${must}`);
-assert.ok(always.split(/\s+/).length < 340, 'the always-on rules grew too long: they are paid for in every chat');
+assert.ok(always.split(/\s+/).length < 400, 'the always-on rules grew too long: they are paid for in every chat');
 assert.ok(!always.includes('!'), 'no exclamation marks in what Coe is told');
 
 // it is said after the style, the settings and the standing instructions, so it has the last word

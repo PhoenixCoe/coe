@@ -510,6 +510,15 @@ export function Chat({ initialList, initialConv }: ChatProps) {
     const el = box.current; if (!el) return;
     el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
   }, [text, conv.id]);
+  // The box also has to follow its own width (a narrower window, the side panels opening, a bigger text size) and the fonts arriving, not only the words in it
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const fit = () => { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 220)}px`; };
+    let w = el.clientWidth; const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; fit(); } });
+    ro?.observe(el); void document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
+  }, [conv.id]);
   useEffect(() => { box.current?.focus({ preventScroll: true }); }, [conv.id]);
 
   const addFiles = useCallback(async (files: File[]) => {

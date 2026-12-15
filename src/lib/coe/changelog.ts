@@ -4,8 +4,8 @@
  *  Coe Mini uses the same number and the same list. Browsers only allow numbers in an extension's version, so Coe Mini's manifest says 2026.11.12.6
  *  (year, month, day, and the letter counted as a number, which always goes up) and shows the name above as its version name.
  *  Coe is also told this list (see prompts.ts), so it can answer "what is new?" and "what can you do now?". Add the newest version at the top. */
-export const COE_VERSION = 'RC-2026.14.12.ZG';
-export const COE_DATE = '14 December 2026';
+export const COE_VERSION = 'RC-2026.15.12.ZH';
+export const COE_DATE = '15 December 2026';
 export const COE_BETA = true;
 
 /** 1 is a, 26 is z, 27 is za, 52 is zz, 53 is zza: each extra z in front is another 26. */
@@ -29,6 +29,21 @@ export interface Release { v: string; date: string; items: Change[]; before: str
 export const RELEASES: Release[] = [
   {
     v: COE_VERSION, date: COE_DATE,
+    items: [
+      { where: 'both', text: 'When a question has more than one box to fill in (a) and b), or box 1 and box 2), the answer shows each box on its own line with its own small Copy button, and each button copies only that box. An answer you click (multiple choice, a choice from a list) has no Copy, because there is nothing to paste.' },
+      { where: 'both', text: 'A table question, like Complete the table to show which model each statement describes, with a tick box in every cell, is now read as one question (it used to be read as nine) and I draw the answer as a table with a tick in each right cell. In Coe Mini, on an ordinary page, Put the answers in the page ticks the boxes and can put them back; on a school site I only show you where the ticks go.' },
+      { where: 'both', text: 'The number of a question that is done and right shows how many goes it took: PMC green for the first try, PMC gold (the yellow) for the second, PMC red for three or more. On a yellow or red one there is a Learn this button: I explain the idea, name the usual slip, show a worked example, then give you a short quiz and two flashcards.' },
+      { where: 'mini', text: 'While I work the questions out there is one spinning star, not two, and it no longer starts over each time I move on to the next question.' },
+      { where: 'mini', text: 'There is a scanning animation on the page while I work the answers out. In Settings, under Look, Scanning animation has three choices: Letters (the words of the question fly into Coe Mini, then fade back where they were), Scan line (a line sweeps down the page) and Off. It stops the moment I take a screenshot, so it never gets into one.' },
+      { where: 'mini', text: 'The messages I put on the page (I am working, and I am on a different tab) are redone in the Coe Mini look, with the black bar, the green shadow and your colours from Settings.' },
+      { where: 'both', text: 'I only use PMC fonts, and when I write (PMC) the PMC logo shows in its place.' },
+      { where: 'web', text: 'The box round your message now matches the message, whether it is one word, a long link or a whole page, and it always sits against the right edge. The typing box also keeps up when the window gets narrower or wider, so it no longer stays too short.' },
+      { where: 'both', text: 'I now use text effects in every reply, short ones too: the key word, number or result is highlighted or underlined, with a colour when it helps, and one bigger moving effect when there is a final result or a warning. Turn Headings and emphasis off in Settings (Coe) if you want plain text.' },
+      { where: 'both', text: 'I start with the answer. No more lead-ins like Here is a short answer, Sure, Of course or Great question, and I do not repeat your question back.' },
+    ], before: ['A question with two boxes had one Copy button for both, and a table question was read as a row of separate questions.', 'Every finished question was the same green, whether it took one try or four.', 'Two stars spun while I worked, and the spinning started over on each new question.', 'Nothing moved on the page while I worked, and the messages on the page did not look like Coe Mini.', 'A few places used other fonts, and (PMC) was only the letters.', 'Short replies came without any highlighting, and some began with a lead-in sentence before the answer.', 'On the website the box round a long message could sit away from the right edge, and the typing box could stay too short after the window changed width.'],
+  },
+  {
+    v: 'RC-2026.14.12.ZG', date: '14 December 2026',
     items: [
       { where: 'mini', text: 'Match and drag questions (match each word to its definition, sort, put in order) no longer start over while you work on them. Every pairing you make changes the page, and I used to take that for a new question and work it out again. Now I only read it again when the words on the page really are a different question, or when the page itself says it is a new version. This is the same in Sparx Maths and Sparx Science.' },
       { where: 'mini', text: 'A picture changing on its own (a line drawn, a tile moved) is no longer taken for a new version of a Sparx question. I wait for the page to say so.' },

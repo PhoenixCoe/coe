@@ -208,7 +208,7 @@ let mermaidQ: Promise<unknown> = Promise.resolve();
 async function drawMermaid(code: string): Promise<string> {
   const run = async () => {
     const m = (await import('mermaid')).default;
-    m.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default', fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' });   // the standard look: a diagram follows what it is about, not Coe's own colours
+    m.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default', fontFamily: 'PMC Font, sans-serif' });   // the standard look: a diagram follows what it is about, not Coe's own colours
     const id = 'mm' + Math.random().toString(36).slice(2);
     try { return (await m.render(id, code.trim())).svg; } finally { document.getElementById('d' + id)?.remove(); }
   };

@@ -133,12 +133,12 @@ Supabase > SQL Editor > paste all of `supabase/setup.sql` again and run. It only
 
 Chrome and Edge only install extensions from their own stores (Chrome on Windows and Mac will not run one hosted on your site). Firefox can run a signed file you host yourself.
 
-**Chrome Web Store**
-1. Turn on 2-Step Verification for the Google account that will own it (the store requires it to publish). Open the Chrome Web Store developer dashboard, accept the developer agreement and pay the one-time fee.
-2. Choose New item and upload `Coe-Mini-Chrome-Web-Store-upload.zip` (not the Chrome and Edge zip: that one carries a fixed ID for sideloading).
+**Chrome Web Store** (steps checked against Google's pages on 15 December 2026)
+1. Pick the Google account that will own it with care: the developer email cannot be changed later, so use one made for publishing and read its mail. Turn on 2-Step Verification on it. Open the Chrome Web Store developer dashboard, accept the developer agreement and pay the one-time registration fee (the dashboard shows the amount). Reason: the account is how Chrome emails you about reviews and takedowns.
+2. Choose Add new item and upload `Coe-Mini-Chrome-Web-Store-upload.zip` (not the Chrome and Edge zip: that one carries a fixed ID for sideloading). The store runs an install test as soon as it is uploaded, so fix anything it reports before you submit.
 3. Store listing: write the description, pick the Education category, add at least one 1280×800 screenshot and a 440×280 small tile.
-4. Privacy tab: give the single purpose (a study helper in the side panel), say why each permission is needed, put `https://coe.pmcstudios.uk/privacy/` as the privacy policy, tick the data types it handles (website content, user activity) and confirm the Limited Use statement.
-5. Distribution: Public, or Unlisted if you only want people with the link to find it. Submit for review (days to a few weeks).
+4. Privacy tab: give the single purpose (a study helper in the side panel), say why each permission is needed, put `https://coe.pmcstudios.uk/privacy/` as the privacy policy, tick the data types it handles (website content, user activity) and confirm the Limited Use statement. Since 1 August 2026 the store checks that the data you collect is strictly necessary for that one purpose and that all of it is clearly disclosed, so the description must say what is sent (see the text below).
+5. Distribution: Public, or Unlisted if you only want people with the link to find it. A new publisher starts with two published items, which is enough for Coe Mini. Leave Publish automatically ticked, or untick it to press Publish yourself within 30 days of approval. Submit for review: most are reviewed in a few days and some take a few weeks. Coe Mini asks for the `tabs` permission and optional access to all sites, and those are exactly the things that make a review slower, so expect the longer end. If it is still pending after three weeks, contact developer support.
 6. When it is approved, copy the item ID from its store URL and add it to the Worker variable `EXTENSION_IDS` (comma separated, keep the existing ID), then deploy the Worker again.
 
 **What to type in the store forms**
@@ -149,9 +149,18 @@ Chrome and Edge only install extensions from their own stores (Chrome on Windows
 - Data types to tick: Website content, Personally identifiable information, Authentication information. Tick all three certifications (not sold, not used for anything unrelated, not used for credit or lending).
 - Description: say plainly what it does and what it sends: "When you ask about a page, Coe Mini sends the page's title, address and words (or a picture of the screen) to Coe's server, and on to OpenAI, to write the reply. On school and quiz sites you have allowed, it does this by itself while the panel is open, unless you turn Answer questions as they appear off in Settings. When you give it a job, it also sends what is on the page at each step, and it only clicks or types after you say yes. A link you add is sent to a web search. Not sold, not used for ads. Coe is for people aged 13 and over." Do not name other companies' products in the listing.
 
-**Edge Add-ons:** the same zip, uploaded in Partner Center. Add its ID to `EXTENSION_IDS` as well.
+**Edge Add-ons** (free to register, checked 15 December 2026)
+1. Sign in to Partner Center (partner.microsoft.com/dashboard/microsoftedge) with a personal Microsoft account and register as an Individual developer. There is no fee. Reason: a work or school account cannot be the owner.
+2. Home > Edge > Overview > Create new extension, then drag in `Coe-Mini-Chrome-Web-Store-upload.zip` (the same one as for Chrome, without a `key`).
+3. Availability: Public, all markets. Properties: Education category, your website and support email. Privacy: the same single purpose, permission reasons, data disclosures and privacy policy as for Chrome, and say no remote code.
+4. Store listings: the description (250 to 10,000 characters), a 300×300 logo, and up to six 1280×800 screenshots. Press Publish, and in Notes for certification say that school-site answers are shown, not typed. Certification takes up to seven business days.
+5. When it is approved, add its ID to `EXTENSION_IDS` as well and deploy the Worker again.
 
-**Firefox:** upload `Coe-Mini-Firefox.zip` to addons.mozilla.org as On your own (unlisted). Mozilla signs it and gives you a `.xpi` you can host and link from Coe.
+**Firefox** (addons.mozilla.org, checked 15 December 2026)
+1. Log in to addons.mozilla.org with a Mozilla account and open the Developer Hub > Submit a New Add-on. Choose On this site to be listed, or On your own to get a signed `.xpi` you host yourself.
+2. Upload `Coe-Mini-Firefox.zip` and wait for the validator. Fix errors; read warnings. The manifest already carries the data collection declaration Firefox now asks for and needs Firefox 140 or newer.
+3. Coe Mini has hand-written plain code plus a few unmodified third-party minified libraries (diagrams, slides). If the form asks for source, say in Notes for reviewers that those files are the original release files of those libraries, unchanged, and that everything else is unminified.
+4. Fill in the name, summary, description, support email, licence and categories, add the privacy policy link, and press Submit Version. Reviews can take a few days.
 
 ## Updating to RC-2026.5.12.U (owner steps, each with its reason)
 1. Supabase > SQL Editor > paste all of `supabase/setup.sql` and run it. Reason: it adds the `topups` table and its `topup_add` and `topup_take` functions, which is where one-time gifts are kept so they stay until they are used. It also makes sure the `gifts` table and the `owner_find_user` function exist. It only adds what is missing, so it is safe to run again.
@@ -166,7 +175,13 @@ Chrome and Edge only install extensions from their own stores (Chrome on Windows
 3. Optional: to change where Coe is not offered, add the Variable `BLOCKED_COUNTRIES` with two-letter codes like `CN, RU`. Set it to `NONE` to block nowhere. Reason: without it the Worker uses its built-in list (Belarus, Brazil, China, Cuba, Hong Kong, Iran, North Korea, Macao, Russia, Syria, Venezuela, and Crimea, Donetsk and Luhansk). The owner is never blocked, so you can test from anywhere.
 4. Chrome Web Store > your Coe Mini item > Package > upload `Coe-Mini-Chrome-Web-Store-upload.zip` (the one without a `key`) and submit it for review. Reason: Chrome only gives people the new Coe Mini once the store has approved the new zip. `Coe-Mini-Chrome-and-Edge.zip` is for loading by hand and has a `key`, so the store would refuse it.
 
-## Updating to RC-2026.14.12.ZG (owner steps, each with its reason; this covers ZB to ZF too)
+## Updating to RC-2026.15.12.ZH (owner steps, each with its reason; this covers ZB to ZG too)
+1. Nothing to run in Supabase and nothing to change in Cloudflare. Reason: ZH only changes how the question cards look and work in Coe Mini and on the website (a Copy button for each box, tables with tick boxes, tick colours for how many tries a question took with a Learn this button, the scanning animation and its Settings choice, the in-page messages in the Coe Mini look, PMC fonts only). The Worker and the database are the same as for ZA.
+2. Chrome Web Store > your Coe Mini item > Package > upload `Coe-Mini-Chrome-Web-Store-upload.zip` (the one without a `key`) and submit it for review. Reason: Chrome only gives people the new Coe Mini once the store has approved the new zip. `Coe-Mini-Chrome-and-Edge.zip` is for loading by hand and has a `key`, so the store would refuse it.
+3. In the store listing, check that the single-purpose description still matches what Coe Mini does (it reads the page you are on and answers questions about it, only when you press a button or turn on Auto answer). Reason: the store reviews what the item says it does against what it asks for, and ZH changes nothing it asks for.
+4. The table answers and the Copy buttons were tried on test pages that copy how Sparx lays out a tick table and a two-box question, not on a real Sparx account, so try one table question and one two-box question yourself before telling anyone. Reason: if a real Sparx table is built from boxes that are not ordinary tick boxes, Coe Mini works from the screenshot and still shows the table, but it only shows you where the ticks go; it never ticks on a school site.
+
+## Updating to RC-2026.14.12.ZG (owner steps, each with its reason; this covers ZB to ZF too, and is replaced by the ZH steps above)
 1. Nothing to run in Supabase and nothing to change in Cloudflare. Reason: ZG only changes how Coe and Coe Mini read, answer and look on the screen (new versions of a Sparx question, Wrong answers, Cancel and the in-page message while Coe Mini reads, pop-ups, asking you about a hidden part, flashcard decks, letter boxes and the maths font, the home cards fading in, and what Coe says about Phoenix). The Worker and the database are the same as for ZA.
 2. Chrome Web Store > your Coe Mini item > Package > upload `Coe-Mini-Chrome-Web-Store-upload.zip` (the one without a `key`) and submit it for review. Reason: Chrome only gives people the new Coe Mini once the store has approved the new zip. `Coe-Mini-Chrome-and-Edge.zip` is for loading by hand and has a `key`, so the store would refuse it.
 3. In the store listing, check that the single-purpose description still matches what Coe Mini does (it reads the page you are on and answers questions about it, only when you press a button or turn on Auto answer). Reason: the store reviews what the item says it does against what it asks for, and ZG changes nothing it asks for.

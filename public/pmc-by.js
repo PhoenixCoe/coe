@@ -26,7 +26,7 @@
     user: '<svg viewBox="0 0 24 24" width="32" height="32" ' + S + ' aria-hidden="true"><path d="M8 4h8v8H8zM4 21v-3h16v3"/></svg>'
   };
   var X = '<svg viewBox="0 0 24 24" width="20" height="20" ' + S + ' aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
-  var HEAD = '"PMC Symbols L2","PMC Header","Shoulders","Arial Narrow",Impact,sans-serif', BODY = '"PMC Symbols L4 Upright","PMC Font Upright","PMC Font","Plex","Courier New",monospace';
+  var HEAD = '"PMC Symbols L2","PMC Header",sans-serif', BODY = '"PMC Symbols L4 Upright","PMC Font Upright","PMC Font",sans-serif';
 
   /* The scroll: a menu opens out of the button it belongs to (down from a button at the top, up from one at the bottom), wiped open behind an edge of comic-book halftone dots that thin out as it lands,
      and wiped shut the same way. PmcScroll.open(menu, button) / PmcScroll.shut(menu, done, button); leave the button out and it is worked out from where the menu sits.

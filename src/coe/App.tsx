@@ -40,7 +40,7 @@ function Boot() {
   if (!plan.current) {
     plan.current = [
       { label: STEPS[0], run: async () => { made.current.Chat = (await again(() => import('./Chat'))).Chat; } },
-      { label: STEPS[1], run: () => within((async () => { await document.fonts.ready; await document.fonts.load('14px "JetBrains Mono"'); })(), 3000, undefined) },   // a font that is slow to come is not worth waiting for: other fonts stand in
+      { label: STEPS[1], run: () => within((async () => { await document.fonts.ready; await document.fonts.load('14px "PMC Font"'); })(), 3000, undefined) },   // a font that is slow to come is not worth waiting for: other fonts stand in
       { label: STEPS[2], run: () => again(() => loadMarkdown()) },
       { label: STEPS[3], run: async () => {
           if (cloudOn) { await takeAccount(); takeLink(); if (session()) { try { await Promise.race([sync(), new Promise((r) => setTimeout(r, 2500))]); } catch { /* offline: this device keeps its own copy */ } } }   // a slow network never holds the page up
