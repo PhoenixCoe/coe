@@ -87,7 +87,7 @@ const R: Row[] = [
   ['senses', 'copy', 'Copy for every box', 'A question with two boxes gets two small Copy buttons, one for each box. Clicked answers and tables have none.', 'free'],
   ['senses', 'list', 'Tables with tick boxes', 'A Complete the table question is read as one question and answered as a table, with a tick in each right cell.', 'free'],
   ['learn', 'study', 'Learn the ones that took tries', 'Green for one try, yellow for two, red for three or more. On yellow and red, Learn this explains it, with a quiz and flashcards.', 'free'],
-  ['senses', 'eye', 'Scanning animation', 'In Coe Mini the words fly into the panel while I work, or a line sweeps the page. Pick one in Settings, or turn it off.', 'free'],
+  ['senses', 'eye', 'Scanning animation', 'In Coe Mini the words fly into the panel while I scan the page, or a line sweeps it. Pick one in Settings, or turn it off.', 'free'],
   ['senses', 'wand', 'Answers as the questions appear', 'In Coe Mini, a new set of questions on a school site is worked out at once, and it moves on when the page shows one done. You can switch it off in Settings. It never types or presses.', 'free'],
   ['senses', 'eye', 'Looks at pictures on a page', 'In Coe Mini, ask about a picture, diagram or chart. Name it, count it (\u201cthe second image\u201d) or point (\u201cwhat is this\u201d) and Coe picks the right one. It says so if it cannot read one.', 'free'],
   ['senses', 'globe', 'Browser listening fallback', 'If Coe\'s listening runs out for today, your browser\'s own listening takes over, free.', 'free'],
